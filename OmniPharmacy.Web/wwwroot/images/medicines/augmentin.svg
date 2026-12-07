@@ -1,0 +1,27 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <defs>
+    <filter id="augShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#1E3A8A" flood-opacity="0.15"/>
+    </filter>
+    <linearGradient id="augBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="240" rx="16" fill="#EFF6FF"/>
+  <g filter="url(#augShadow)">
+    <rect x="45" y="32" width="230" height="155" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <rect x="45" y="32" width="230" height="42" rx="12" fill="url(#augBlue)"/>
+    <rect x="45" y="55" width="230" height="20" fill="url(#augBlue)"/>
+    <text x="62" y="62" fill="#FFFFFF" font-family="'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="900">Augmentin</text>
+    <rect x="195" y="44" width="60" height="24" rx="6" fill="#F59E0B"/>
+    <text x="210" y="61" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="14" font-weight="900">1 g</text>
+    <rect x="62" y="88" width="85" height="20" rx="4" fill="#FEE2E2"/>
+    <text x="68" y="102" fill="#DC2626" font-family="Arial, sans-serif" font-size="11" font-weight="bold">Rx - KĂ ÄÆ N</text>
+    <text x="62" y="128" fill="#1E293B" font-family="Arial, sans-serif" font-size="12" font-weight="bold">Amoxicillin 875mg + Acid Clavulanic 125mg</text>
+    <text x="62" y="146" fill="#64748B" font-family="Arial, sans-serif" font-size="11">KhĂ¡ng sinh phá»• rá»™ng &bull; Há»™p 14 viĂªn &bull; GSK</text>
+    <circle cx="230" cy="130" r="22" fill="#DBEAFE"/>
+    <text x="218" y="136" fill="#1D4ED8" font-family="Arial, sans-serif" font-size="18" font-weight="bold">gsk</text>
+    <rect x="45" y="180" width="230" height="7" rx="3" fill="#1D4ED8"/>
+  </g>
+</svg>

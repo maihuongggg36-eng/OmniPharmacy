@@ -1,0 +1,15 @@
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\bin\Release\net8.0\OmniPharmacy.Application.deps.json
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\bin\Release\net8.0\OmniPharmacy.Application.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\bin\Release\net8.0\OmniPharmacy.Application.pdb
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\bin\Release\net8.0\OmniPharmacy.Domain.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\bin\Release\net8.0\OmniPharmacy.Domain.pdb
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\obj\Release\net8.0\OmniPharmacy.Application.csproj.AssemblyReference.cache
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\obj\Release\net8.0\OmniPharmacy.Application.GeneratedMSBuildEditorConfig.editorconfig
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\obj\Release\net8.0\OmniPharmacy.Application.AssemblyInfoInputs.cache
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\obj\Release\net8.0\OmniPharmacy.Application.AssemblyInfo.cs
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\obj\Release\net8.0\OmniPharmacy.Application.csproj.CoreCompileInputs.cache
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\obj\Release\net8.0\OmniPhar.55BC857E.Up2Date
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\obj\Release\net8.0\OmniPharmacy.Application.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\obj\Release\net8.0\refint\OmniPharmacy.Application.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\obj\Release\net8.0\OmniPharmacy.Application.pdb
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Application\obj\Release\net8.0\ref\OmniPharmacy.Application.dll

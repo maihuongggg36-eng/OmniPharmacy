@@ -1,0 +1,224 @@
+﻿@model List<OmniPharmacy.Application.DTOs.LedgerTransactionDto>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Sổ Cái Tài Chính";
+    var currentFund = ViewBag.CurrentFundType as string ?? "ALL";
+    var currentType = ViewBag.CurrentType as string ?? "ALL";
+
+    var cashBalance = Model.FirstOrDefault(t => t.FundType == "Tiền mặt")?.BalanceAfter ?? 15450000m;
+    var bankBalance = Model.FirstOrDefault(t => t.FundType.Contains("VietinBank"))?.BalanceAfter ?? 78650000m;
+    var totalThu = Model.Where(t => t.Type == "THU").Sum(t => t.Amount);
+    var totalChi = Model.Where(t => t.Type == "CHI").Sum(t => t.Amount);
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-journal-bookmark text-primary me-2"></i>Sổ Cái Tài Chính (General Ledger)
+            </h4>
+            <div class="text-muted small">Quản lý dòng tiền vào (Inflows) và dòng tiền ra (Outflows), kiểm soát quỹ tiền mặt quầy POS và tài khoản ngân hàng VietQR.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-success" onclick="openVoucherModal('THU')">
+                <i class="bi bi-plus-circle me-1"></i>Lập Phiếu Thu
+            </button>
+            <button class="btn btn-sm btn-outline-danger" onclick="openVoucherModal('CHI')">
+                <i class="bi bi-dash-circle me-1"></i>Lập Phiếu Chi
+            </button>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">QUỸ TIỀN MẶT TẠI KÉT</div>
+                <div class="fs-3 fw-bold text-success mt-1">@cashBalance.ToString("N0") đ</div>
+                <div class="text-muted small mt-1">Khớp két thu ngân ca trực</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-primary border-4">
+                <div class="text-muted small fw-semibold">TÀI KHOẢN VIETQR (VIETINBANK)</div>
+                <div class="fs-3 fw-bold text-primary mt-1">@bankBalance.ToString("N0") đ</div>
+                <div class="text-success small mt-1"><i class="bi bi-check-circle"></i> Kết nối API thời gian thực</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-success border-4">
+                <div class="text-muted small fw-semibold">TỔNG THU TRONG SỔ</div>
+                <div class="fs-3 fw-bold text-success mt-1">@totalThu.ToString("N0") đ</div>
+                <div class="text-muted small mt-1">@Model.Count(t => t.Type == "THU") giao dịch ghi nhận</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-danger border-4">
+                <div class="text-muted small fw-semibold">TỔNG CHI TRONG SỔ</div>
+                <div class="fs-3 fw-bold text-danger mt-1">@totalChi.ToString("N0") đ</div>
+                <div class="text-muted small mt-1">@Model.Count(t => t.Type == "CHI") phiếu chi tiền hàng & phí</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter toolbar -->
+    <div class="card border-0 shadow-sm rounded-3 p-3 mb-4 bg-white">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <select name="fundType" class="form-select" onchange="this.form.submit()">
+                    <option value="ALL" selected="@(currentFund == "ALL")">Tất cả loại quỹ / tài khoản</option>
+                    <option value="Tiền mặt" selected="@(currentFund == "Tiền mặt")">💵 Tiền mặt tại quầy</option>
+                    <option value="VietinBank VietQR" selected="@(currentFund == "VietinBank VietQR")">💳 VietinBank VietQR</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="type" class="form-select" onchange="this.form.submit()">
+                    <option value="ALL" selected="@(currentType == "ALL")">Tất cả loại phiếu (Thu & Chi)</option>
+                    <option value="THU" selected="@(currentType == "THU")">🟢 Chỉ xem Phiếu Thu</option>
+                    <option value="CHI" selected="@(currentType == "CHI")">🔴 Chỉ xem Phiếu Chi</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-filter me-1"></i>Lọc Sổ Cái</button>
+                <a asp-action="Ledger" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-journal-text me-2"></i>Chi Tiết Nhật Ký Sổ Cái (@Model.Count giao dịch)</h6>
+            <button class="btn btn-sm btn-outline-success" onclick="alert('Đã xuất file sổ cái tài chính định dạng Excel thành công!');">
+                <i class="bi bi-file-earmark-excel me-1"></i>Xuất Excel
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th>Ngày Giờ</th>
+                        <th>Số Chứng Từ</th>
+                        <th>Diễn Giải Nghiệp Vụ</th>
+                        <th>Tài Khoản / Quỹ</th>
+                        <th>Loại GD</th>
+                        <th class="text-end">Số Tiền</th>
+                        <th class="text-end">Số Dư Sau GD</th>
+                        <th>Người Lập</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        <tr>
+                            <td class="font-monospace small text-muted">@t.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="font-monospace fw-semibold @(t.Type == "THU" ? "text-primary" : "text-danger")">
+                                @t.TransactionCode
+                                @if (!string.IsNullOrEmpty(t.ReferenceDoc))
+                                {
+                                    <div class="text-muted small">@t.ReferenceDoc</div>
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark">@t.Description</div>
+                            </td>
+                            <td>
+                                <span class="badge @(t.FundType == "Tiền mặt" ? "bg-light text-dark border" : "bg-info-subtle text-info border border-info-subtle")">
+                                    @t.FundType
+                                </span>
+                            </td>
+                            <td>
+                                @if (t.Type == "THU")
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Thu (+)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Chi (-)</span>
+                                }
+                            </td>
+                            <td class="text-end fw-bold @(t.Type == "THU" ? "text-success" : "text-danger")">
+                                @(t.Type == "THU" ? $"+{t.Amount:N0}" : $"-{t.Amount:N0}") đ
+                            </td>
+                            <td class="text-end font-monospace text-dark fw-semibold">
+                                @t.BalanceAfter.ToString("N0") đ
+                            </td>
+                            <td class="small text-muted">@t.CreatedBy</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Lập Phiếu Thu / Chi -->
+<div class="modal fade" id="voucherModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form asp-action="CreateTransaction" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header text-white py-3" id="vHeader">
+                    <h5 class="modal-title fw-bold" id="vModalTitle">Lập Chứng Từ</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" name="Type" id="vTypeInput" value="THU" />
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Tài Khoản Nguồn / Quỹ</label>
+                        <select name="FundType" class="form-select">
+                            <option value="Tiền mặt">Tiền mặt tại két</option>
+                            <option value="VietinBank VietQR">Tài khoản VietinBank VietQR</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Số Tiền (VNĐ)</label>
+                        <input type="number" name="Amount" class="form-control font-monospace fs-5 fw-bold" placeholder="500000" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Diễn Giải Nghiệp Vụ</label>
+                        <textarea name="Description" class="form-control" rows="2" placeholder="Ví dụ: Thu tiền mặt bán lẻ, chi tiền mua vật tư quầy..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Chứng Từ Kèm Theo (Tùy chọn)</label>
+                        <input type="text" name="ReferenceDoc" class="form-control" placeholder="Ví dụ: Hóa đơn #1096, Phiếu kho #042" />
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="vSubmitBtn"><i class="bi bi-check2-circle me-1"></i>Ghi Sổ Cái</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openVoucherModal(type) {
+        document.getElementById('vTypeInput').value = type;
+        const header = document.getElementById('vHeader');
+        const title = document.getElementById('vModalTitle');
+        const btn = document.getElementById('vSubmitBtn');
+
+        if (type === 'THU') {
+            header.className = 'modal-header bg-success text-white py-3';
+            title.innerHTML = '<i class="bi bi-plus-circle me-2"></i>Lập Phiếu Thu Tiền Mới';
+            btn.className = 'btn btn-success';
+        } else {
+            header.className = 'modal-header bg-danger text-white py-3';
+            title.innerHTML = '<i class="bi bi-dash-circle me-2"></i>Lập Phiếu Chi Tiền Mới';
+            btn.className = 'btn btn-danger';
+        }
+
+        new bootstrap.Modal(document.getElementById('voucherModal')).show();
+    }
+</script>

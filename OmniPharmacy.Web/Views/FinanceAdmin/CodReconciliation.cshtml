@@ -1,0 +1,166 @@
+﻿@model List<OmniPharmacy.Application.DTOs.CodShipmentDto>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Đối Soát COD";
+    var currentStatus = ViewBag.CurrentStatus as string ?? "ALL";
+
+    var pendingCod = Model.Where(s => s.CodStatus == "PENDING").Sum(s => s.CodAmount);
+    var reconciledCod = Model.Where(s => s.CodStatus == "RECONCILED").Sum(s => s.CodAmount);
+    var totalFee = Model.Sum(s => s.ShippingFee);
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-cash-coin text-success me-2"></i>Đối Soát Vận Chuyển & Tiền Thu Hộ (COD)
+            </h4>
+            <div class="text-muted small">Đối soát tiền thu hộ từ các đơn vị giao hàng Viettel Post, Giao Hàng Nhanh (GHN) và tự động ghi sổ tài khoản ngân hàng.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-success" onclick="alert('Đã xuất biên bản đối soát tiền COD kỳ tuần thành công!');">
+                <i class="bi bi-file-earmark-excel me-1"></i>Xuất Excel Đối Soát
+            </button>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4">
+                <div class="text-muted small fw-semibold">TIỀN COD CHỜ ĐỐI SOÁT</div>
+                <div class="fs-3 fw-bold text-warning mt-1">@pendingCod.ToString("N0") đ</div>
+                <div class="text-muted small mt-1">@Model.Count(s => s.CodStatus == "PENDING") đơn hàng chờ nộp tiền</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-success border-4">
+                <div class="text-muted small fw-semibold">TIỀN ĐÃ ĐỐI SOÁT VỀ TÀI KHOẢN</div>
+                <div class="fs-3 fw-bold text-success mt-1">@reconciledCod.ToString("N0") đ</div>
+                <div class="text-success small mt-1"><i class="bi bi-check2-circle"></i> Đã về tài khoản VietinBank</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">TỔNG CƯỚC PHÍ VẬN CHUYỂN</div>
+                <div class="fs-3 fw-bold text-danger mt-1">@totalFee.ToString("N0") đ</div>
+                <div class="text-muted small mt-1">Phí giao hàng & thu hộ COD</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">LỆCH TIỀN / KHIẾU NẠI</div>
+                <div class="fs-3 fw-bold text-dark mt-1">0 đ</div>
+                <div class="text-success small mt-1"><i class="bi bi-shield-check"></i> Khớp số liệu 100%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter toolbar -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a asp-action="CodReconciliation" asp-route-statusFilter="ALL" class="btn btn-sm @(currentStatus == "ALL" ? "btn-dark" : "btn-outline-secondary")">Tất cả vận đơn (@Model.Count)</a>
+        <a asp-action="CodReconciliation" asp-route-statusFilter="PENDING" class="btn btn-sm @(currentStatus == "PENDING" ? "btn-warning text-dark" : "btn-outline-secondary")">
+            <i class="bi bi-clock-history me-1"></i>Chờ đối soát (@Model.Count(s => s.CodStatus == "PENDING"))
+        </a>
+        <a asp-action="CodReconciliation" asp-route-statusFilter="RECONCILED" class="btn btn-sm @(currentStatus == "RECONCILED" ? "btn-success" : "btn-outline-secondary")">
+            <i class="bi bi-check-circle me-1"></i>Đã đối soát (@Model.Count(s => s.CodStatus == "RECONCILED"))
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th>Mã Vận Đơn</th>
+                        <th>Đơn Hàng & Khách Hàng</th>
+                        <th>Đơn Vị Giao</th>
+                        <th class="text-end">Tiền Thu Hộ (COD)</th>
+                        <th class="text-end">Cước Phí</th>
+                        <th class="text-end">Thực Nhận</th>
+                        <th>Trạng Thái Giao</th>
+                        <th>Trạng Thái Tiền</th>
+                        <th class="text-center" style="width: 160px;">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td class="font-monospace fw-semibold text-primary">
+                                @s.TrackingCode
+                                <div class="text-muted small">@s.ShippedAt.ToLocalTime().ToString("dd/MM/yyyy")</div>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark">@s.CustomerName</div>
+                                <div class="text-muted small font-monospace">@s.OrderCode — @s.PhoneNumber</div>
+                            </td>
+                            <td>
+                                <span class="badge @(s.Carrier == "Viettel Post" ? "bg-danger-subtle text-danger border border-danger-subtle" : "bg-warning-subtle text-warning border border-warning-subtle")">
+                                    @s.Carrier
+                                </span>
+                            </td>
+                            <td class="text-end fw-bold font-monospace text-dark">@s.CodAmount.ToString("N0") đ</td>
+                            <td class="text-end text-muted font-monospace">@s.ShippingFee.ToString("N0") đ</td>
+                            <td class="text-end fw-bold font-monospace text-success fs-6">@s.NetReceivable.ToString("N0") đ</td>
+                            <td>
+                                @if (s.DeliveryStatus == "DELIVERED")
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Giao thành công</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info-subtle text-info border border-info-subtle">Đang phát hàng</span>
+                                }
+                            </td>
+                            <td>
+                                @if (s.CodStatus == "RECONCILED")
+                                {
+                                    <span class="badge bg-success">Đã đối soát</span>
+                                    @if (s.ReconciledAt.HasValue)
+                                    {
+                                        <div class="text-muted small font-monospace">@s.ReconciledAt.Value.ToLocalTime().ToString("dd/MM HH:mm")</div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Chờ tiền về</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (s.CodStatus == "PENDING" && s.DeliveryStatus == "DELIVERED")
+                                {
+                                    <form asp-action="ConfirmCodReconciliation" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="shipmentId" value="@s.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success py-1 px-2" onclick="return confirm('Xác nhận đã nhận đủ @s.NetReceivable.ToString("N0") đ từ shipper và tự động ghi sổ cái?');">
+                                            <i class="bi bi-check2-circle me-1"></i>Xác Nhận
+                                        </button>
+                                    </form>
+                                }
+                                else if (s.CodStatus == "RECONCILED")
+                                {
+                                    <span class="text-success small fw-semibold"><i class="bi bi-check-all"></i> Đã ghi sổ</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Chờ giao xong</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

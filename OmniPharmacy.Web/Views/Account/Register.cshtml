@@ -1,0 +1,138 @@
+@model OmniPharmacy.Application.DTOs.RegisterRequestDto
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = "Đăng Ký Tài Khoản Mua Hàng";
+}
+
+<section class="py-5" style="background: linear-gradient(180deg, #FFF5F7 0%, #FFFFFF 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6 col-xl-5">
+                <div class="card border rounded-4 shadow-sm" style="border-color: #F4E3DF !important; background-color: #FFFFFF;">
+                    <div class="card-body p-4 p-sm-5">
+                        <div class="text-center mb-4">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                                 style="width: 58px; height: 58px; background-color: #FDE8ED; color: #E87A90;">
+                                <i class="bi bi-cake2-fill fs-3"></i>
+                            </div>
+                            <h4 class="fw-bold mb-1 font-serif" style="color: #3B2D2C;">Đăng Ký Tài Khoản Khách Hàng</h4>
+                            <p class="text-muted small mb-0">Tạo tài khoản để nhận ưu đãi thành viên &amp; đặt bánh nhanh chóng</p>
+                        </div>
+
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                        {
+                            <div class="alert alert-danger rounded-3 small" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                @foreach (var error in ViewData.ModelState[string.Empty]!.Errors)
+                                {
+                                    <div>@error.ErrorMessage</div>
+                                }
+                            </div>
+                        }
+
+                        <form asp-action="Register" asp-controller="Account" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post" novalidate>
+                            @Html.AntiForgeryToken()
+
+                            <div class="mb-3">
+                                <label asp-for="FullName" class="form-label fw-semibold small" style="color: #3B2D2C;">
+                                    Họ và tên khách hàng <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0" style="border-color: #F4E3DF;"><i class="bi bi-person-badge text-muted"></i></span>
+                                    <input asp-for="FullName" class="form-control border-start-0 ps-0" placeholder="VD: Nguyễn Ngọc Ánh" autofocus style="border-color: #F4E3DF;" />
+                                </div>
+                                <span asp-validation-for="FullName" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-sm-6">
+                                    <label asp-for="Username" class="form-label fw-semibold small" style="color: #3B2D2C;">
+                                        Tên đăng nhập <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0" style="border-color: #F4E3DF;"><i class="bi bi-person text-muted"></i></span>
+                                        <input asp-for="Username" class="form-control border-start-0 ps-0" placeholder="VD: ngocanh01" style="border-color: #F4E3DF;" />
+                                    </div>
+                                    <span asp-validation-for="Username" class="text-danger small mt-1 d-block"></span>
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <label asp-for="PhoneNumber" class="form-label fw-semibold small" style="color: #3B2D2C;">
+                                        Số điện thoại <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0" style="border-color: #F4E3DF;"><i class="bi bi-telephone text-muted"></i></span>
+                                        <input asp-for="PhoneNumber" class="form-control border-start-0 ps-0" placeholder="09xxxxxxxx" style="border-color: #F4E3DF;" />
+                                    </div>
+                                    <span asp-validation-for="PhoneNumber" class="text-danger small mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-sm-7">
+                                    <label asp-for="Email" class="form-label fw-semibold small" style="color: #3B2D2C;">
+                                        Email <span class="text-muted fw-normal">(Tùy chọn)</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0" style="border-color: #F4E3DF;"><i class="bi bi-envelope text-muted"></i></span>
+                                        <input asp-for="Email" type="email" class="form-control border-start-0 ps-0" placeholder="example@email.com" style="border-color: #F4E3DF;" />
+                                    </div>
+                                    <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                                </div>
+                                <div class="col-sm-5">
+                                    <label asp-for="DateOfBirth" class="form-label fw-semibold small" style="color: #3B2D2C;">
+                                        Ngày sinh nhật <span class="text-cake-primary">🎂</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0" style="border-color: #F4E3DF;"><i class="bi bi-cake2 text-muted"></i></span>
+                                        <input asp-for="DateOfBirth" type="date" class="form-control border-start-0 ps-0" style="border-color: #F4E3DF;" />
+                                    </div>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.72rem;">Nhận ưu đãi riêng ngày sinh nhật (giảm 50K/tặng bánh hoặc giảm 40%)</small>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-sm-6">
+                                    <label asp-for="Password" class="form-label fw-semibold small" style="color: #3B2D2C;">
+                                        Mật khẩu <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0" style="border-color: #F4E3DF;"><i class="bi bi-shield-lock text-muted"></i></span>
+                                        <input asp-for="Password" type="password" class="form-control border-start-0 ps-0" placeholder="Tối thiểu 6 ký tự" style="border-color: #F4E3DF;" />
+                                    </div>
+                                    <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <label asp-for="ConfirmPassword" class="form-label fw-semibold small" style="color: #3B2D2C;">
+                                        Xác nhận mật khẩu <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0" style="border-color: #F4E3DF;"><i class="bi bi-check2-circle text-muted"></i></span>
+                                        <input asp-for="ConfirmPassword" type="password" class="form-control border-start-0 ps-0" placeholder="Nhập lại mật khẩu" style="border-color: #F4E3DF;" />
+                                    </div>
+                                    <span asp-validation-for="ConfirmPassword" class="text-danger small mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn w-100 py-2-5 fw-bold rounded-pill text-white mb-3 shadow-xs" style="background-color: #E87A90; border-color: #E87A90;">
+                                <i class="bi bi-person-check-fill me-1"></i>Hoàn Tất Đăng Ký &amp; Đặt Bánh
+                            </button>
+
+                            <div class="text-center">
+                                <span class="text-muted small">Đã có tài khoản? </span>
+                                <a asp-action="Login" asp-controller="Account" asp-route-returnUrl="@ViewBag.ReturnUrl" class="fw-bold small text-decoration-none" style="color: #E87A90;">
+                                    Đăng nhập tại đây
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

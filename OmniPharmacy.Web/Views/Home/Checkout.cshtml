@@ -1,0 +1,552 @@
+@model OmniPharmacy.Application.DTOs.CustomerCheckoutRequestDto
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = "Xác Nhận Đơn Đặt Bánh - Hương Cake";
+    var cart = ViewBag.Cart as OmniPharmacy.Application.DTOs.CartSummaryDto ?? new();
+    var interactions = ViewBag.DrugInteractions as OmniPharmacy.Application.DTOs.DrugInteractionCheckResultDto ?? new();
+    var bday = ViewBag.BirthdayPrivilege as OmniPharmacy.Application.DTOs.BirthdayPrivilegeDto;
+    var isContraindicated = interactions.HasContraindications;
+    decimal bdayDiscount = (bday != null && bday.IsEligibleToday) ? bday.BirthdayDiscountAmount : 0m;
+    decimal shippingFee = cart.SubTotal >= 300000m ? 0m : 25000m;
+    decimal grandTotal = Math.Max(0m, cart.SubTotal - bdayDiscount) + shippingFee;
+    bool isBankInit = string.Equals(Model?.PaymentMethod, "BANK_TRANSFER", StringComparison.OrdinalIgnoreCase);
+}
+
+<section class="py-4 py-lg-5 cake-flow-section">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3 cake-breadcrumb">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/Home/Cart">Giỏ bánh</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Xác nhận đặt bánh</li>
+            </ol>
+        </nav>
+
+        <!-- Thanh tiến trình 3 bước -->
+        <div class="cake-stepper mb-4 reveal-on-scroll">
+            <div class="cake-step-item is-done">
+                <span class="cake-step-dot"><i class="bi bi-check-lg"></i></span>
+                <span class="text-truncate">Giỏ bánh</span>
+            </div>
+            <div class="cake-step-line is-done"></div>
+            <div class="cake-step-item is-active">
+                <span class="cake-step-dot">2</span>
+                <span class="text-truncate">Xác nhận &amp; Thanh toán</span>
+            </div>
+            <div class="cake-step-line"></div>
+            <div class="cake-step-item">
+                <span class="cake-step-dot">3</span>
+                <span class="text-truncate">Hoàn tất</span>
+            </div>
+        </div>
+
+        <h3 class="cake-editorial-title mb-4 reveal-on-scroll">
+            <i class="bi bi-bag-check text-cake-primary me-2"></i>Xác Nhận Đơn Đặt Bánh Của Bạn
+        </h3>
+
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+        {
+            <div class="cake-notice-warn p-3 small mb-4">
+                @foreach (var err in ViewData.ModelState[string.Empty]!.Errors)
+                {
+                    <div class="fw-semibold text-cake-primary"><i class="bi bi-exclamation-triangle-fill me-1"></i>@err.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <form asp-controller="Home" asp-action="PlaceOrder" method="post" id="checkoutForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="BirthdayChoice" id="checkoutBirthdayChoice" />
+            <input type="hidden" asp-for="BirthdayGiftMedicineId" id="checkoutBirthdayGiftMedId" />
+            <input type="hidden" asp-for="BirthdayGiftUnitId" id="checkoutBirthdayGiftUnitId" />
+            <div class="row g-4 align-items-start">
+                <!-- Thông tin người nhận & phương thức thanh toán -->
+                <div class="col-lg-7">
+                    @if (bday != null && bday.IsAuthenticated)
+                    {
+                        if (bday.IsEligibleToday)
+                        {
+                            var isGoldOrDiamond = bday.TierCode is "GOLD" or "DIAMOND";
+                            var isFreeCake = bday.SelectedChoice == "SILVER_FREE_CAKE";
+                            <div class="cake-bday-card @(isGoldOrDiamond ? "cake-bday-card--gold" : "") p-4 mb-4 reveal-on-scroll">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <span class="cake-bday-pill @(isGoldOrDiamond ? "cake-bday-pill--gold" : "")">
+                                            <i class="bi bi-cake2-fill"></i>Đặc Quyền Sinh Nhật Hạng @bday.Tier
+                                        </span>
+                                        <span class="badge rounded-pill px-2 py-1" style="background-color: #E87A90; color: #FFFFFF;">
+                                            Áp dụng 1/1 lần
+                                        </span>
+                                    </div>
+                                    <span class="fs-xs fw-semibold text-cake-primary">Tự động hết hạn sau đơn này</span>
+                                </div>
+                                <h6 class="fw-bold mb-1" style="color: var(--cake-espresso);">@bday.BenefitHeadline</h6>
+                                <p class="small text-muted mb-0">@bday.BenefitSubtext</p>
+
+                                @if (bday.TierCode == "SILVER")
+                                {
+                                    <div class="row g-2 mt-3">
+                                        <div class="col-sm-6">
+                                            <label class="cake-bday-option @(!isFreeCake ? "is-active" : "")" id="chkBdayOpt50k" onclick="selectCheckoutBdayChoice('SILVER_50K')">
+                                                <input type="radio" name="chkBdayChoiceRadio" value="SILVER_50K" class="form-check-input mt-1 flex-shrink-0" @(!isFreeCake ? "checked" : "") />
+                                                <div>
+                                                    <div class="fw-bold small" style="color: var(--cake-espresso);">Giảm thẳng 50.000đ</div>
+                                                    <div class="fs-xs text-muted">Trừ ngay vào đơn hàng</div>
+                                                </div>
+                                            </label>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label class="cake-bday-option @(isFreeCake ? "is-active" : "")" id="chkBdayOptCake" onclick="selectCheckoutBdayChoice('SILVER_FREE_CAKE')">
+                                                <input type="radio" name="chkBdayChoiceRadio" value="SILVER_FREE_CAKE" class="form-check-input mt-1 flex-shrink-0" @(isFreeCake ? "checked" : "") />
+                                                <div>
+                                                    <div class="fw-bold small" style="color: var(--cake-espresso);">Tặng 1 bánh bất kỳ (0đ)</div>
+                                                    <div class="fs-xs text-muted">Giao kèm hộp quà sinh nhật</div>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="cake-bday-gift-box mt-3 @(isFreeCake ? "" : "d-none")" id="checkoutBdayGiftWrap">
+                                        <label class="form-label fs-xs fw-bold mb-1" style="color: var(--cake-espresso);">
+                                            <i class="bi bi-gift-fill text-cake-primary me-1"></i>Chọn bánh quà tặng sinh nhật miễn phí:
+                                        </label>
+                                        <select class="form-select form-select-sm rounded-pill border-cake" id="checkoutBdayGiftSelect" onchange="onCheckoutGiftChange()">
+                                            @foreach (var g in bday.AvailableGiftCakes)
+                                            {
+                                                var isSel = (bday.SelectedGiftMedicineId == g.MedicineId && bday.SelectedGiftUnitId == g.UnitId);
+                                                <option value="@g.MedicineId"
+                                                        data-unit-id="@g.UnitId"
+                                                        data-name="@g.MedicineName"
+                                                        data-unit-name="@g.UnitName"
+                                                        data-price="@g.OriginalPrice.ToString("0", System.Globalization.CultureInfo.InvariantCulture)"
+                                                        selected="@isSel">
+                                                    @g.MedicineName (@g.UnitName) — @g.OriginalPrice.ToString("N0") đ -> 0 đ
+                                                </option>
+                                            }
+                                        </select>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else if (bday.AlreadyClaimedThisYear)
+                        {
+                            <div class="cake-bday-card cake-bday-card--expired p-3 px-4 mb-4 small reveal-on-scroll">
+                                <i class="bi bi-check2-circle text-cake-primary me-1"></i>
+                                <strong>@bday.BenefitHeadline:</strong> <span class="text-muted">@bday.BenefitSubtext</span>
+                            </div>
+                        }
+                    }
+
+                    <div class="cake-flow-card p-4 reveal-on-scroll">
+                        <h5 class="cake-editorial-title fs-5 mb-3">
+                            <i class="bi bi-geo-alt-fill text-cake-primary me-2"></i>Thông Tin Người Nhận Bánh
+                        </h5>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="ReceiverName" class="form-label small fw-semibold">Họ và tên người nhận <span class="text-cake-primary">*</span></label>
+                                <input asp-for="ReceiverName" class="form-control rounded-4 border-cake py-2" placeholder="Nhập họ tên người nhận" />
+                                <span asp-validation-for="ReceiverName" class="text-cake-primary small fw-semibold"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ReceiverPhone" class="form-label small fw-semibold">Số điện thoại liên hệ <span class="text-cake-primary">*</span></label>
+                                <input asp-for="ReceiverPhone" class="form-control rounded-4 border-cake py-2" placeholder="09xxxxxxxx" />
+                                <span asp-validation-for="ReceiverPhone" class="text-cake-primary small fw-semibold"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="ShippingAddress" class="form-label small fw-semibold">Địa chỉ giao bánh tận nơi <span class="text-cake-primary">*</span></label>
+                                <input asp-for="ShippingAddress" class="form-control rounded-4 border-cake py-2" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố" />
+                                <span asp-validation-for="ShippingAddress" class="text-cake-primary small fw-semibold"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="PaymentMethod" class="form-label small fw-semibold">Phương thức thanh toán <span class="text-cake-primary">*</span></label>
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <div id="card_cod" class="h-100 cake-payment-card @(!isBankInit ? "active" : "")" onclick="selectPaymentMethod('COD')">
+                                            <div class="form-check m-0">
+                                                <input class="form-check-input" type="radio" name="PaymentMethod" id="pm_cod" value="COD" @(!isBankInit ? "checked" : "") onchange="handlePaymentChange(this.value)">
+                                                <label class="form-check-label fw-bold d-block cursor-pointer" style="color: var(--cake-espresso);" for="pm_cod">
+                                                    <i class="bi bi-cash-stack text-cake-primary me-1"></i>Thanh toán khi nhận hàng (COD)
+                                                </label>
+                                                <span class="small text-muted d-block mt-1">Khách nhận bánh tận nơi và thanh toán tiền mặt cho Shipper.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div id="card_bank" class="h-100 cake-payment-card @(isBankInit ? "active" : "")" onclick="selectPaymentMethod('BANK_TRANSFER')">
+                                            <div class="form-check m-0">
+                                                <input class="form-check-input" type="radio" name="PaymentMethod" id="pm_bank" value="BANK_TRANSFER" @(isBankInit ? "checked" : "") onchange="handlePaymentChange(this.value)">
+                                                <label class="form-check-label fw-bold d-block cursor-pointer" style="color: var(--cake-espresso);" for="pm_bank">
+                                                    <i class="bi bi-qr-code-scan text-cake-primary me-1"></i>Chuyển khoản qua mã QR (VietQR)
+                                                </label>
+                                                <span class="small text-muted d-block mt-1">Hiện mã QR kèm số tiền để quét nhanh bằng app ngân hàng.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Box thông tin hướng dẫn theo phương thức -->
+                                <div id="codInfoBox" class="mt-3 p-3 cake-notice-soft small @(isBankInit ? "d-none" : "")">
+                                    <i class="bi bi-info-circle-fill text-cake-primary me-1"></i>
+                                    <strong>Quy trình COD:</strong> Đơn đặt bánh sẽ được Bếp chuẩn bị tươi mới &rarr; Bếp đóng hộp cẩn thận kèm dao nến và bàn giao cho Shipper &rarr; Khi nhận hàng, bạn kiểm tra bánh, thanh toán cho Shipper và thưởng thức!
+                                </div>
+                                <div id="qrInfoBox" class="mt-3 p-3 rounded-4 bg-white border border-cake shadow-sm @(isBankInit ? "" : "d-none")">
+                                    <div class="row align-items-center g-3">
+                                        <div class="col-sm-5 text-center">
+                                            <div id="checkoutQrHolder" class="p-2 rounded-4 border border-cake d-inline-block" style="background-color: var(--cake-pink-subtle); min-width: 180px; min-height: 180px;">
+                                                <!-- SVG QR code được render tự động bằng OmniQR -->
+                                            </div>
+                                            <div class="small text-muted mt-1 fw-semibold" style="font-size:0.75rem;">
+                                                <i class="bi bi-shield-check text-cake-primary me-1"></i>Quét bằng App Ngân Hàng bất kỳ
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-7">
+                                            <div class="badge badge-cake mb-2 px-2 py-1 small">
+                                                <i class="bi bi-qr-code-scan me-1"></i>VietQR Chuyển Khoản Trực Tuyến
+                                            </div>
+                                            <div class="mb-2 p-3 text-white rounded-4 shadow-xs" style="background: linear-gradient(135deg, #F0859B 0%, #E87A90 100%);">
+                                                <div class="small text-white-50" style="font-size:0.75rem;">Số tiền khách cần thanh toán:</div>
+                                                <div class="fs-4 fw-extrabold font-monospace"><span id="qrPaymentAmountVal">@grandTotal.ToString("N0")</span> <span class="fs-6">đ</span></div>
+                                            </div>
+                                            <div class="p-2 px-3 rounded-3 border border-cake small" style="background-color: var(--cake-pink-canvas);">
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span class="text-muted">Ngân hàng:</span>
+                                                    <strong style="color: var(--cake-espresso);">MB Bank (Quân Đội)</strong>
+                                                </div>
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span class="text-muted">Số tài khoản:</span>
+                                                    <div class="d-flex align-items-center gap-1">
+                                                        <strong class="font-monospace text-cake-primary">0957586241</strong>
+                                                        <button type="button" class="btn btn-xs btn-link p-0 text-decoration-none text-muted" onclick="navigator.clipboard.writeText('0957586241'); this.innerHTML='<i class=\'bi bi-check text-cake-primary\'></i>';" title="Sao chép STK"><i class="bi bi-clipboard"></i></button>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span class="text-muted">Chủ tài khoản:</span>
+                                                    <strong style="color: var(--cake-espresso);">TIEM BANH HUONG CAKE</strong>
+                                                </div>
+                                                <div class="d-flex justify-content-between">
+                                                    <span class="text-muted">Nội dung CK:</span>
+                                                    <div class="d-flex align-items-center gap-1">
+                                                        <strong class="text-cake-primary font-monospace">HUONGCAKE THANHTOAN</strong>
+                                                        <button type="button" class="btn btn-xs btn-link p-0 text-decoration-none text-muted" onclick="navigator.clipboard.writeText('HUONGCAKE THANHTOAN'); this.innerHTML='<i class=\'bi bi-check text-cake-primary\'></i>';" title="Sao chép nội dung"><i class="bi bi-clipboard"></i></button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mt-2 text-muted" style="font-size: 0.72rem;">
+                                                <i class="bi bi-info-circle me-1 text-cake-primary"></i>Bạn có thể quét chuyển khoản ngay hoặc bấm <strong>"Đặt Mua Bánh Ngay"</strong> để hệ thống tạo đơn và chuyển sang trang phòng thanh toán.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Note" class="form-label small fw-semibold">Ghi chú cho Bếp làm bánh (Chữ ghi trên bánh, nến, giờ giao...)</label>
+                                <textarea asp-for="Note" class="form-control rounded-4 border-cake" rows="2" placeholder="VD: Ghi chữ 'Chúc mừng sinh nhật Mai Hương', giao trước 17h, kèm dao nến..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tóm tắt bánh đã chọn -->
+                <div class="col-lg-5">
+                    <div class="cake-flow-card p-4 reveal-on-scroll sticky-lg-top" style="top: 96px;">
+                        <h5 class="cake-editorial-title fs-5 mb-3">
+                            <i class="bi bi-cake2 text-cake-primary me-2"></i>Danh Sách Bánh Đã Chọn (@cart.TotalItems)
+                        </h5>
+
+                        <!-- Thanh freeship shimmer -->
+                        <div class="cake-freeship-box mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="fw-semibold" style="color: var(--cake-espresso);">Giao bánh tận nơi:</span>
+                                <span class="fw-bold text-cake-primary">@(cart.HasFreeShipping ? "Miễn phí vận chuyển ♡" : $"Thêm {cart.AmountNeededForFreeShipping:N0} đ để Freeship")</span>
+                            </div>
+                            <div class="cake-freeship-track">
+                                <div class="cake-freeship-bar" style="width: @cart.FreeShippingPercentage%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2 mb-3 pb-3 border-bottom border-cake">
+                            @foreach (var item in cart.Items)
+                            {
+                                var hasItemDisc = (item.DiscountPercent > 0);
+                                <div class="d-flex justify-content-between align-items-start gap-2 small pb-2 border-bottom border-cake">
+                                    <div>
+                                        <div class="fw-semibold" style="color: var(--cake-espresso);">
+                                            @item.MedicineName
+                                            @if (item.IsPrescription)
+                                            {
+                                                <span class="badge badge-cake ms-1" style="font-size:0.65rem;">Bánh Đặt</span>
+                                            }
+                                            @if (hasItemDisc)
+                                            {
+                                                <span class="badge badge-cake-outline ms-1" style="font-size:0.65rem;">
+                                                    -@item.DiscountPercent% (@(string.IsNullOrEmpty(item.CategoryName) ? "Ưu đãi" : item.CategoryName))
+                                                </span>
+                                            }
+                                        </div>
+                                        <div class="text-muted">
+                                            @if (hasItemDisc)
+                                            {
+                                                <span>SL: @item.Quantity @item.UnitName &times; </span>
+                                                <strong class="text-cake-primary">@item.UnitPrice.ToString("N0")đ</strong>
+                                                <del class="text-muted small ms-1">@item.OriginalUnitPrice.ToString("N0")đ</del>
+                                            }
+                                            else
+                                            {
+                                                <span>SL: @item.Quantity @item.UnitName &times; @item.UnitPrice.ToString("N0")đ</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="fw-bold text-cake-primary text-nowrap">@item.LineTotal.ToString("N0")đ</div>
+                                        @if (hasItemDisc)
+                                        {
+                                            <div class="text-cake-primary small" style="font-size: 0.7rem;">Tiết kiệm -@item.DiscountAmount.ToString("N0")đ</div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            @if (bday != null && bday.IsEligibleToday && bday.TierCode == "SILVER")
+                            {
+                                var showGiftLine = bday.SelectedChoice == "SILVER_FREE_CAKE" && !string.IsNullOrEmpty(bday.SelectedGiftName);
+                                <div class="d-flex justify-content-between align-items-start gap-2 small pb-2 border-bottom border-cake @(showGiftLine ? "" : "d-none")" id="checkoutGiftSummaryRow" style="background-color: #FFF9FA; padding: 8px 10px; border-radius: 12px;">
+                                    <div>
+                                        <div class="fw-semibold" style="color: var(--cake-espresso);">
+                                            <span id="checkoutGiftItemName">@bday.SelectedGiftName</span>
+                                            <span class="badge badge-cake-solid ms-1" style="font-size:0.65rem;"><i class="bi bi-gift-fill me-1"></i>Quà Sinh Nhật</span>
+                                        </div>
+                                        <div class="text-muted">
+                                            SL: 1 <span id="checkoutGiftUnitName">@bday.SelectedGiftUnitName</span> &times; <strong class="text-cake-primary">0đ</strong>
+                                            <del class="text-muted small ms-1" id="checkoutGiftOrigPrice">@bday.SelectedGiftPrice.ToString("N0")đ</del>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="fw-bold text-cake-primary text-nowrap">0đ</div>
+                                        <div class="text-cake-primary small" style="font-size: 0.7rem;">Tặng miễn phí</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        @if (cart.HasDiscount)
+                        {
+                            <div class="d-flex justify-content-between small mb-2 text-muted">
+                                <span>Tổng tiền hàng gốc:</span>
+                                <span class="text-decoration-line-through">@cart.OriginalSubTotal.ToString("N0") đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-2 text-cake-primary fw-semibold">
+                                <span><i class="bi bi-tag-fill me-1"></i>Ưu đãi giảm giá:</span>
+                                <span>-@cart.TotalDiscountAmount.ToString("N0") đ</span>
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="fw-bold" style="color: var(--cake-espresso);">Tạm tính tiền bánh:</span>
+                            <span class="fw-bold" style="color: var(--cake-espresso);">@cart.SubTotal.ToString("N0") đ</span>
+                        </div>
+                        @if (bday != null && bday.IsEligibleToday)
+                        {
+                            <div class="d-flex justify-content-between small mb-2 text-cake-primary fw-semibold @(bdayDiscount > 0 ? "" : "d-none")" id="checkoutBdayDiscountRow">
+                                <span><i class="bi bi-cake2-fill me-1"></i>Ưu đãi sinh nhật (Hạng @bday.Tier):</span>
+                                <span id="checkoutBdayDiscountVal">-@bdayDiscount.ToString("N0") đ</span>
+                            </div>
+                        }
+                        <div class="d-flex justify-content-between small mb-3">
+                            <span class="text-muted">Phí vận chuyển</span>
+                            <span class="fw-semibold text-cake-primary">@(shippingFee == 0 ? "Miễn phí" : $"{shippingFee:N0} đ")</span>
+                        </div>
+
+                        <!-- LƯU Ý THÀNH PHẦN DỊ ỨNG & KẾT HỢP TẠI CHECKOUT -->
+                        @if (interactions.HasInteractions)
+                        {
+                            <div class="p-3 cake-notice-warn mb-3 small">
+                                <div class="fw-bold mb-1 d-flex align-items-center gap-1" style="color: var(--cake-espresso);">
+                                    <i class="bi @(isContraindicated ? "bi-exclamation-diamond-fill text-cake-primary fs-5" : "bi-stars text-cake-primary fs-5")"></i>
+                                    <span>@(isContraindicated ? "LƯU Ý THÀNH PHẦN: DỊ ỨNG THỰC PHẨM!" : "LƯU Ý THÀNH PHẦN &amp; BẢO QUẢN")</span>
+                                </div>
+                                <div class="mb-2">
+                                    @foreach (var itm in interactions.Interactions)
+                                    {
+                                        <div class="border-top border-cake pt-1 mt-1">
+                                            <strong>@itm.DrugAName + @itm.DrugBName:</strong>
+                                            <span>@itm.WarningMessage</span>
+                                            <div class="text-cake-primary mt-1 fst-italic">Gợi ý Bếp: @itm.ClinicalManagement</div>
+                                        </div>
+                                    }
+                                </div>
+
+                                @if (isContraindicated)
+                                {
+                                    <div class="form-check mt-2 pt-2 border-top border-cake">
+                                        <input class="form-check-input" type="checkbox" id="confirmDdiRisk" onchange="document.getElementById('placeOrderBtn').disabled = !this.checked;" required />
+                                        <label class="form-check-label fw-bold text-cake-primary fs-xs" for="confirmDdiRisk">
+                                            Tôi đã hiểu lưu ý thành phần dị ứng và yêu cầu Bếp gọi tư vấn nếu cần.
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-between align-items-baseline pt-3 border-top border-cake mb-4">
+                            <span class="fw-bold" style="color: var(--cake-espresso);">Tổng thanh toán</span>
+                            <span class="fs-4 fw-extrabold text-cake-primary" id="checkoutGrandTotalVal">@grandTotal.ToString("N0") đ</span>
+                        </div>
+
+                        <button type="submit" id="placeOrderBtn" class="btn btn-cake-primary w-100 py-3 fw-bold rounded-pill" @(isContraindicated ? "disabled" : "")>
+                            <i class="bi bi-check2-circle me-1"></i>Đặt Mua Bánh Ngay
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/omni-qr.js"></script>
+    <script>
+        function selectPaymentMethod(val) {
+            if (val === 'COD') {
+                document.getElementById('pm_cod').checked = true;
+            } else {
+                document.getElementById('pm_bank').checked = true;
+            }
+            handlePaymentChange(val);
+        }
+
+        function handlePaymentChange(val) {
+            const codBox = document.getElementById('codInfoBox');
+            const qrBox = document.getElementById('qrInfoBox');
+            const cardCod = document.getElementById('card_cod');
+            const cardBank = document.getElementById('card_bank');
+
+            if (val === 'BANK_TRANSFER') {
+                codBox?.classList.add('d-none');
+                qrBox?.classList.remove('d-none');
+                cardCod?.classList.remove('active');
+                cardBank?.classList.add('active');
+                renderCheckoutQr();
+            } else {
+                codBox?.classList.remove('d-none');
+                qrBox?.classList.add('d-none');
+                cardCod?.classList.add('active');
+                cardBank?.classList.remove('active');
+            }
+        }
+
+        let currentCheckoutGrandTotal = @((long)grandTotal);
+        const CHECKOUT_SUBTOTAL = @cart.SubTotal.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+        const CHECKOUT_SHIPPING = @shippingFee.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+
+        function selectCheckoutBdayChoice(choice) {
+            const hiddenChoice = document.getElementById('checkoutBirthdayChoice');
+            if (hiddenChoice) hiddenChoice.value = choice;
+
+            const isCake = choice === 'SILVER_FREE_CAKE';
+            document.getElementById('chkBdayOpt50k')?.classList.toggle('is-active', !isCake);
+            document.getElementById('chkBdayOptCake')?.classList.toggle('is-active', isCake);
+            document.getElementById('checkoutBdayGiftWrap')?.classList.toggle('d-none', !isCake);
+            document.getElementById('checkoutGiftSummaryRow')?.classList.toggle('d-none', !isCake);
+
+            document.querySelectorAll('input[name="chkBdayChoiceRadio"]').forEach(r => {
+                r.checked = (r.value === choice);
+            });
+
+            const bdayDisc = isCake ? 0 : Math.min(50000, CHECKOUT_SUBTOTAL);
+            currentCheckoutGrandTotal = Math.max(0, CHECKOUT_SUBTOTAL - bdayDisc) + CHECKOUT_SHIPPING;
+
+            const discRow = document.getElementById('checkoutBdayDiscountRow');
+            const discVal = document.getElementById('checkoutBdayDiscountVal');
+            if (discRow && discVal) {
+                discRow.classList.toggle('d-none', bdayDisc <= 0);
+                discVal.textContent = `-${Math.round(bdayDisc).toLocaleString('vi-VN')} đ`;
+            }
+
+            const grandEl = document.getElementById('checkoutGrandTotalVal');
+            const qrAmtEl = document.getElementById('qrPaymentAmountVal');
+            if (grandEl) grandEl.textContent = `${Math.round(currentCheckoutGrandTotal).toLocaleString('vi-VN')} đ`;
+            if (qrAmtEl) qrAmtEl.textContent = `${Math.round(currentCheckoutGrandTotal).toLocaleString('vi-VN')}`;
+
+            const holder = document.getElementById('checkoutQrHolder');
+            if (holder && holder.getAttribute('data-rendered') === 'true') {
+                holder.setAttribute('data-rendered', 'false');
+                renderCheckoutQr();
+            }
+
+            syncCheckoutGiftToHiddenAndSession(choice);
+        }
+
+        function onCheckoutGiftChange() {
+            const sel = document.getElementById('checkoutBdayGiftSelect');
+            const opt = sel?.selectedOptions?.[0];
+            if (opt) {
+                const name = opt.getAttribute('data-name') || '';
+                const unitName = opt.getAttribute('data-unit-name') || '';
+                const price = parseFloat(opt.getAttribute('data-price') || '0');
+                document.getElementById('checkoutGiftItemName').textContent = name;
+                document.getElementById('checkoutGiftUnitName').textContent = unitName;
+                document.getElementById('checkoutGiftOrigPrice').textContent = `${Math.round(price).toLocaleString('vi-VN')}đ`;
+            }
+            const choice = document.getElementById('checkoutBirthdayChoice')?.value || 'SILVER_FREE_CAKE';
+            syncCheckoutGiftToHiddenAndSession(choice);
+        }
+
+        async function syncCheckoutGiftToHiddenAndSession(choice) {
+            const sel = document.getElementById('checkoutBdayGiftSelect');
+            const medId = sel && sel.value ? sel.value : null;
+            const unitId = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].getAttribute('data-unit-id') : null;
+
+            const hidMed = document.getElementById('checkoutBirthdayGiftMedId');
+            const hidUnit = document.getElementById('checkoutBirthdayGiftUnitId');
+            if (hidMed) hidMed.value = medId || '';
+            if (hidUnit) hidUnit.value = unitId || '';
+
+            try {
+                await fetch('/Home/SelectBirthdayReward', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        choice: choice,
+                        giftMedicineId: medId,
+                        giftUnitId: unitId
+                    })
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderCheckoutQr() {
+            const holder = document.getElementById('checkoutQrHolder');
+            if (!holder || holder.getAttribute('data-rendered') === 'true') return;
+            const amount = Math.round(currentCheckoutGrandTotal);
+            const memo = 'HUONGCAKE THANHTOAN';
+            if (window.OmniQR) {
+                const payload = OmniQR.buildVietQrPayload(amount, memo);
+                holder.innerHTML = OmniQR.generateSvg(payload, 180);
+                holder.setAttribute('data-rendered', 'true');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const bankRadio = document.getElementById('pm_bank');
+            if (bankRadio && bankRadio.checked) {
+                handlePaymentChange('BANK_TRANSFER');
+            }
+
+            const form = document.getElementById('checkoutForm');
+            form?.addEventListener('submit', function () {
+                const isJqValid = (window.jQuery && window.jQuery.fn && window.jQuery.fn.valid) ? window.jQuery(form).valid() : true;
+                const isHtmlValid = form.checkValidity ? form.checkValidity() : true;
+                if (!isJqValid || !isHtmlValid) return;
+
+                const btn = document.getElementById('placeOrderBtn');
+                if (btn && !btn.disabled) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Đang xác nhận đặt bánh...';
+                }
+            });
+        });
+    </script>
+}

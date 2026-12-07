@@ -1,0 +1,1155 @@
+/* =========================================================================
+   HƯƠNG CAKE - PASTEL PINK & WHITE DESIGN SYSTEM + MOTION ARCHITECTURE
+   ========================================================================= */
+:root {
+  /* Core Pastel Pink & White Tokens */
+  --cake-primary: #E87A90;
+  --cake-primary-hover: #D6687E;
+  --cake-primary-active: #C4536C;
+  --cake-pink-soft: #FDE8ED;
+  --cake-pink-subtle: #FFF5F7;
+  --cake-pink-canvas: #FFF9FA;
+  --cake-blush: #FDEEE9;
+  --cake-pastel-pink: #FAD4DC;
+  --cake-white: #FFFFFF;
+  --cake-espresso: #3B2D2C;
+  --cake-muted: #7E6E6C;
+  --cake-border: #F4DCE2;
+  --cake-border-subtle: #FBEAE6;
+
+  /* Compatibility Tokens (Legacy Storefront Views) */
+  --cake-primary-light: #FDE8ED;
+  --cake-primary-subtle: #FFF0F3;
+  --cake-pastel-peach: #FDF3EF;
+  --cake-pastel-cream: #FFF9F7;
+  --cake-pastel-mint: #FFF5F7;
+  --cake-text-dark: #3B2D2C;
+  --cake-text-muted: #7E6E6C;
+
+  /* Elevation, Glass & Motion Tokens */
+  --cake-radius-sm: 10px;
+  --cake-radius-md: 16px;
+  --cake-radius-lg: 24px;
+  --cake-radius-xl: 30px;
+  --cake-radius-pill: 9999px;
+  --cake-shadow: 0 10px 30px rgba(232, 122, 144, 0.08);
+  --cake-shadow-hover: 0 16px 36px rgba(232, 122, 144, 0.16);
+  --cake-shadow-pink: 0 12px 32px rgba(232, 122, 144, 0.14);
+  --cake-shadow-pink-hover: 0 18px 40px rgba(232, 122, 144, 0.24);
+  --cake-glass-bg: rgba(255, 255, 255, 0.86);
+  --cake-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --cake-ease-smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+html {
+  font-size: 14px;
+  scroll-behavior: smooth;
+  position: relative;
+  min-height: 100%;
+  overflow-x: clip;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: var(--cake-espresso);
+  background-color: var(--cake-white);
+  overflow-x: clip;
+}
+
+/* Luxury Editorial Serif Typography */
+.font-serif,
+.cake-serif {
+  font-family: 'Playfair Display', Georgia, serif !important;
+}
+
+/* =========================================================================
+   BUTTON & BADGE SYSTEM (PILL, TOUCH-FRIENDLY >= 44px, SHEEN & TACTILE PRESS)
+   ========================================================================= */
+.btn-primary,
+.btn-cake-primary,
+.btn-cake-pill {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #F0859B 0%, var(--cake-primary) 100%) !important;
+  border-color: var(--cake-primary) !important;
+  color: var(--cake-white) !important;
+  font-weight: 600;
+  border-radius: var(--cake-radius-pill);
+  transition: transform 0.25s var(--cake-ease-spring),
+              box-shadow 0.25s var(--cake-ease-spring),
+              background-color 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.btn-outline-primary,
+.btn-outline-cake {
+  position: relative;
+  overflow: hidden;
+  color: var(--cake-primary-active) !important;
+  border: 1.5px solid var(--cake-pastel-pink) !important;
+  background-color: var(--cake-white) !important;
+  font-weight: 600;
+  border-radius: var(--cake-radius-pill);
+  transition: transform 0.25s var(--cake-ease-spring),
+              box-shadow 0.25s var(--cake-ease-spring),
+              background-color 0.2s ease,
+              color 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.cake-storefront .btn:not(.btn-sm):not(.btn-xs):not(.btn-close),
+.btn-cake-pill {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cake-storefront .btn,
+.btn-cake-pill,
+.cake-interactive-btn {
+  position: relative;
+  transition: transform 0.22s var(--cake-ease-spring),
+              box-shadow 0.25s var(--cake-ease-spring),
+              background-color 0.2s ease,
+              border-color 0.2s ease,
+              color 0.2s ease;
+}
+
+/* Sheen sweep pseudo-element (animated only on hover-capable pointers) */
+.btn-cake-primary::after,
+.btn-cake-pill::after,
+.btn-hero-order::after,
+.btn-banner-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.36) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.cake-storefront .btn:active:not(:disabled),
+.btn-cake-pill:active:not(:disabled),
+.cake-interactive-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.text-cake-primary,
+.text-primary-cake {
+  color: var(--cake-primary) !important;
+}
+
+.bg-cake-primary {
+  background-color: var(--cake-primary) !important;
+}
+
+.bg-cake-light {
+  background-color: var(--cake-pink-soft) !important;
+}
+
+.bg-cake-subtle {
+  background-color: var(--cake-pink-subtle) !important;
+}
+
+.bg-cake-cream {
+  background-color: var(--cake-pink-canvas) !important;
+}
+
+.bg-cake-mint {
+  background-color: var(--cake-pink-subtle) !important;
+}
+
+.border-cake {
+  border-color: var(--cake-border) !important;
+}
+
+/* Focus state */
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.2rem rgba(232, 122, 144, 0.22) !important;
+  border-color: var(--cake-primary) !important;
+}
+
+/* Badges */
+.badge-cake {
+  background-color: var(--cake-pink-soft) !important;
+  color: var(--cake-primary-active) !important;
+  border: 1px solid var(--cake-pastel-pink) !important;
+  border-radius: var(--cake-radius-pill);
+  font-weight: 700;
+}
+
+.badge-cake-solid {
+  background: linear-gradient(135deg, #F0859B 0%, var(--cake-primary) 100%) !important;
+  color: var(--cake-white) !important;
+  border: none !important;
+  border-radius: var(--cake-radius-pill);
+  font-weight: 700;
+}
+
+.badge-cake-outline {
+  background-color: var(--cake-white) !important;
+  color: var(--cake-primary-active) !important;
+  border: 1px solid var(--cake-pastel-pink) !important;
+  border-radius: var(--cake-radius-pill);
+  font-weight: 700;
+}
+
+/* =========================================================================
+   STOREFRONT-SCOPED COLOR REMAP (PURE PASTEL PINK & WHITE ON CLIENT PAGES)
+   ========================================================================= */
+.cake-storefront {
+  background-color: var(--cake-white);
+  color: var(--cake-espresso);
+}
+
+.cake-storefront .bg-primary,
+.cake-storefront .bg-danger,
+.cake-storefront .bg-info {
+  background-color: var(--cake-primary) !important;
+  color: var(--cake-white) !important;
+}
+
+.cake-storefront .bg-warning {
+  background-color: var(--cake-pink-soft) !important;
+  color: var(--cake-espresso) !important;
+  border: 1px solid var(--cake-pastel-pink);
+}
+
+.cake-storefront .alert-warning,
+.cake-storefront .bg-warning-subtle {
+  background-color: var(--cake-pink-subtle) !important;
+  border: 1px solid var(--cake-pastel-pink) !important;
+  color: var(--cake-espresso) !important;
+}
+
+.cake-storefront .btn-warning,
+.cake-storefront .btn-danger {
+  background: linear-gradient(135deg, #F0859B 0%, var(--cake-primary) 100%) !important;
+  border-color: var(--cake-primary) !important;
+  color: var(--cake-white) !important;
+}
+
+.cake-storefront .btn-outline-danger {
+  color: var(--cake-primary-active) !important;
+  border-color: var(--cake-pastel-pink) !important;
+  background-color: var(--cake-white) !important;
+}
+
+/* Preserve warm honey-gold exclusively for star ratings */
+.cake-storefront .proof-stars,
+.cake-storefront .bi-star-fill,
+.cake-storefront .bi-star-half {
+  color: #F59E0B !important;
+}
+
+/* Global Bootstrap Success -> Cake Pastel Rose Remapping */
+.text-success {
+  color: var(--cake-primary) !important;
+}
+
+.bg-success {
+  background-color: var(--cake-primary) !important;
+}
+
+.bg-success-subtle {
+  background-color: var(--cake-pink-soft) !important;
+  color: var(--cake-primary-active) !important;
+}
+
+.border-success {
+  border-color: var(--cake-primary) !important;
+}
+
+.border-success-subtle {
+  border-color: var(--cake-pastel-pink) !important;
+}
+
+/* Override any lingering inline green styles */
+[style*="background-color: #0E6946"],
+[style*="background-color: #0e6946"],
+[style*="background-color:#0E6946"],
+[style*="background-color:#0e6946"],
+[style*="background-color: #059669"],
+[style*="background-color: #065F46"],
+[style*="background-color: #065f46"],
+[style*="background-color: #10B981"],
+[style*="background-color: #10b981"] {
+  background-color: var(--cake-primary) !important;
+}
+
+[style*="color: #0E6946"],
+[style*="color: #0e6946"],
+[style*="color:#0E6946"],
+[style*="color:#0e6946"],
+[style*="color: #059669"],
+[style*="color: #065F46"],
+[style*="color: #065f46"] {
+  color: var(--cake-primary) !important;
+}
+
+.btn-success {
+  background-color: var(--cake-primary) !important;
+  border-color: var(--cake-primary) !important;
+  color: var(--cake-white) !important;
+}
+
+.btn-success:hover,
+.btn-success:focus,
+.btn-success:active {
+  background-color: var(--cake-primary-hover) !important;
+  border-color: var(--cake-primary-hover) !important;
+  color: var(--cake-white) !important;
+}
+
+.btn-outline-success {
+  color: var(--cake-primary) !important;
+  border-color: var(--cake-primary) !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-success:hover,
+.btn-outline-success:focus,
+.btn-outline-success:active {
+  background-color: var(--cake-primary) !important;
+  border-color: var(--cake-primary) !important;
+  color: var(--cake-white) !important;
+}
+
+.alert-success {
+  background-color: var(--cake-pink-subtle) !important;
+  border-color: var(--cake-pastel-pink) !important;
+  color: #7A283B !important;
+}
+
+.text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-600 {
+  color: var(--cake-primary) !important;
+}
+.text-emerald-100, .text-emerald-200 {
+  color: #FFF0F3 !important;
+}
+.bg-emerald-50, .bg-emerald-100 {
+  background-color: var(--cake-pink-subtle) !important;
+}
+.border-emerald-100, .border-emerald-200, .border-emerald-300 {
+  border-color: var(--cake-pastel-pink) !important;
+}
+.progress-bar.bg-success {
+  background-color: var(--cake-primary) !important;
+}
+.spinner-border.text-success, .spinner-grow.text-success {
+  color: var(--cake-primary) !important;
+}
+.form-check-input:checked {
+  background-color: var(--cake-primary) !important;
+  border-color: var(--cake-primary) !important;
+}
+
+/* =========================================================================
+   MOTION SYSTEM (GPU-ACCELERATED: TRANSFORM & OPACITY ONLY)
+   ========================================================================= */
+
+/* 1. Entrance Reveal (Progressive Enhancement: only hidden when .motion-enabled is active) */
+html.motion-enabled .reveal-on-scroll {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity 0.65s var(--cake-ease-spring), transform 0.7s var(--cake-ease-spring);
+  will-change: opacity, transform;
+}
+
+html.motion-enabled .reveal-on-scroll.reveal-zoom {
+  opacity: 0;
+  transform: scale3d(0.94, 0.94, 1) translate3d(0, 14px, 0);
+}
+
+html.motion-enabled .reveal-on-scroll.reveal-up {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+}
+
+html.motion-enabled .reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  will-change: auto;
+}
+
+/* Hero initial staggered entrance triggered by body.page-ready */
+html.motion-enabled .hero-reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.68s var(--cake-ease-spring), transform 0.72s var(--cake-ease-spring);
+}
+
+body.page-ready .hero-reveal {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.stagger-1 { transition-delay: 60ms !important; }
+.stagger-2 { transition-delay: 120ms !important; }
+.stagger-3 { transition-delay: 180ms !important; }
+.stagger-4 { transition-delay: 240ms !important; }
+.stagger-5 { transition-delay: 300ms !important; }
+.stagger-6 { transition-delay: 360ms !important; }
+
+/* 2. Ambient Motion */
+@keyframes cakeFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes cakeSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cakePulseRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  70%, 100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+.float-slow {
+  animation: cakeFloatSlow 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.spin-very-slow {
+  animation: cakeSpinSlow 24s linear infinite;
+  will-change: transform;
+}
+
+.pulse-pink-ring {
+  position: relative;
+}
+
+.pulse-pink-ring::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2px solid rgba(232, 122, 144, 0.55);
+  pointer-events: none;
+  animation: cakePulseRing 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* 3. Interactive Glass & Bento Cards */
+.cake-glass-card {
+  background: var(--cake-glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--cake-border);
+  border-radius: var(--cake-radius-lg);
+  box-shadow: var(--cake-shadow-pink);
+  transition: transform 0.32s var(--cake-ease-spring),
+              box-shadow 0.32s var(--cake-ease-spring),
+              border-color 0.25s ease;
+}
+
+.cake-bento-card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--cake-white);
+  border: 1px solid var(--cake-border);
+  border-radius: 26px;
+  box-shadow: var(--cake-shadow);
+  transition: transform 0.32s var(--cake-ease-spring),
+              box-shadow 0.32s var(--cake-ease-spring),
+              border-color 0.25s ease;
+}
+
+.cake-bento-card img,
+.cake-glass-card img {
+  transition: transform 0.45s var(--cake-ease-spring);
+}
+
+/* Pointer Tracking Helpers: Spotlight & 3D Tilt */
+[data-spotlight] {
+  position: relative;
+  overflow: hidden;
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+}
+
+[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(320px circle at var(--mouse-x) var(--mouse-y),
+                              rgba(232, 122, 144, 0.14),
+                              transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 1;
+}
+
+[data-spotlight] > * {
+  position: relative;
+  z-index: 2;
+}
+
+[data-tilt] {
+  transform-style: preserve-3d;
+  transition: transform 0.35s var(--cake-ease-spring);
+}
+
+/* 4. Universal Click Ripple & Cart/Heart Micro-interactions */
+.cake-ripple-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes cakeRippleExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.58;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+.cake-ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(253, 232, 237, 0.32) 70%, transparent 100%);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  animation: cakeRippleExpand 0.62s var(--cake-ease-spring) forwards;
+}
+
+.cake-ripple-wave--pink {
+  background: radial-gradient(circle, rgba(232, 122, 144, 0.36) 0%, rgba(250, 212, 220, 0.24) 70%, transparent 100%);
+}
+
+@keyframes cakeHeartPop {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.34); }
+  65%  { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+.is-heart-popping {
+  animation: cakeHeartPop 0.42s var(--cake-ease-spring);
+}
+
+.is-liked {
+  color: var(--cake-primary) !important;
+  border-color: var(--cake-pastel-pink) !important;
+  background-color: var(--cake-pink-soft) !important;
+}
+
+@keyframes cakeCartBounce {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.38) translateY(-2px); }
+  60%  { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.is-cart-bouncing {
+  animation: cakeCartBounce 0.48s var(--cake-ease-spring);
+}
+
+.cake-fly-dot {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0%, #E87A90 65%);
+  box-shadow: 0 4px 12px rgba(232, 122, 144, 0.45);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.56s ease;
+}
+
+/* =========================================================================
+   DESKTOP HOVER INTERACTIONS (ONLY WHEN POINTER SUPPORTS FINE HOVER)
+   ========================================================================= */
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover,
+  .btn-cake-primary:hover,
+  .btn-cake-pill:hover {
+    background: linear-gradient(135deg, var(--cake-primary) 0%, var(--cake-primary-hover) 100%) !important;
+    border-color: var(--cake-primary-hover) !important;
+    color: var(--cake-white) !important;
+    transform: translateY(-2px);
+    box-shadow: var(--cake-shadow-pink-hover) !important;
+  }
+
+  .btn-outline-primary:hover,
+  .btn-outline-cake:hover {
+    background-color: var(--cake-pink-subtle) !important;
+    border-color: var(--cake-primary) !important;
+    color: var(--cake-primary-active) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(232, 122, 144, 0.18) !important;
+  }
+
+  .btn-cake-primary:hover::after,
+  .btn-cake-pill:hover::after,
+  .btn-hero-order:hover::after,
+  .btn-banner-primary:hover::after {
+    transition: transform 0.65s var(--cake-ease-spring);
+    transform: translateX(220%) skewX(-20deg);
+  }
+
+  .cake-glass-card:hover,
+  .cake-bento-card:hover {
+    transform: translateY(-6px);
+    border-color: #F2B5C3 !important;
+    box-shadow: var(--cake-shadow-pink-hover) !important;
+  }
+
+  .cake-bento-card:hover img,
+  .cake-glass-card:hover img {
+    transform: scale(1.06);
+  }
+
+  [data-spotlight]:hover::before {
+    opacity: 1;
+  }
+}
+
+/* =========================================================================
+   PHIÊN 5: CHECKOUT FLOW, ORDERS, INVOICE & ARTICLE EDITORIAL SYSTEM
+   ========================================================================= */
+.cake-flow-section {
+  background: linear-gradient(180deg, #FFF9FA 0%, #FFF5F7 55%, #FFFFFF 100%);
+  min-height: 70vh;
+}
+
+.cake-flow-card {
+  background-color: var(--cake-white);
+  border: 1px solid var(--cake-border);
+  border-radius: 24px;
+  box-shadow: 0 12px 32px rgba(232, 122, 144, 0.08);
+}
+
+.cake-editorial-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: var(--cake-espresso);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.cake-breadcrumb .breadcrumb-item a {
+  color: var(--cake-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.cake-breadcrumb .breadcrumb-item a:hover {
+  color: var(--cake-primary-hover);
+}
+
+.cake-breadcrumb .breadcrumb-item.active {
+  color: var(--cake-espresso-muted);
+}
+
+/* Checkout 3-step stepper */
+.cake-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--cake-border);
+  border-radius: 999px;
+  padding: 10px 18px;
+  box-shadow: 0 8px 24px rgba(232, 122, 144, 0.07);
+}
+
+.cake-step-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--cake-espresso-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cake-step-item.is-active,
+.cake-step-item.is-done {
+  color: var(--cake-espresso);
+}
+
+.cake-step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background-color: var(--cake-pink-subtle);
+  color: var(--cake-primary-active);
+  border: 1px solid var(--cake-pastel-pink);
+}
+
+.cake-step-item.is-active .cake-step-dot,
+.cake-step-item.is-done .cake-step-dot {
+  background: linear-gradient(135deg, #F0859B 0%, var(--cake-primary) 100%);
+  color: var(--cake-white);
+  border-color: var(--cake-primary);
+  box-shadow: 0 4px 12px rgba(232, 122, 144, 0.28);
+}
+
+.cake-step-line {
+  flex: 1 1 24px;
+  height: 2px;
+  background: var(--cake-border);
+  border-radius: 999px;
+  min-width: 12px;
+}
+
+.cake-step-line.is-done {
+  background: linear-gradient(90deg, #F0859B 0%, var(--cake-primary) 100%);
+}
+
+@media (max-width: 575.98px) {
+  .cake-stepper {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  .cake-step-item {
+    font-size: 0.74rem;
+    gap: 5px;
+  }
+
+  .cake-step-dot {
+    width: 24px;
+    height: 24px;
+    font-size: 0.7rem;
+  }
+}
+
+/* Freeship progress shimmer bar */
+.cake-freeship-box {
+  background: linear-gradient(135deg, #FFF9FA 0%, #FFF2F5 100%);
+  border: 1px solid var(--cake-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+.cake-freeship-track {
+  height: 8px;
+  border-radius: 999px;
+  background-color: #FDE8ED;
+  overflow: hidden;
+}
+
+.cake-freeship-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F4A6B8 0%, #E87A90 45%, #F9C6D2 65%, #E87A90 100%);
+  background-size: 200% 100%;
+  animation: cakePinkShimmer 2.4s linear infinite;
+  transition: width 0.45s var(--cake-ease-spring);
+}
+
+@keyframes cakePinkShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Pill quantity stepper for cart & flow views */
+.cake-qty-pill {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--cake-white);
+  border: 1px solid var(--cake-border);
+  border-radius: 999px;
+  padding: 3px;
+  box-shadow: 0 4px 12px rgba(232, 122, 144, 0.08);
+}
+
+.cake-qty-pill-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--cake-pink-subtle);
+  color: var(--cake-primary-active);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  transition: transform 0.16s ease, background-color 0.2s ease, color 0.2s ease;
+  cursor: pointer;
+}
+
+.cake-qty-pill-btn:hover:not(:disabled) {
+  background-color: var(--cake-primary);
+  color: var(--cake-white);
+}
+
+.cake-qty-pill-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.cake-qty-pill-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cake-qty-pill-val {
+  min-width: 32px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--cake-espresso);
+}
+
+/* Payment option cards */
+.cake-payment-card {
+  background-color: var(--cake-white);
+  border: 1.5px solid var(--cake-border);
+  border-radius: 18px;
+  padding: 14px 16px;
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+  cursor: pointer;
+}
+
+.cake-payment-card:hover {
+  border-color: var(--cake-pastel-pink);
+  background-color: #FFFCFD;
+}
+
+.cake-payment-card.active {
+  background-color: var(--cake-pink-subtle);
+  border-color: var(--cake-primary);
+  box-shadow: 0 8px 22px rgba(232, 122, 144, 0.16);
+}
+
+.cake-payment-card .form-check-input:checked {
+  background-color: var(--cake-primary);
+  border-color: var(--cake-primary);
+}
+
+/* Pastel status badges (distinct yet 100% pink-white cohesive) */
+.cake-status-completed {
+  background: linear-gradient(135deg, #F0859B 0%, var(--cake-primary) 100%);
+  color: var(--cake-white);
+  border: 1px solid var(--cake-primary);
+  border-radius: 999px;
+}
+
+.cake-status-shipping {
+  background-color: #FFF0F3;
+  color: var(--cake-primary-active);
+  border: 1.5px solid var(--cake-primary);
+  border-radius: 999px;
+}
+
+.cake-status-received {
+  background-color: var(--cake-pink-soft);
+  color: #8F334A;
+  border: 1px solid #F4A6B8;
+  border-radius: 999px;
+}
+
+.cake-status-pending {
+  background-color: #FFF6EE;
+  color: #9A5B44;
+  border: 1px solid #F3D6C6;
+  border-radius: 999px;
+}
+
+.cake-status-cancelled {
+  background-color: #F8F1F3;
+  color: var(--cake-espresso-muted);
+  border: 1px solid #E5D4D9;
+  border-radius: 999px;
+}
+
+/* Soft notices replacing alert-info / alert-success / alert-warning */
+.cake-notice-soft {
+  background-color: var(--cake-pink-subtle);
+  border: 1px solid var(--cake-border);
+  border-radius: 18px;
+  color: var(--cake-espresso);
+}
+
+.cake-notice-warn {
+  background-color: #FFF6F3;
+  border: 1px solid #F4C8C2;
+  border-left: 5px solid var(--cake-primary-hover);
+  border-radius: 18px;
+  color: var(--cake-espresso);
+}
+
+/* Nav pills tabs for MyOrders */
+.cake-tabs-pill {
+  background-color: var(--cake-white);
+  border: 1px solid var(--cake-border);
+  border-radius: 20px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(232, 122, 144, 0.08);
+}
+
+.cake-tabs-pill .nav-link {
+  color: var(--cake-espresso-muted);
+  border-radius: 999px;
+  font-weight: 700;
+  transition: all 0.25s ease;
+}
+
+.cake-tabs-pill .nav-link:hover:not(.active) {
+  background-color: var(--cake-pink-subtle);
+  color: var(--cake-primary-active);
+}
+
+.cake-tabs-pill .nav-link.active {
+  background: linear-gradient(135deg, #F0859B 0%, var(--cake-primary) 100%) !important;
+  color: var(--cake-white) !important;
+  box-shadow: 0 6px 16px rgba(232, 122, 144, 0.28);
+}
+
+.cake-tabs-pill .nav-link.active .badge {
+  background-color: rgba(255, 255, 255, 0.24) !important;
+  color: var(--cake-white) !important;
+  border-color: transparent !important;
+}
+
+/* Timeline circles */
+.cake-timeline-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--cake-pink-subtle);
+  color: var(--cake-espresso-muted);
+  border: 1px solid var(--cake-border);
+  transition: all 0.25s ease;
+}
+
+.cake-timeline-circle.is-done,
+.cake-timeline-circle.is-active {
+  background: linear-gradient(135deg, #F0859B 0%, var(--cake-primary) 100%);
+  color: var(--cake-white);
+  border-color: var(--cake-primary);
+  box-shadow: 0 6px 14px rgba(232, 122, 144, 0.28);
+}
+
+.cake-timeline-circle.is-rejected {
+  background-color: #F8E8EC;
+  color: var(--cake-primary-active);
+  border-color: var(--cake-primary-active);
+}
+
+/* Article & static page prose responsiveness */
+.cake-article-prose {
+  color: var(--cake-espresso);
+  line-height: 1.8;
+  overflow-wrap: break-word;
+}
+
+.cake-article-prose img,
+.cake-article-prose table,
+.cake-article-prose iframe {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.cake-article-prose img {
+  border-radius: 16px;
+  margin: 0.75rem 0;
+  box-shadow: 0 8px 24px rgba(232, 122, 144, 0.12);
+}
+
+.cake-hover-pink {
+  color: var(--cake-espresso);
+  transition: color 0.2s ease;
+}
+
+.cake-hover-pink:hover {
+  color: var(--cake-primary);
+}
+
+/* Pastel Pink Cart Selection Checkbox */
+.cake-cart-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid #E87A90;
+  background-color: #FFFFFF;
+  cursor: pointer;
+  accent-color: #E87A90;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.cake-cart-check:checked {
+  background-color: var(--cake-primary) !important;
+  border-color: var(--cake-primary) !important;
+  box-shadow: 0 3px 10px rgba(232, 122, 144, 0.28);
+}
+
+.cart-row-unselected {
+  opacity: 0.62;
+  background-color: #FFFDFD;
+  transition: opacity 0.22s ease, background-color 0.22s ease;
+}
+
+/* =========================================================================
+   BIRTHDAY LOYALTY PRIVILEGE UI (PASTEL PINK - WHITE)
+   ========================================================================= */
+.cake-bday-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1.5px solid #F2B5C3;
+  background: linear-gradient(135deg, #FFF5F7 0%, #FFFFFF 55%, #FDE8ED 100%);
+  box-shadow: 0 12px 32px rgba(232, 122, 144, 0.12);
+}
+
+.cake-bday-card--gold {
+  border-color: #EBC48A;
+  background: linear-gradient(135deg, #FFF9F0 0%, #FFF5F7 52%, #FDE8ED 100%);
+  box-shadow: 0 14px 36px rgba(232, 122, 144, 0.15);
+}
+
+.cake-bday-card--expired {
+  border-color: #EAD6DB;
+  background: linear-gradient(135deg, #FFF9FA 0%, #FAF5F6 100%);
+  box-shadow: 0 6px 18px rgba(59, 45, 44, 0.04);
+}
+
+.cake-bday-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: #FFFFFF;
+  color: #C4536C;
+  border: 1px solid #F2B5C3;
+  box-shadow: 0 3px 10px rgba(232, 122, 144, 0.1);
+}
+
+.cake-bday-pill--gold {
+  background: linear-gradient(135deg, #FCE7C2 0%, #FFF7E8 100%);
+  color: #8A5A17;
+  border-color: #E5C185;
+}
+
+.cake-bday-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1.5px solid #F4D4DC;
+  background-color: #FFFFFF;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.cake-bday-option:hover {
+  border-color: #E87A90;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(232, 122, 144, 0.1);
+}
+
+.cake-bday-option.is-active {
+  border-color: #E87A90;
+  background: linear-gradient(180deg, #FFF9FA 0%, #FFF0F3 100%);
+  box-shadow: 0 10px 24px rgba(232, 122, 144, 0.16);
+}
+
+.cake-bday-gift-box {
+  border-radius: 18px;
+  border: 1.5px dashed #E87A90;
+  background-color: #FFF9FA;
+  padding: 12px 14px;
+}
+
+.cake-bday-gift-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid #F2B5C3;
+  background: #FFFFFF;
+  flex-shrink: 0;
+}
+
+/* =========================================================================
+   ACCESSIBILITY: REDUCED MOTION SUPPORT
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html.motion-enabled .reveal-on-scroll,
+  html.motion-enabled .hero-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .float-slow,
+  .spin-very-slow,
+  .pulse-pink-ring::before,
+  .cake-ripple-wave,
+  .cake-freeship-bar,
+  .is-heart-popping,
+  .is-cart-bouncing {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

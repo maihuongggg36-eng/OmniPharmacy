@@ -1,0 +1,14 @@
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\bin\Debug\net8.0\OmniPharmacy.Domain.deps.json
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\bin\Debug\net8.0\OmniPharmacy.Domain.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\bin\Debug\net8.0\OmniPharmacy.Domain.pdb
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Debug\net8.0\OmniPharmacy.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Debug\net8.0\OmniPharmacy.Domain.AssemblyInfoInputs.cache
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Debug\net8.0\OmniPharmacy.Domain.AssemblyInfo.cs
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Debug\net8.0\OmniPharmacy.Domain.csproj.CoreCompileInputs.cache
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Debug\net8.0\OmniPharmacy.Domain.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Debug\net8.0\refint\OmniPharmacy.Domain.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Debug\net8.0\OmniPharmacy.Domain.pdb
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Debug\net8.0\ref\OmniPharmacy.Domain.dll
+C:\Users\PC\.gemini\antigravity\brain\c6b3bef5-b572-4fbd-bea6-55104884df38\scratch\webbuild\OmniPharmacy.Domain.deps.json
+C:\Users\PC\.gemini\antigravity\brain\c6b3bef5-b572-4fbd-bea6-55104884df38\scratch\webbuild\OmniPharmacy.Domain.dll
+C:\Users\PC\.gemini\antigravity\brain\c6b3bef5-b572-4fbd-bea6-55104884df38\scratch\webbuild\OmniPharmacy.Domain.pdb

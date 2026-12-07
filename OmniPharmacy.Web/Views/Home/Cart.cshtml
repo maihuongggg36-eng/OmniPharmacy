@@ -1,0 +1,889 @@
+@model OmniPharmacy.Application.DTOs.CartSummaryDto
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = "Giỏ Bánh Của Bạn - Tiệm Bánh Hương Cake";
+    var interactions = ViewBag.DrugInteractions as OmniPharmacy.Application.DTOs.DrugInteractionCheckResultDto ?? new();
+    var bday = ViewBag.BirthdayPrivilege as OmniPharmacy.Application.DTOs.BirthdayPrivilegeDto;
+    decimal selectedSubTotal = Model.SelectedSubTotal;
+    decimal initialBdayDiscount = (bday != null && bday.IsEligibleToday && selectedSubTotal > 0m) ? bday.BirthdayDiscountAmount : 0m;
+    decimal netMerchandise = Math.Max(0m, selectedSubTotal - initialBdayDiscount);
+    decimal shippingFee = selectedSubTotal <= 0 ? 0m : (selectedSubTotal >= 300000m ? 0m : 25000m);
+    decimal grandTotal = netMerchandise + shippingFee;
+    var inStockItems = Model.Items.Where(i => i.InStock).ToList();
+    bool allSelected = inStockItems.Any() && inStockItems.All(i => i.IsSelected);
+    int heldCount = inStockItems.Count(i => !i.IsSelected);
+    int outOfStockCount = Model.OutOfStockCount;
+}
+
+<section class="py-4 py-lg-5 cake-flow-section">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3 cake-breadcrumb">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Giỏ bánh của bạn</li>
+            </ol>
+        </nav>
+
+        <!-- Thanh tiến trình 3 bước -->
+        <div class="cake-stepper mb-4 reveal-on-scroll">
+            <div class="cake-step-item is-active">
+                <span class="cake-step-dot">1</span>
+                <span class="text-truncate">Giỏ bánh</span>
+            </div>
+            <div class="cake-step-line"></div>
+            <div class="cake-step-item">
+                <span class="cake-step-dot">2</span>
+                <span class="text-truncate">Xác nhận &amp; Thanh toán</span>
+            </div>
+            <div class="cake-step-line"></div>
+            <div class="cake-step-item">
+                <span class="cake-step-dot">3</span>
+                <span class="text-truncate">Hoàn tất</span>
+            </div>
+        </div>
+
+        @if (TempData["ClientErrorMessage"] != null)
+        {
+            <div class="cake-notice-warn p-3 px-4 mb-4 d-flex align-items-center justify-content-between gap-2">
+                <div class="small fw-semibold text-cake-primary">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["ClientErrorMessage"]
+                </div>
+            </div>
+        }
+
+        @if (outOfStockCount > 0)
+        {
+            <div class="p-3 px-4 mb-4 rounded-4 border d-flex align-items-center gap-2" style="background-color: #FEF2F2; border-color: #FECACA !important; color: #B91C1C;">
+                <i class="bi bi-x-circle-fill fs-5 flex-shrink-0"></i>
+                <div class="small fw-semibold">
+                    Có <strong>@outOfStockCount</strong> sản phẩm trong giỏ hiện đã hết hàng trong kho nên hệ thống đã tự động bỏ chọn và khóa đặt mua. Bạn có thể xóa khỏi giỏ hoặc giữ lại chờ nhập thêm bánh mới.
+                </div>
+            </div>
+        }
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 reveal-on-scroll">
+            <div>
+                <h3 class="cake-editorial-title mb-1">
+                    <i class="bi bi-bag-heart text-cake-primary me-2"></i>Giỏ Bánh Của Bạn (@Model.TotalItems sản phẩm)
+                </h3>
+                <p class="text-muted small mb-0">Tích chọn những chiếc bánh bạn muốn đặt mua ngay; các món chưa chọn sẽ được giữ lại trong giỏ hàng</p>
+            </div>
+            <a href="/" class="btn btn-outline-cake rounded-pill px-3 py-2 small fw-semibold">
+                <i class="bi bi-cake2 me-1"></i>Chọn thêm bánh khác
+            </a>
+        </div>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div class="cake-flow-card text-center py-5 px-4 reveal-on-scroll">
+                <div class="mx-auto mb-3 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 84px; height: 84px; background-color: var(--cake-pink-subtle);">
+                    <i class="bi bi-bag-heart fs-1 text-cake-primary"></i>
+                </div>
+                <h5 class="cake-editorial-title fs-4 mb-2">Giỏ bánh của bạn đang trống</h5>
+                <p class="text-muted small mb-4 mx-auto" style="max-width: 440px;">
+                    Khám phá các sản phẩm bánh kem, bánh ngọt tươi ngon và đặt ngay để Bếp Hương Cake chuẩn bị nóng hổi cho bạn nhé.
+                </p>
+                <a href="/" class="btn btn-cake-primary rounded-pill px-4 py-2 fw-semibold">
+                    <i class="bi bi-cake2 me-1"></i>Xem Menu Bánh Hương Cake
+                </a>
+            </div>
+        }
+        else
+        {
+            @if (interactions.HasInteractions)
+            {
+                var isContraindicated = interactions.HasContraindications;
+                <div class="cake-notice-warn p-4 mb-4 shadow-sm reveal-on-scroll">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="fs-2 text-cake-primary flex-shrink-0">
+                            <i class="bi @(isContraindicated ? "bi-exclamation-diamond-fill" : "bi-stars")"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                <h5 class="fw-bold mb-0" style="color: var(--cake-espresso);">
+                                    @(isContraindicated ? "LƯU Ý THÀNH PHẦN DỊ ỨNG & BẢO QUẢN BÁNH TƯƠI" : "TƯ VẤN KHẨU VỊ & KẾT HỢP BÁNH HƯƠNG CAKE")
+                                </h5>
+                                <span class="badge @(isContraindicated ? "badge-cake-solid" : "badge-cake") px-3 py-1 fw-bold">
+                                    @interactions.TotalInteractions Lưu Ý Khẩu Vị
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-3">
+                                Bếp Bánh Hương Cake khuyến nghị kiểm tra thành phần dinh dưỡng (hạnh nhân, kem phô mai) hoặc cách thưởng thức cùng trà thanh nhẹ để có trải nghiệm trọn vẹn nhất.
+                            </p>
+
+                            <div class="d-flex flex-column gap-3">
+                                @foreach (var item in interactions.Interactions)
+                                {
+                                    <div class="p-3 bg-white rounded-4 shadow-sm border border-cake">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                            <div class="fw-bold fs-6" style="color: var(--cake-espresso);">
+                                                <span class="text-cake-primary">@item.DrugAName</span>
+                                                <i class="bi bi-plus-circle text-muted mx-2 small"></i>
+                                                <span class="text-cake-primary">@item.DrugBName</span>
+                                            </div>
+                                            <span class="badge badge-cake px-2 py-1 small">
+                                                @item.SeverityBadgeText
+                                            </span>
+                                        </div>
+                                        <div class="small text-cake-primary fw-semibold mb-2">
+                                            <i class="bi bi-heart-pulse me-1"></i>@item.WarningMessage
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(item.MechanismDescription))
+                                        {
+                                            <div class="small text-muted mb-2 fst-italic">
+                                                <strong>Lưu ý thành phần:</strong> @item.MechanismDescription
+                                            </div>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(item.ClinicalManagement))
+                                        {
+                                            <div class="p-2 rounded-3 small" style="background-color: var(--cake-pink-subtle); color: var(--cake-espresso);">
+                                                <i class="bi bi-lightbulb-fill text-cake-primary me-1"></i>
+                                                <strong>Gợi ý của Bếp Bánh:</strong> @item.ClinicalManagement
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="cake-notice-soft shadow-sm p-3 px-4 mb-4 d-flex align-items-center gap-3 reveal-on-scroll">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px; background-color: var(--cake-white); border: 1px solid var(--cake-border);">
+                        <i class="bi bi-patch-check-fill fs-4 text-cake-primary"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold fs-6 text-cake-primary">Kiểm Tra Thành Phần Bánh: 100% Đạt Chuẩn Bánh Tươi Hương Cake</div>
+                        <div class="small text-muted">Bánh được làm từ bơ sữa hảo hạng, trứng gà tươi và sô-cô-la nguyên chất, an toàn cho cả gia đình.</div>
+                    </div>
+                </div>
+            }
+
+            @if (bday != null && bday.IsAuthenticated)
+            {
+                if (bday.IsEligibleToday)
+                {
+                    var isGoldOrDiamond = bday.TierCode is "GOLD" or "DIAMOND";
+                    <div class="cake-bday-card @(isGoldOrDiamond ? "cake-bday-card--gold" : "") p-4 mb-4 reveal-on-scroll" id="cartBirthdayCard">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="cake-bday-pill @(isGoldOrDiamond ? "cake-bday-pill--gold" : "")">
+                                    <i class="bi bi-stars"></i>Sinh Nhật Hạng @bday.Tier
+                                </span>
+                                <span class="badge rounded-pill px-3 py-1 fw-bold" style="background-color: #E87A90; color: #FFFFFF;">
+                                    Dùng 1 lần duy nhất
+                                </span>
+                            </div>
+                            <span class="small fw-semibold" style="color: #9A5B44;">
+                                <i class="bi bi-calendar-heart me-1"></i>Ngày sinh: @bday.DateOfBirth?.ToString("dd/MM/yyyy")
+                            </span>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                            <div>
+                                <h5 class="cake-editorial-title fs-5 mb-1">@bday.BenefitHeadline</h5>
+                                <p class="small text-muted mb-0" id="cartBdaySubtext">@bday.BenefitSubtext</p>
+                            </div>
+                            @if (isGoldOrDiamond)
+                            {
+                                <div class="text-end bg-white rounded-4 px-4 py-2 border border-cake shadow-xs">
+                                    <div class="fs-xs text-muted fw-semibold">Tự động giảm 40%</div>
+                                    <div class="fs-5 fw-extrabold text-cake-primary" id="cartBdayGoldSaving">-@initialBdayDiscount.ToString("N0") đ</div>
+                                </div>
+                            }
+                        </div>
+
+                        @if (bday.TierCode == "SILVER")
+                        {
+                            var isFreeCake = bday.SelectedChoice == "SILVER_FREE_CAKE";
+                            <div class="row g-3 mt-2">
+                                <div class="col-md-6">
+                                    <label class="cake-bday-option @(!isFreeCake ? "is-active" : "")" id="cartBdayOpt50k" onclick="selectCartBdayChoice('SILVER_50K')">
+                                        <input type="radio" name="cartBdayOptionRadio" value="SILVER_50K" class="form-check-input mt-1 flex-shrink-0" @(!isFreeCake ? "checked" : "") />
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                                <span class="fw-bold" style="color: var(--cake-espresso);">Giảm thẳng 50.000đ</span>
+                                                <span class="badge badge-cake-solid">-50K</span>
+                                            </div>
+                                            <div class="small text-muted mt-1">Trừ trực tiếp tối đa 50.000đ vào tổng tiền bánh khi thanh toán.</div>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="cake-bday-option @(isFreeCake ? "is-active" : "")" id="cartBdayOptCake" onclick="selectCartBdayChoice('SILVER_FREE_CAKE')">
+                                        <input type="radio" name="cartBdayOptionRadio" value="SILVER_FREE_CAKE" class="form-check-input mt-1 flex-shrink-0" @(isFreeCake ? "checked" : "") />
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                                <span class="fw-bold" style="color: var(--cake-espresso);">Tặng 1 bánh bất kỳ</span>
+                                                <span class="badge badge-cake">Miễn phí 0đ</span>
+                                            </div>
+                                            <div class="small text-muted mt-1">Chọn 1 chiếc bánh bất kỳ trong tiệm gửi tặng kèm đơn hàng hôm nay.</div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="cake-bday-gift-box mt-3 @(isFreeCake ? "" : "d-none")" id="cartBdayGiftPickerWrap">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-7">
+                                        <label class="form-label small fw-bold mb-1" style="color: var(--cake-espresso);">
+                                            <i class="bi bi-gift-fill text-cake-primary me-1"></i>Chọn chiếc bánh quà tặng sinh nhật (0đ):
+                                        </label>
+                                        <select class="form-select form-select-sm rounded-pill border-cake" id="cartBdayGiftSelect" onchange="onCartGiftCakeChange()">
+                                            @foreach (var g in bday.AvailableGiftCakes)
+                                            {
+                                                var isSel = (bday.SelectedGiftMedicineId == g.MedicineId && bday.SelectedGiftUnitId == g.UnitId);
+                                                <option value="@g.MedicineId"
+                                                        data-unit-id="@g.UnitId"
+                                                        data-name="@g.MedicineName"
+                                                        data-unit-name="@g.UnitName"
+                                                        data-price="@g.OriginalPrice.ToString("0", System.Globalization.CultureInfo.InvariantCulture)"
+                                                        data-img="@g.ImageUrl"
+                                                        selected="@isSel">
+                                                    @g.MedicineName (@g.UnitName) — Giá gốc @g.OriginalPrice.ToString("N0") đ -> 0 đ
+                                                </option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="d-flex align-items-center gap-2 bg-white rounded-4 p-2 border border-cake">
+                                            <img id="cartBdayGiftThumb" src="@(bday.SelectedGiftImageUrl ?? "/images/medicines/medicine-default.svg")" alt="Bánh tặng" class="cake-bday-gift-thumb" onerror="this.src='/images/medicines/medicine-default.svg'" />
+                                            <div class="min-w-0 flex-grow-1">
+                                                <div class="fw-bold small text-truncate" id="cartBdayGiftNamePreview" style="color: var(--cake-espresso);">@(bday.SelectedGiftName ?? "Chọn bánh tặng")</div>
+                                                <div class="fs-xs text-muted">
+                                                    <del id="cartBdayGiftOrigPrice">@bday.SelectedGiftPrice.ToString("N0") đ</del>
+                                                    <span class="fw-extrabold text-cake-primary ms-1">0 đ ♡</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else if (bday.AlreadyClaimedThisYear)
+                {
+                    <div class="cake-bday-card cake-bday-card--expired p-3 px-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2 reveal-on-scroll">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="cake-bday-pill"><i class="bi bi-check2-all"></i>Đã dùng 1/1 lần năm @(bday.ClaimedYear ?? DateTime.Now.Year)</span>
+                            <div>
+                                <div class="fw-bold small" style="color: var(--cake-espresso);">@bday.BenefitHeadline</div>
+                                <div class="text-muted" style="font-size: 0.78rem;">@bday.BenefitSubtext</div>
+                            </div>
+                        </div>
+                        <span class="badge bg-white text-muted border rounded-pill px-3 py-1">Đã hết hạn năm nay</span>
+                    </div>
+                }
+                else if (!bday.DateOfBirth.HasValue && bday.TierCode != "BRONZE")
+                {
+                    <div class="cake-notice-soft p-3 px-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2 reveal-on-scroll">
+                        <div class="small">
+                            <i class="bi bi-cake2-fill text-cake-primary me-2"></i>
+                            <strong>@bday.BenefitHeadline:</strong> <span class="text-muted">@bday.BenefitSubtext</span>
+                        </div>
+                        <a href="/Account/Profile" class="btn btn-sm btn-outline-cake rounded-pill px-3 fw-semibold">
+                            Cập nhật ngày sinh ngay
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="cake-notice-soft p-3 px-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2 reveal-on-scroll">
+                        <div class="d-flex align-items-center gap-2 small">
+                            <span class="cake-bday-pill"><i class="bi bi-award-fill"></i>Hạng @bday.Tier</span>
+                            <span class="text-muted">@bday.BenefitHeadline • @bday.BenefitSubtext</span>
+                        </div>
+                    </div>
+                }
+            }
+
+            <div class="row g-4 align-items-start">
+                <!-- CỘT TRÁI: DANH SÁCH BÁNH TRONG GIỎ -->
+                <div class="col-lg-8">
+                    <div class="cake-flow-card overflow-hidden reveal-on-scroll">
+                        <!-- Desktop Table (>= 768px) -->
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table align-middle mb-0">
+                                <thead class="small text-uppercase" style="background-color: var(--cake-pink-subtle); color: var(--cake-espresso-muted);">
+                                    <tr>
+                                        <th class="ps-4 py-3 border-0" style="width: 46px;">
+                                            <input type="checkbox"
+                                                   id="selectAllCartDesktop"
+                                                   class="cake-cart-check form-check-input m-0"
+                                                   @(allSelected ? "checked" : "")
+                                                   onchange="toggleSelectAllCart(this.checked)"
+                                                   title="Chọn tất cả sản phẩm" />
+                                        </th>
+                                        <th class="py-3 border-0" style="min-width: 220px;">Tên bánh &amp; Hương vị</th>
+                                        <th class="py-3 border-0" style="width: 105px;">Đơn vị</th>
+                                        <th class="py-3 border-0 text-center" style="width: 130px;">Số lượng</th>
+                                        <th class="py-3 border-0 text-end" style="width: 110px;">Đơn giá</th>
+                                        <th class="py-3 border-0 text-end" style="width: 120px;">Thành tiền</th>
+                                        <th class="py-3 border-0 text-center pe-4" style="width: 48px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        var isRowSelected = item.InStock && item.IsSelected;
+                                        <tr class="border-top border-cake js-cart-item-row @(isRowSelected ? "" : "cart-row-unselected") @(item.InStock ? "" : "cake-card-out-of-stock")"
+                                            data-med-id="@item.MedicineId"
+                                            data-unit-id="@item.UnitId"
+                                            data-instock="@(item.InStock ? "1" : "0")"
+                                            data-line-total="@item.LineTotal.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-qty="@item.Quantity">
+                                            <td class="ps-4 py-3">
+                                                <input type="checkbox"
+                                                       class="cake-cart-check form-check-input m-0 js-cart-item-check"
+                                                       data-med-id="@item.MedicineId"
+                                                       data-unit-id="@item.UnitId"
+                                                       @(isRowSelected ? "checked" : "")
+                                                       @(item.InStock ? "" : "disabled")
+                                                       onchange="toggleCartItemSelect(this)"
+                                                       aria-label="Chọn mua @item.MedicineName" />
+                                            </td>
+                                            <td class="py-3">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <img src="@item.ImageUrl" alt="@item.MedicineName" class="rounded-4 border border-cake shadow-xs flex-shrink-0" style="width: 58px; height: 58px; object-fit: cover;" onerror="this.src='/images/medicines/medicine-default.png'" />
+                                                    <div>
+                                                        <div class="fw-bold fs-6" style="color: var(--cake-espresso);">
+                                                            @item.MedicineName
+                                                            @if (item.IsPrescription)
+                                                            {
+                                                                <span class="badge badge-cake ms-1" style="font-size:0.65rem;">Bánh Đặt</span>
+                                                            }
+                                                            @if (!item.InStock)
+                                                            {
+                                                                <span class="badge badge-out-of-stock ms-1" style="font-size:0.65rem;"><i class="bi bi-x-circle me-1"></i>Hết hàng</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="badge cake-status-pending ms-1 js-held-badge @(item.IsSelected ? "d-none" : "")" style="font-size:0.64rem;">Giữ lại trong giỏ</span>
+                                                            }
+                                                        </div>
+                                                        <div class="small text-muted">Danh mục: @item.CategoryName</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-cake-outline px-2 py-1">@item.UnitName</span>
+                                            </td>
+                                            <td class="text-center">
+                                                @if (item.InStock)
+                                                {
+                                                    <div class="cake-qty-pill">
+                                                        <button class="cake-qty-pill-btn" type="button" aria-label="Giảm số lượng" onclick="updateCartItemPage('@item.MedicineId', '@item.UnitId', @(item.Quantity - 1), this)">
+                                                            <i class="bi bi-dash"></i>
+                                                        </button>
+                                                        <span class="cake-qty-pill-val">@item.Quantity</span>
+                                                        <button class="cake-qty-pill-btn" type="button" aria-label="Tăng số lượng" @(item.Quantity >= item.MaxOrderableQuantity ? "disabled" : "") onclick="updateCartItemPage('@item.MedicineId', '@item.UnitId', @(item.Quantity + 1), this)">
+                                                            <i class="bi bi-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div class="fs-xs text-muted mt-1">Còn @item.MaxOrderableQuantity</div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-out-of-stock px-2 py-1">Tạm hết hàng</span>
+                                                }
+                                            </td>
+                                            <td class="text-end small">
+                                                @if (item.HasDiscount)
+                                                {
+                                                    <div class="fw-bold text-cake-primary">@item.UnitPrice.ToString("N0")đ</div>
+                                                    <del class="text-muted fs-xs">@item.OriginalUnitPrice.ToString("N0")đ</del>
+                                                }
+                                                else
+                                                {
+                                                    <div class="fw-bold" style="color: var(--cake-espresso);">@item.UnitPrice.ToString("N0")đ</div>
+                                                }
+                                            </td>
+                                            <td class="text-end fw-extrabold text-cake-primary fs-6">
+                                                @item.LineTotal.ToString("N0")đ
+                                            </td>
+                                            <td class="text-center pe-4">
+                                                <button type="button" class="btn btn-sm btn-link text-cake-primary p-1" title="Xóa bánh khỏi giỏ" onclick="removeCartItemPage('@item.MedicineId', '@item.UnitId', this)">
+                                                    <i class="bi bi-trash3 fs-5"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mobile Stacked Item Cards (< 768px) -->
+                        <div class="d-md-none p-3 d-flex flex-column gap-3">
+                            <div class="d-flex align-items-center justify-content-between px-3 py-2 rounded-4 border border-cake" style="background-color: var(--cake-pink-subtle);">
+                                <label class="d-flex align-items-center gap-2 mb-0 small fw-bold" style="color: var(--cake-espresso); cursor: pointer;">
+                                    <input type="checkbox"
+                                           id="selectAllCartMobile"
+                                           class="cake-cart-check form-check-input m-0"
+                                           @(allSelected ? "checked" : "")
+                                           onchange="toggleSelectAllCart(this.checked)" />
+                                    <span>Chọn tất cả</span>
+                                </label>
+                                <span class="fs-xs fw-bold text-cake-primary" id="mobileSelectedCountLabel">
+                                    Đã chọn @Model.SelectedLineCount/@Model.Items.Count món
+                                </span>
+                            </div>
+
+                            @foreach (var item in Model.Items)
+                            {
+                                var isCardSelected = item.InStock && item.IsSelected;
+                                <div class="p-3 rounded-4 border border-cake bg-white shadow-xs js-cart-item-card @(isCardSelected ? "" : "cart-row-unselected") @(item.InStock ? "" : "cake-card-out-of-stock")"
+                                     data-med-id="@item.MedicineId"
+                                     data-unit-id="@item.UnitId"
+                                     data-instock="@(item.InStock ? "1" : "0")"
+                                     data-line-total="@item.LineTotal.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                     data-qty="@item.Quantity">
+                                    <div class="d-flex gap-2 align-items-start">
+                                        <div class="pt-1 pe-1">
+                                            <input type="checkbox"
+                                                   class="cake-cart-check form-check-input m-0 js-cart-item-check"
+                                                   data-med-id="@item.MedicineId"
+                                                   data-unit-id="@item.UnitId"
+                                                   @(isCardSelected ? "checked" : "")
+                                                   @(item.InStock ? "" : "disabled")
+                                                   onchange="toggleCartItemSelect(this)"
+                                                   aria-label="Chọn mua @item.MedicineName" />
+                                        </div>
+                                        <img src="@item.ImageUrl" alt="@item.MedicineName" class="rounded-4 border border-cake flex-shrink-0" style="width: 68px; height: 68px; object-fit: cover;" onerror="this.src='/images/medicines/medicine-default.png'" />
+                                        <div class="flex-grow-1 min-w-0">
+                                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                                <div class="fw-bold" style="color: var(--cake-espresso);">
+                                                    @item.MedicineName
+                                                    @if (item.IsPrescription)
+                                                    {
+                                                        <span class="badge badge-cake ms-1" style="font-size:0.65rem;">Bánh Đặt</span>
+                                                    }
+                                                </div>
+                                                <button type="button" class="btn btn-sm btn-link text-cake-primary p-0 flex-shrink-0" title="Xóa bánh" onclick="removeCartItemPage('@item.MedicineId', '@item.UnitId', this)">
+                                                    <i class="bi bi-trash3 fs-5"></i>
+                                                </button>
+                                            </div>
+                                            <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                                                <span class="badge badge-cake-outline px-2 py-1" style="font-size:0.72rem;">@item.UnitName</span>
+                                                @if (!item.InStock)
+                                                {
+                                                    <span class="badge badge-out-of-stock" style="font-size:0.65rem;"><i class="bi bi-x-circle me-1"></i>Hết hàng</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge cake-status-pending js-held-badge @(item.IsSelected ? "d-none" : "")" style="font-size:0.65rem;">Giữ lại trong giỏ</span>
+                                                }
+                                            </div>
+                                            <div class="mt-2 small">
+                                                @if (item.HasDiscount)
+                                                {
+                                                    <span class="fw-bold text-cake-primary">@item.UnitPrice.ToString("N0")đ</span>
+                                                    <del class="text-muted fs-xs ms-1">@item.OriginalUnitPrice.ToString("N0")đ</del>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Đơn giá: <strong style="color: var(--cake-espresso);">@item.UnitPrice.ToString("N0")đ</strong></span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-cake">
+                                        @if (item.InStock)
+                                        {
+                                            <div class="cake-qty-pill">
+                                                <button class="cake-qty-pill-btn" type="button" aria-label="Giảm số lượng" onclick="updateCartItemPage('@item.MedicineId', '@item.UnitId', @(item.Quantity - 1), this)">
+                                                    <i class="bi bi-dash"></i>
+                                                </button>
+                                                <span class="cake-qty-pill-val">@item.Quantity</span>
+                                                <button class="cake-qty-pill-btn" type="button" aria-label="Tăng số lượng" @(item.Quantity >= item.MaxOrderableQuantity ? "disabled" : "") onclick="updateCartItemPage('@item.MedicineId', '@item.UnitId', @(item.Quantity + 1), this)">
+                                                    <i class="bi bi-plus"></i>
+                                                </button>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-out-of-stock px-2 py-1">Tạm hết hàng</span>
+                                        }
+                                        <div class="text-end">
+                                            <div class="fs-xs text-muted">Thành tiền</div>
+                                            <div class="fw-extrabold fs-6 text-cake-primary">@item.LineTotal.ToString("N0")đ</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI: TỔNG KẾT & THANH TOÁN (CHỈ TÍNH SẢN PHẨM ĐÃ TÍCH) -->
+                <div class="col-lg-4">
+                    <div class="cake-flow-card p-4 reveal-on-scroll sticky-lg-top" style="top: 96px;">
+                        <h5 class="cake-editorial-title fs-5 mb-3">
+                            <i class="bi bi-receipt-cutoff text-cake-primary me-2"></i>Tóm Tắt Đơn Bánh
+                        </h5>
+
+                        <!-- Thanh miễn phí vận chuyển hồng phấn shimmer -->
+                        <div class="cake-freeship-box mb-3">
+                            <div class="d-flex justify-content-between small mb-2">
+                                <span class="fw-semibold" style="color: var(--cake-espresso);">
+                                    <i class="bi bi-truck text-cake-primary me-1"></i>Miễn phí giao hàng:
+                                </span>
+                                <span class="fw-bold text-cake-primary" id="cartFreeshipLabel">
+                                    @(Model.SelectedHasFreeShipping ? "Đủ điều kiện ♡" : $"Thiếu {Model.SelectedAmountNeededForFreeShipping:N0} đ")
+                                </span>
+                            </div>
+                            <div class="cake-freeship-track">
+                                <div class="cake-freeship-bar" id="cartFreeshipBar" role="progressbar" style="width: @Model.SelectedFreeShippingPercentage%;" aria-valuenow="@Model.SelectedFreeShippingPercentage" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between small mb-2 text-muted">
+                            <span>Sản phẩm đang chọn:</span>
+                            <span class="fw-bold text-cake-primary" id="cartSelectedCountSummary">@Model.SelectedItemsCount sản phẩm (@Model.SelectedLineCount loại)</span>
+                        </div>
+
+                        <div id="cartHeldHint" class="small mb-2 px-2 py-1 rounded-3 @(heldCount > 0 ? "" : "d-none")" style="background-color: #FFF6EE; color: #9A5B44;">
+                            <i class="bi bi-bookmark-heart me-1"></i><span id="cartHeldCountText">@heldCount</span> loại bánh chưa tích sẽ tiếp tục được giữ trong giỏ
+                        </div>
+
+                        <div class="d-flex justify-content-between small mb-2 text-muted">
+                            <span>Tạm tính tiền bánh:</span>
+                            <span class="fw-bold" style="color: var(--cake-espresso);" id="cartSubTotalValue">@selectedSubTotal.ToString("N0") đ</span>
+                        </div>
+                        @if (bday != null && bday.IsEligibleToday)
+                        {
+                            var isFreeCakeMode = bday.SelectedChoice == "SILVER_FREE_CAKE";
+                            <div class="d-flex justify-content-between small mb-2 text-cake-primary fw-semibold @(!isFreeCakeMode && initialBdayDiscount > 0 ? "" : "d-none")" id="cartBdayDiscountRow">
+                                <span><i class="bi bi-cake2-fill me-1"></i>Ưu đãi sinh nhật (Hạng @bday.Tier):</span>
+                                <span id="cartBdayDiscountValue">-@initialBdayDiscount.ToString("N0") đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-2 text-cake-primary fw-semibold @(isFreeCakeMode && bday.SelectedGiftName != null ? "" : "d-none")" id="cartBdayGiftRow">
+                                <span><i class="bi bi-gift-fill me-1"></i>Quà sinh nhật 0đ:</span>
+                                <span id="cartBdayGiftSummaryName" class="text-end">1x @(bday.SelectedGiftName ?? "") (0 đ)</span>
+                            </div>
+                        }
+                        <div class="d-flex justify-content-between small mb-3 text-muted">
+                            <span>Phí vận chuyển:</span>
+                            <span class="fw-bold @(shippingFee == 0 ? "text-cake-primary" : "")" id="cartShippingFeeValue" style="@(shippingFee == 0 ? "" : "color: var(--cake-espresso);")">
+                                @(selectedSubTotal <= 0 ? "0 đ" : (shippingFee == 0 ? "Miễn phí" : $"{shippingFee:N0} đ"))
+                            </span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-baseline pt-3 border-top border-cake mb-4">
+                            <span class="fw-bold fs-6" style="color: var(--cake-espresso);">Tổng thanh toán:</span>
+                            <span class="fs-4 fw-extrabold text-cake-primary" id="cartGrandTotalValue">@grandTotal.ToString("N0") đ</span>
+                        </div>
+
+                        <a href="/Home/Checkout"
+                           id="cartCheckoutBtn"
+                           class="btn btn-cake-primary w-100 py-3 fw-bold rounded-pill @(Model.SelectedLineCount == 0 ? "disabled opacity-50" : "")"
+                           onclick="return handleProceedToCheckout(event);">
+                            <i class="bi bi-cake2 me-1"></i><span id="cartCheckoutBtnText">Tiến Hành Đặt Bánh (@Model.SelectedLineCount)</span>
+                        </a>
+                        <div id="cartSelectZeroWarn" class="text-center text-cake-primary small fw-semibold mt-2 @(Model.SelectedLineCount == 0 ? "" : "d-none")">
+                            Vui lòng tích chọn ít nhất 1 sản phẩm để thanh toán.
+                        </div>
+
+                        <div class="text-center mt-3 small text-muted">
+                            <i class="bi bi-patch-check-fill text-cake-primary me-1"></i>Cam kết 100% bánh tươi thơm ngon mỗi ngày
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const CART_FREESHIP_THRESHOLD = 300000;
+        const BDAY_ELIGIBLE = @((bday != null && bday.IsEligibleToday) ? "true" : "false");
+        const BDAY_TIER_CODE = '@(bday?.TierCode ?? "BRONZE")';
+        let currentBdayChoice = '@(bday?.SelectedChoice ?? "NONE")';
+
+        function computeCurrentBdayDiscount(selectedSubTotal) {
+            if (!BDAY_ELIGIBLE || selectedSubTotal <= 0) return 0;
+            if (BDAY_TIER_CODE === 'GOLD' || BDAY_TIER_CODE === 'DIAMOND') {
+                return Math.round(selectedSubTotal * 0.40);
+            }
+            if (BDAY_TIER_CODE === 'SILVER' && currentBdayChoice === 'SILVER_50K') {
+                return Math.min(50000, selectedSubTotal);
+            }
+            return 0;
+        }
+
+        async function persistCartBirthdaySelection() {
+            if (!BDAY_ELIGIBLE || BDAY_TIER_CODE !== 'SILVER') return;
+            const selectEl = document.getElementById('cartBdayGiftSelect');
+            const medId = selectEl && selectEl.value ? selectEl.value : null;
+            const unitId = selectEl && selectEl.selectedOptions[0] ? selectEl.selectedOptions[0].getAttribute('data-unit-id') : null;
+            try {
+                await fetch('/Home/SelectBirthdayReward', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        choice: currentBdayChoice,
+                        giftMedicineId: medId,
+                        giftUnitId: unitId
+                    })
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function selectCartBdayChoice(choice) {
+            currentBdayChoice = choice;
+            const opt50k = document.getElementById('cartBdayOpt50k');
+            const optCake = document.getElementById('cartBdayOptCake');
+            const giftWrap = document.getElementById('cartBdayGiftPickerWrap');
+            const isCake = choice === 'SILVER_FREE_CAKE';
+
+            opt50k?.classList.toggle('is-active', !isCake);
+            optCake?.classList.toggle('is-active', isCake);
+            giftWrap?.classList.toggle('d-none', !isCake);
+
+            document.querySelectorAll('input[name="cartBdayOptionRadio"]').forEach(r => {
+                r.checked = (r.value === choice);
+            });
+
+            recalcCartSummaryUI();
+            persistCartBirthdaySelection();
+        }
+
+        function onCartGiftCakeChange() {
+            const selectEl = document.getElementById('cartBdayGiftSelect');
+            const opt = selectEl?.selectedOptions?.[0];
+            if (opt) {
+                const name = opt.getAttribute('data-name') || '';
+                const price = parseFloat(opt.getAttribute('data-price') || '0');
+                const img = opt.getAttribute('data-img') || '/images/medicines/medicine-default.svg';
+
+                const thumbEl = document.getElementById('cartBdayGiftThumb');
+                const nameEl = document.getElementById('cartBdayGiftNamePreview');
+                const origEl = document.getElementById('cartBdayGiftOrigPrice');
+                const sumEl = document.getElementById('cartBdayGiftSummaryName');
+
+                if (thumbEl) thumbEl.src = img;
+                if (nameEl) nameEl.textContent = name;
+                if (origEl) origEl.textContent = `${Math.round(price).toLocaleString('vi-VN')} đ`;
+                if (sumEl) sumEl.textContent = `1x ${name} (0 đ)`;
+            }
+            recalcCartSummaryUI();
+            persistCartBirthdaySelection();
+        }
+
+        function handleProceedToCheckout(e) {
+            const selectedChecks = document.querySelectorAll('.js-cart-item-row[data-instock="1"] .js-cart-item-check:checked');
+            if (selectedChecks.length === 0) {
+                e.preventDefault();
+                alert('Vui lòng tích chọn ít nhất 1 sản phẩm còn hàng trong giỏ để tiến hành đặt bánh.');
+                return false;
+            }
+            return true;
+        }
+
+        function recalcCartSummaryUI() {
+            const rows = document.querySelectorAll('.js-cart-item-row');
+            let inStockLines = 0;
+            let selectedLines = 0;
+            let selectedQty = 0;
+            let selectedSubTotal = 0;
+
+            rows.forEach(row => {
+                const inStock = row.getAttribute('data-instock') !== '0';
+                const chk = row.querySelector('.js-cart-item-check');
+                const isChecked = inStock && !!(chk && chk.checked);
+                if (!inStock && chk) chk.checked = false;
+                row.classList.toggle('cart-row-unselected', !isChecked);
+                row.querySelector('.js-held-badge')?.classList.toggle('d-none', !inStock || isChecked);
+
+                if (inStock) {
+                    inStockLines++;
+                    if (isChecked) {
+                        selectedLines++;
+                        selectedQty += parseInt(row.getAttribute('data-qty') || '0', 10);
+                        selectedSubTotal += parseFloat(row.getAttribute('data-line-total') || '0');
+                    }
+                }
+            });
+
+            document.querySelectorAll('.js-cart-item-card').forEach(card => {
+                const inStock = card.getAttribute('data-instock') !== '0';
+                const chk = card.querySelector('.js-cart-item-check');
+                const isChecked = inStock && !!(chk && chk.checked);
+                if (!inStock && chk) chk.checked = false;
+                card.classList.toggle('cart-row-unselected', !isChecked);
+                card.querySelector('.js-held-badge')?.classList.toggle('d-none', !inStock || isChecked);
+            });
+
+            const allChecked = inStockLines > 0 && selectedLines === inStockLines;
+            const selectAllDesktop = document.getElementById('selectAllCartDesktop');
+            const selectAllMobile = document.getElementById('selectAllCartMobile');
+            if (selectAllDesktop) selectAllDesktop.checked = allChecked;
+            if (selectAllMobile) selectAllMobile.checked = allChecked;
+
+            const mobileLabel = document.getElementById('mobileSelectedCountLabel');
+            if (mobileLabel) mobileLabel.textContent = `Đã chọn ${selectedLines}/${inStockLines} món`;
+
+            const bdayDiscount = computeCurrentBdayDiscount(selectedSubTotal);
+            const netMerchandise = Math.max(0, selectedSubTotal - bdayDiscount);
+            const shipping = selectedSubTotal <= 0 ? 0 : (selectedSubTotal >= CART_FREESHIP_THRESHOLD ? 0 : 25000);
+            const grandTotal = netMerchandise + shipping;
+            const pct = selectedSubTotal <= 0 ? 0 : (selectedSubTotal >= CART_FREESHIP_THRESHOLD ? 100 : Math.min(100, Math.round((selectedSubTotal / CART_FREESHIP_THRESHOLD) * 100)));
+            const needed = selectedSubTotal <= 0 ? CART_FREESHIP_THRESHOLD : Math.max(0, CART_FREESHIP_THRESHOLD - selectedSubTotal);
+
+            const freeshipLabel = document.getElementById('cartFreeshipLabel');
+            const freeshipBar = document.getElementById('cartFreeshipBar');
+            if (freeshipLabel) freeshipLabel.textContent = selectedSubTotal >= CART_FREESHIP_THRESHOLD ? 'Đủ điều kiện ♡' : `Thiếu ${Number(needed).toLocaleString('vi-VN')} đ`;
+            if (freeshipBar) freeshipBar.style.width = `${pct}%`;
+
+            const countSummary = document.getElementById('cartSelectedCountSummary');
+            if (countSummary) countSummary.textContent = `${selectedQty} sản phẩm (${selectedLines} loại)`;
+
+            const heldCount = Math.max(0, inStockLines - selectedLines);
+            const heldHint = document.getElementById('cartHeldHint');
+            const heldText = document.getElementById('cartHeldCountText');
+            if (heldHint) heldHint.classList.toggle('d-none', heldCount <= 0);
+            if (heldText) heldText.textContent = heldCount;
+
+            const bdayDiscRow = document.getElementById('cartBdayDiscountRow');
+            const bdayDiscVal = document.getElementById('cartBdayDiscountValue');
+            const bdayGiftRow = document.getElementById('cartBdayGiftRow');
+            const goldSavingEl = document.getElementById('cartBdayGoldSaving');
+            if (goldSavingEl) goldSavingEl.textContent = `-${Math.round(bdayDiscount).toLocaleString('vi-VN')} đ`;
+            if (bdayDiscRow && bdayDiscVal) {
+                bdayDiscRow.classList.toggle('d-none', bdayDiscount <= 0);
+                bdayDiscVal.textContent = `-${Math.round(bdayDiscount).toLocaleString('vi-VN')} đ`;
+            }
+            if (bdayGiftRow) {
+                bdayGiftRow.classList.toggle('d-none', !(BDAY_ELIGIBLE && currentBdayChoice === 'SILVER_FREE_CAKE' && selectedSubTotal > 0));
+            }
+
+            const subVal = document.getElementById('cartSubTotalValue');
+            const shipVal = document.getElementById('cartShippingFeeValue');
+            const grandVal = document.getElementById('cartGrandTotalValue');
+            if (subVal) subVal.textContent = `${Math.round(selectedSubTotal).toLocaleString('vi-VN')} đ`;
+            if (shipVal) shipVal.textContent = selectedSubTotal <= 0 ? '0 đ' : (shipping === 0 ? 'Miễn phí' : `${shipping.toLocaleString('vi-VN')} đ`);
+            if (grandVal) grandVal.textContent = `${Math.round(grandTotal).toLocaleString('vi-VN')} đ`;
+
+            const checkoutBtn = document.getElementById('cartCheckoutBtn');
+            const checkoutText = document.getElementById('cartCheckoutBtnText');
+            const zeroWarn = document.getElementById('cartSelectZeroWarn');
+            if (checkoutText) checkoutText.textContent = `Tiến Hành Đặt Bánh (${selectedLines})`;
+            if (checkoutBtn) {
+                checkoutBtn.classList.toggle('disabled', selectedLines === 0);
+                checkoutBtn.classList.toggle('opacity-50', selectedLines === 0);
+            }
+            if (zeroWarn) zeroWarn.classList.toggle('d-none', selectedLines > 0);
+        }
+
+        async function toggleCartItemSelect(checkbox) {
+            const medId = checkbox.getAttribute('data-med-id');
+            const unitId = checkbox.getAttribute('data-unit-id');
+            const checked = checkbox.checked;
+
+            document.querySelectorAll(`.js-cart-item-check[data-med-id="${medId}"][data-unit-id="${unitId}"]`).forEach(el => {
+                el.checked = checked;
+            });
+
+            recalcCartSummaryUI();
+
+            try {
+                const res = await fetch('/Home/ToggleCartSelection', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineId: medId, unitId: unitId, isSelected: checked })
+                });
+                if (res.ok && typeof renderCartUI === 'function') {
+                    renderCartUI(await res.json());
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function toggleSelectAllCart(checked) {
+            document.querySelectorAll('.js-cart-item-check:not(:disabled)').forEach(el => {
+                el.checked = checked;
+            });
+
+            recalcCartSummaryUI();
+
+            try {
+                const res = await fetch('/Home/ToggleCartSelection', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ selectAll: checked })
+                });
+                if (res.ok && typeof renderCartUI === 'function') {
+                    renderCartUI(await res.json());
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function updateCartItemPage(medicineId, unitId, qty, triggerBtn) {
+            const origHtml = triggerBtn ? triggerBtn.innerHTML : null;
+            if (triggerBtn) {
+                triggerBtn.disabled = true;
+                triggerBtn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:0.75rem;height:0.75rem;"></span>';
+            }
+            try {
+                const res = await fetch('/Home/UpdateCartQuantity', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineId, unitId, quantity: qty })
+                });
+                if (res.ok) {
+                    window.location.reload();
+                } else {
+                    let data = {};
+                    try { data = await res.json(); } catch (err) {}
+                    if (typeof showCakeErrorToast === 'function') {
+                        showCakeErrorToast(data.message || 'Không thể cập nhật số lượng do hết hàng.');
+                    } else {
+                        alert(data.message || 'Không thể cập nhật số lượng do hết hàng.');
+                    }
+                    if (triggerBtn) {
+                        triggerBtn.disabled = false;
+                        if (origHtml !== null) triggerBtn.innerHTML = origHtml;
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+                if (triggerBtn) {
+                    triggerBtn.disabled = false;
+                    if (origHtml !== null) triggerBtn.innerHTML = origHtml;
+                }
+            }
+        }
+
+        async function removeCartItemPage(medicineId, unitId, triggerBtn) {
+            if (!confirm('Bạn có chắc muốn xóa bánh này khỏi giỏ hàng?')) return;
+            if (triggerBtn) {
+                triggerBtn.disabled = true;
+                triggerBtn.innerHTML = '<span class="spinner-border spinner-border-sm text-cake-primary"></span>';
+            }
+            try {
+                const res = await fetch('/Home/RemoveFromCart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineId, unitId })
+                });
+                if (res.ok) {
+                    window.location.reload();
+                } else if (triggerBtn) {
+                    triggerBtn.disabled = false;
+                }
+            } catch (e) {
+                console.error(e);
+                if (triggerBtn) triggerBtn.disabled = false;
+            }
+        }
+    </script>
+}

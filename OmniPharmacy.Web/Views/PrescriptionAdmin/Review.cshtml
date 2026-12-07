@@ -1,0 +1,518 @@
+﻿@model OmniPharmacy.Application.DTOs.PrescriptionReviewDetailDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = $"Thẩm Định Mẫu Bánh #{Model.SubmissionCode}";
+}
+
+<div class="container-fluid py-3">
+    <!-- Top Action Bar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <a href="/PrescriptionAdmin" class="btn btn-outline-secondary btn-sm rounded-pill">
+                <i class="bi bi-arrow-left me-1"></i>Danh sách mẫu bánh
+            </a>
+            <div>
+                <h5 class="fw-bold mb-0 text-dark">
+                    Hồ Sơ Đơn Bánh Mẫu: <span class="font-monospace text-primary">#@Model.SubmissionCode</span>
+                    @if (Model.Status == "ORDER_CREATED")
+                    {
+                        <span class="badge bg-success ms-2 fs-xs"><i class="bi bi-check2-circle me-1"></i>Đã Lên Đơn Thành Công</span>
+                    }
+                    else if (Model.Status == "REJECTED")
+                    {
+                        <span class="badge bg-danger ms-2 fs-xs"><i class="bi bi-slash-circle me-1"></i>Đã Từ Chối</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark ms-2 fs-xs"><i class="bi bi-hourglass-split me-1"></i>Đang Thẩm Định</span>
+                    }
+                </h5>
+                <span class="text-muted fs-xs">Tiếp nhận lúc: @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm") | Bếp trưởng: <strong>@(Model.AssignedPharmacistName ?? "Bếp trưởng phụ trách")</strong></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            @if (!string.IsNullOrEmpty(Model.OrderCode))
+            {
+                <a href="/Order/Details/@Model.OrderId" class="btn btn-sm btn-outline-success rounded-pill fw-bold">
+                    <i class="bi bi-receipt me-1"></i>Xem Hóa Đơn #@Model.OrderCode
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- SPLIT-SCREEN WORKSPACE (Trái: Ảnh Mẫu Bánh, Phải: Bàn Thiết Kế & Chọn Bánh Bếp Trưởng) -->
+    <div class="row g-3">
+        <!-- CỘT TRÁI: KHUNG SOI ẢNH MẪU BÁNH KHÁCH GỬI -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-white h-100 d-flex flex-column">
+                <div class="card-header bg-white border-bottom py-2 px-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold small text-dark"><i class="bi bi-cake2 text-danger me-2"></i>Ảnh Mẫu Bánh Khách Gửi &amp; Yêu Cầu</span>
+                    <!-- Toolbar phóng to / xoay ảnh -->
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-light border" title="Phóng to" onclick="zoomImage(1.2)"><i class="bi bi-zoom-in"></i></button>
+                        <button type="button" class="btn btn-light border" title="Thu nhỏ" onclick="zoomImage(0.8)"><i class="bi bi-zoom-out"></i></button>
+                        <button type="button" class="btn btn-light border" title="Đặt lại" onclick="resetImage()"><i class="bi bi-aspect-ratio"></i></button>
+                        <button type="button" class="btn btn-light border" title="Xoay 90 độ" onclick="rotateImage()"><i class="bi bi-arrow-clockwise"></i></button>
+                        <button type="button" class="btn btn-light border" title="Mở tab mới" onclick="window.open('@Model.PrescriptionImageUrl', '_blank')"><i class="bi bi-box-arrow-up-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Khung hiển thị ảnh có Scroll & Transform -->
+                <div class="p-3 bg-light flex-grow-1 overflow-auto text-center position-relative d-flex align-items-center justify-content-center" style="min-height: 480px; max-height: 600px;">
+                    <div id="imageContainer" style="transition: transform 0.2s ease; cursor: grab;">
+                        <img id="prescriptionViewerImg" src="@Model.PrescriptionImageUrl" alt="Mẫu bánh" class="rounded shadow-sm img-fluid" style="max-height: 550px;" onerror="this.src='/images/medicines/medicine-default.png'" />
+                    </div>
+                </div>
+
+                <!-- Thông tin khách đặt & yêu cầu -->
+                <div class="card-footer bg-white border-top p-3">
+                    <div class="row g-2 small">
+                        <div class="col-md-6">
+                            <div class="text-muted">Họ tên người nhận:</div>
+                            <div class="fw-bold text-dark fs-6">@Model.PatientName</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-muted">Điện thoại liên hệ:</div>
+                            <div class="fw-bold text-success fs-6"><i class="bi bi-telephone-fill me-1"></i>@Model.PatientPhone</div>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <div class="p-2 rounded-3 bg-light border">
+                                <div class="text-primary fw-semibold mb-1">
+                                    <i class="bi bi-cake2 me-1"></i>Yêu cầu mẫu / Hương vị: @(string.IsNullOrWhiteSpace(Model.DoctorDiagnosis) ? "Chưa có ghi chú hương vị" : Model.DoctorDiagnosis)
+                                </div>
+                                <div class="text-muted fst-italic">
+                                    <i class="bi bi-chat-left-dots me-1"></i>Lời chúc / Ghi chú dị ứng: @(string.IsNullOrWhiteSpace(Model.HealthNotes) ? "Không có ghi chú thêm" : Model.HealthNotes)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: BÀN THIẾT KẾ & CHỌN BÁNH CỦA BẾP TRƯỞNG -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-white h-100 d-flex flex-column">
+                <div class="card-header bg-white border-bottom py-2 px-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold small text-dark"><i class="bi bi-cake2 text-success me-2"></i>Bàn Thiết Kế &amp; Chọn Bánh Của Bếp Trưởng</span>
+                    <span class="badge bg-success-subtle text-success fs-xs fw-semibold">Kho bánh &amp; cốt bánh FEFO</span>
+                </div>
+
+                <div class="card-body p-3 flex-grow-1 overflow-auto" style="max-height: 600px;">
+                    <!-- Thanh tìm kiếm bánh trong kho -->
+                    @if (Model.Status != "ORDER_CREATED" && Model.Status != "REJECTED")
+                    {
+                        <div class="mb-3 position-relative">
+                            <label class="form-label small fw-bold text-dark mb-1">
+                                <i class="bi bi-search me-1 text-primary"></i>Tìm bánh / cốt bánh trong kho để bốc theo mẫu:
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-cake2"></i></span>
+                                <input type="text" id="medicineSearchInput" class="form-control border-start-0" placeholder="Gõ tên bánh (Bánh Bắp, Tiramisu, Red Velvet, Mousse...)..." autocomplete="off" oninput="handleMedicineSearch(this.value)" />
+                            </div>
+                            <!-- Live search dropdown results -->
+                            <div id="medicineSearchResults" class="list-group position-absolute w-100 shadow-lg rounded-3 mt-1 d-none" style="z-index: 1050; max-height: 240px; overflow-y: auto;"></div>
+                        </div>
+                    }
+
+                    <!-- Danh sách các bánh đã chọn -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-bold text-dark">Bánh đã chọn (<span id="prescribedCount">@Model.Items.Count</span> loại)</span>
+                        <span class="fs-xs text-muted">Tự động chọn bánh tươi trong ngày</span>
+                    </div>
+
+                    <div class="table-responsive border rounded-3 mb-3 bg-light">
+                        <table class="table table-sm align-middle mb-0 bg-white" id="prescribedTable">
+                            <thead class="table-light fs-xs text-muted">
+                                <tr>
+                                    <th style="min-width: 140px;">Tên bánh &amp; Quy cách</th>
+                                    <th style="width: 90px;">Đơn vị</th>
+                                    <th style="width: 80px;">SL</th>
+                                    <th style="width: 90px;" class="text-end">Đơn giá</th>
+                                    <th style="width: 95px;" class="text-end">Thành tiền</th>
+                                    @if (Model.Status != "ORDER_CREATED" && Model.Status != "REJECTED")
+                                    {
+                                        <th style="width: 35px;"></th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody id="prescribedItemsBody">
+                                @if (Model.Items.Any())
+                                {
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        <tr data-med-id="@item.MedicineId" data-unit-id="@item.UnitId">
+                                            <td>
+                                                <div class="fw-bold small text-dark">@item.MedicineName</div>
+                                                <div class="fs-xs text-muted">@item.ActiveIngredient</div>
+                                                <input type="text" class="form-control form-control-sm mt-1 fs-xs text-secondary border-dashed" placeholder="Ghi chú làm bánh / Lời chúc..." value="@item.DosageInstruction" @(Model.Status == "ORDER_CREATED" ? "readonly" : "") onchange="updateItemInstruction('@item.MedicineId', this.value)" />
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary-subtle text-secondary">@item.UnitName</span>
+                                            </td>
+                                            <td>
+                                                <input type="number" min="1" value="@((int)item.Quantity)" class="form-control form-control-sm text-center fw-bold" @(Model.Status == "ORDER_CREATED" ? "readonly" : "") onchange="updateItemQuantity('@item.MedicineId', this.value)" />
+                                            </td>
+                                            <td class="text-end small">@item.UnitPrice.ToString("N0")đ</td>
+                                            <td class="text-end fw-bold text-success small item-line-total">@item.LineTotal.ToString("N0")đ</td>
+                                            @if (Model.Status != "ORDER_CREATED" && Model.Status != "REJECTED")
+                                            {
+                                                <td class="text-center">
+                                                    <button type="button" class="btn btn-link text-danger p-0 fs-5" onclick="removePrescribedItem('@item.MedicineId')">&times;</button>
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr id="emptyTableRow">
+                                        <td colspan="6" class="text-center py-4 text-muted small">
+                                            <i class="bi bi-cake2 fs-3 d-block mb-1 opacity-50"></i>
+                                            Chưa chọn bánh nào. Hãy tìm bánh ở ô trên để thêm vào đơn.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Tổng kết & Ghi chú bếp trưởng -->
+                    <div class="p-3 bg-light rounded-3 border mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted">Tổng tiền bánh:</span>
+                            <span class="fs-5 fw-extrabold text-success" id="grandTotalDisplay">
+                                @((Model.OrderFinalAmount ?? Model.Items.Sum(i => i.LineTotal)).ToString("N0")) đ
+                            </span>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold text-dark mb-1">Địa chỉ giao bánh:</label>
+                            <input type="text" id="shippingAddressInput" class="form-control form-control-sm" placeholder="Nhập địa chỉ nhận bánh của khách hàng..." value="Số 25 Lạc Trung, Hai Bà Trưng, Hà Nội" @(Model.Status == "ORDER_CREATED" ? "readonly" : "") />
+                        </div>
+                        <div>
+                            <label class="form-label small fw-semibold text-dark mb-1">Lời dặn / Ghi chú của Bếp trưởng:</label>
+                            <textarea id="pharmacistNotesInput" class="form-control form-control-sm" rows="2" placeholder="Dặn dò bảo quản bánh mát 2-5 độ C, hạn dùng và thời gian giao bánh..." @(Model.Status == "ORDER_CREATED" ? "readonly" : "")>@(Model.PharmacistNotes ?? "Bếp trưởng đã tiếp nhận yêu cầu. Bánh làm tươi trong ngày, bảo quản ngăn mát 2-5°C và dùng ngon nhất trong 48 giờ.")</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Action Buttons -->
+                <div class="card-footer bg-white border-top p-3">
+                    @if (Model.Status == "ORDER_CREATED")
+                    {
+                        <div class="alert alert-success d-flex align-items-center mb-0 py-2 px-3 small">
+                            <i class="bi bi-check-circle-fill fs-5 me-2"></i>
+                            <div>Đơn đặt bánh theo mẫu đã được duyệt thành công! Mã đơn hàng: <strong>#@Model.OrderCode</strong>. Liên kết thanh toán đã sẵn sàng.</div>
+                        </div>
+                    }
+                    else if (Model.Status == "REJECTED")
+                    {
+                        <div class="alert alert-danger d-flex align-items-center mb-0 py-2 px-3 small">
+                            <i class="bi bi-x-circle-fill fs-5 me-2"></i>
+                            <div>Đơn đặt bánh theo mẫu đã bị từ chối. Lý do: <strong>@Model.RejectionReason</strong></div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="openRejectModal()">
+                                <i class="bi bi-x-circle me-1"></i>Từ Chối Mẫu
+                            </button>
+                            <button type="button" class="btn btn-success flex-grow-1 fw-bold rounded-pill shadow-sm" onclick="submitConvertToOrder()">
+                                <i class="bi bi-check2-circle me-1"></i>Duyệt Mẫu &amp; Gửi Báo Giá Cho Khách
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Từ Chối Nhận Mẫu Bánh -->
+<div class="modal fade" id="rejectPrescriptionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header bg-danger text-white py-2 px-3">
+                <h6 class="modal-title fw-bold">Từ Chối Nhận Làm Mẫu Bánh</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <label class="form-label small fw-semibold text-dark">Lý do từ chối (Gửi thông báo cho khách hàng):</label>
+                <select id="rejectReasonPreset" class="form-select form-select-sm mb-2" onchange="if(this.value) document.getElementById('rejectReasonInput').value = this.value;">
+                    <option value="">-- Chọn lý do phổ biến --</option>
+                    <option value="Ảnh chụp mẫu bánh bị mờ, không rõ chi tiết hoặc kích thước yêu cầu">Ảnh chụp mẫu bánh bị mờ / không rõ chi tiết</option>
+                    <option value="Bếp trưởng quá tải đơn làm bánh tươi vào khung giờ khách yêu cầu">Bếp quá tải đơn vào khung giờ hẹn</option>
+                    <option value="Nguyên liệu hoặc phụ kiện trang trí đặc thù của mẫu hiện đang hết">Hết nguyên liệu / phụ kiện bánh này</option>
+                    <option value="Số điện thoại hoặc thông tin người nhận không liên lạc được">Không liên lạc được số ĐT</option>
+                </select>
+                <textarea id="rejectReasonInput" class="form-control" rows="3" placeholder="Nhập lý do chi tiết để giải thích cho khách hàng..."></textarea>
+            </div>
+            <div class="modal-footer p-2 bg-light">
+                <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold" onclick="submitReject()">Xác Nhận Từ Chối</button>
+            </div>
+        </div>
+    </div>
+</div>
+            </div>
+            <div class="modal-footer p-2 bg-light">
+                <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold" onclick="submitReject()">Xác Nhận Từ Chối</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Trạng thái ảnh
+        let currentZoom = 1;
+        let currentRotation = 0;
+        const container = document.getElementById('imageContainer');
+
+        function zoomImage(factor) {
+            currentZoom *= factor;
+            currentZoom = Math.min(Math.max(0.5, currentZoom), 3.0);
+            applyTransform();
+        }
+
+        function rotateImage() {
+            currentRotation = (currentRotation + 90) % 360;
+            applyTransform();
+        }
+
+        function resetImage() {
+            currentZoom = 1;
+            currentRotation = 0;
+            applyTransform();
+        }
+
+        function applyTransform() {
+            container.style.transform = `scale(${currentZoom}) rotate(${currentRotation}deg)`;
+        }
+
+        // BÀN THIẾT KẾ & CHỌN BÁNH JAVASCRIPT STATE
+        const submissionId = '@Model.Id';
+        let prescribedItems = [
+            @foreach (var item in Model.Items)
+            {
+                <text>{
+                    medicineId: '@item.MedicineId',
+                    medicineCode: '@item.MedicineCode',
+                    medicineName: '@item.MedicineName',
+                    activeIngredient: '@item.ActiveIngredient',
+                    unitId: '@item.UnitId',
+                    unitName: '@item.UnitName',
+                    quantity: @((int)item.Quantity),
+                    unitPrice: @item.UnitPrice,
+                    dosageInstruction: '@(item.DosageInstruction ?? "")'
+                },</text>
+            }
+        ];
+
+        let searchDebounceTimer = null;
+
+        function handleMedicineSearch(term) {
+            clearTimeout(searchDebounceTimer);
+            const resultsBox = document.getElementById('medicineSearchResults');
+            if (!term || term.trim().length < 2) {
+                resultsBox.classList.add('d-none');
+                return;
+            }
+
+            searchDebounceTimer = setTimeout(async () => {
+                try {
+                    const res = await fetch(`/PrescriptionAdmin/SearchMedicines?term=${encodeURIComponent(term.trim())}`);
+                    const list = await res.json();
+                    if (list.length === 0) {
+                        resultsBox.innerHTML = '<div class="list-group-item small text-muted text-center py-2">Không tìm thấy bánh phù hợp</div>';
+                    } else {
+                        resultsBox.innerHTML = list.map(m => `
+                            <a href="javascript:void(0)" class="list-group-item list-group-item-action p-2 d-flex justify-content-between align-items-center" onclick='selectMedicine(${JSON.stringify(m)})'>
+                                <div>
+                                    <div class="fw-bold small text-dark">${m.name} ${m.isPrescription ? '<span class="badge bg-danger ms-1" style="font-size:0.6rem;">Đặt mẫu</span>' : ''}</div>
+                                    <div class="fs-xs text-muted">${m.activeIngredient || ''}</div>
+                                </div>
+                                <span class="badge bg-primary-subtle text-primary">+ Chọn bánh</span>
+                            </a>
+                        `).join('');
+                    }
+                    resultsBox.classList.remove('d-none');
+                } catch (e) {
+                    console.error(e);
+                }
+            }, 250);
+        }
+
+        function selectMedicine(med) {
+            document.getElementById('medicineSearchResults').classList.add('d-none');
+            document.getElementById('medicineSearchInput').value = '';
+
+            const existing = prescribedItems.find(i => i.medicineId === med.id);
+            if (existing) {
+                existing.quantity += 1;
+                renderPrescribedTable();
+                return;
+            }
+
+            const unit = med.units && med.units.length > 0 ? med.units[0] : { id: '00000000-0000-0000-0000-000000000000', unitName: 'Cái', salePrice: 10000 };
+            prescribedItems.push({
+                medicineId: med.id,
+                medicineCode: med.code,
+                medicineName: med.name,
+                activeIngredient: med.activeIngredient,
+                unitId: unit.id,
+                unitName: unit.unitName,
+                quantity: 1,
+                unitPrice: unit.salePrice,
+                dosageInstruction: 'Bảo quản ngăn mát 2-5°C'
+            });
+
+            renderPrescribedTable();
+        }
+
+        function updateItemQuantity(medId, qty) {
+            const item = prescribedItems.find(i => i.medicineId === medId);
+            if (item) {
+                item.quantity = Math.max(1, parseInt(qty) || 1);
+                renderPrescribedTable();
+            }
+        }
+
+        function updateItemInstruction(medId, instruction) {
+            const item = prescribedItems.find(i => i.medicineId === medId);
+            if (item) {
+                item.dosageInstruction = instruction;
+            }
+        }
+
+        function removePrescribedItem(medId) {
+            prescribedItems = prescribedItems.filter(i => i.medicineId !== medId);
+            renderPrescribedTable();
+        }
+
+        function renderPrescribedTable() {
+            const tbody = document.getElementById('prescribedItemsBody');
+            const countDisplay = document.getElementById('prescribedCount');
+            const totalDisplay = document.getElementById('grandTotalDisplay');
+
+            countDisplay.innerText = prescribedItems.length;
+
+            if (prescribedItems.length === 0) {
+                tbody.innerHTML = `
+                    <tr id="emptyTableRow">
+                        <td colspan="6" class="text-center py-4 text-muted small">
+                            <i class="bi bi-cake2 fs-3 d-block mb-1 opacity-50"></i>
+                            Chưa chọn bánh nào. Hãy tìm bánh ở ô trên để thêm vào đơn.
+                        </td>
+                    </tr>
+                `;
+                totalDisplay.innerText = '0 đ';
+                return;
+            }
+
+            let total = 0;
+            tbody.innerHTML = prescribedItems.map(item => {
+                const lineTotal = item.quantity * item.unitPrice;
+                total += lineTotal;
+                return `
+                    <tr data-med-id="${item.medicineId}">
+                        <td>
+                            <div class="fw-bold small text-dark">${item.medicineName}</div>
+                            <div class="fs-xs text-muted">${item.activeIngredient || ''}</div>
+                            <input type="text" class="form-control form-control-sm mt-1 fs-xs text-secondary border-dashed" placeholder="Ghi chú làm bánh / Lời chúc..." value="${item.dosageInstruction || ''}" onchange="updateItemInstruction('${item.medicineId}', this.value)" />
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary-subtle text-secondary">${item.unitName}</span>
+                        </td>
+                        <td>
+                            <input type="number" min="1" value="${item.quantity}" class="form-control form-control-sm text-center fw-bold" onchange="updateItemQuantity('${item.medicineId}', this.value)" />
+                        </td>
+                        <td class="text-end small">${item.unitPrice.toLocaleString('vi-VN')}đ</td>
+                        <td class="text-end fw-bold text-success small">${lineTotal.toLocaleString('vi-VN')}đ</td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-link text-danger p-0 fs-5" onclick="removePrescribedItem('${item.medicineId}')">&times;</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            totalDisplay.innerText = total.toLocaleString('vi-VN') + ' đ';
+        }
+
+        async function submitConvertToOrder() {
+            if (prescribedItems.length === 0) {
+                alert('Vui lòng chọn ít nhất một loại bánh vào đơn trước khi duyệt đơn!');
+                return;
+            }
+
+            if (!confirm('Xác nhận hoàn tất thẩm định và TẠO ĐƠN BÁNH BÁO GIÁ cho khách hàng?')) {
+                return;
+            }
+
+            const payload = {
+                submissionId: submissionId,
+                shippingAddress: document.getElementById('shippingAddressInput').value,
+                pharmacistNotes: document.getElementById('pharmacistNotesInput').value,
+                items: prescribedItems.map(i => ({
+                    medicineId: i.medicineId,
+                    unitId: i.unitId,
+                    quantity: i.quantity,
+                    unitPrice: i.unitPrice,
+                    dosageInstruction: i.dosageInstruction
+                }))
+            };
+
+            try {
+                const res = await fetch('/PrescriptionAdmin/ConvertToOrder', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert(result.message);
+                    window.location.reload();
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Lỗi kết nối khi tạo đơn bánh: ' + e);
+            }
+        }
+
+        function openRejectModal() {
+            new bootstrap.Modal(document.getElementById('rejectPrescriptionModal')).show();
+        }
+
+        async function submitReject() {
+            const reason = document.getElementById('rejectReasonInput').value.trim();
+            if (!reason) {
+                alert('Vui lòng nhập lý do từ chối đơn đặt bánh.');
+                return;
+            }
+
+            try {
+                const res = await fetch('/PrescriptionAdmin/Reject', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ submissionId, reason })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert('Đã từ chối đơn đặt bánh thành công.');
+                    window.location.reload();
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Lỗi: ' + e);
+            }
+        }
+    </script>
+}
+

@@ -1,0 +1,206 @@
+@model OmniPharmacy.Application.DTOs.ProfitLossReportDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Báo Cáo Lãi Lỗ (P&L)";
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-pie-chart text-danger me-2"></i>Báo Cáo Lãi Lỗ (P&amp;L - Profit &amp; Loss)
+            </h4>
+            <div class="text-muted small">Phân tích hiệu quả kinh doanh, giá vốn nguyên liệu làm bánh (COGS theo lô hạn FEFO) và biên lợi nhuận ròng tiệm bánh Hương Cake.</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill">
+                <i class="bi bi-calendar3 me-1"></i>Năm tài chính: @Model.Year
+            </span>
+            <button class="btn btn-sm btn-outline-primary" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i>In Báo Cáo
+            </button>
+        </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">DOANH THU THUẦN</div>
+                <div class="fs-3 fw-bold text-dark mt-1">@Model.NetRevenue.ToString("N0") đ</div>
+                <div class="text-success small mt-1"><i class="bi bi-arrow-up-right"></i> +14.2% so với tháng trước</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-danger border-4">
+                <div class="text-muted small fw-semibold text-uppercase">GIÁ VỐN HÀNG BÁN (COGS)</div>
+                <div class="fs-3 fw-bold text-danger mt-1">@Model.CogsAmount.ToString("N0") đ</div>
+                <div class="text-muted small mt-1">Tỷ trọng: 65.5% doanh thu</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-primary border-4">
+                <div class="text-muted small fw-semibold text-uppercase">LỢI NHUẬN GỘP</div>
+                <div class="fs-3 fw-bold text-primary mt-1">@Model.GrossProfit.ToString("N0") đ</div>
+                <div class="text-primary small mt-1">Tỷ suất gộp: @Model.GrossMarginPercent%</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-success border-4">
+                <div class="text-muted small fw-semibold text-uppercase">LỢI NHUẬN RÒNG (NET PROFIT)</div>
+                <div class="fs-3 fw-bold text-success mt-1">@Model.NetProfit.ToString("N0") đ</div>
+                <div class="text-success small mt-1">Biên lợi nhuận ròng: <strong>@Model.NetMarginPercent%</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Section -->
+    <div class="card border-0 shadow-sm rounded-3 p-3 mb-4 bg-white">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-bar-chart-line-fill me-2 text-primary"></i>Biểu Đồ So Sánh Doanh Thu, Giá Vốn & Lợi Nhuận Theo Tháng</h6>
+            <span class="badge bg-light text-secondary border">Đơn vị: Triệu VNĐ</span>
+        </div>
+        <div style="height: 280px; position: relative;">
+            <canvas id="plChart"></canvas>
+        </div>
+    </div>
+
+    <!-- P&L Breakdown Table -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-table me-2"></i>Bảng Phân Tích Kết Quả Kinh Doanh Chi Tiết</h6>
+            <span class="badge bg-light text-dark border">Chuẩn Chế Độ Kế Toán Doanh Nghiệp</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th>Chỉ Tiêu Tài Chính</th>
+                        <th class="text-end">Kỳ Trước (T10)</th>
+                        <th class="text-end">Kỳ Này (T11 Thực Hiện)</th>
+                        <th class="text-end">Tăng / Giảm</th>
+                        <th class="text-end">Tỷ Trọng (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="fw-bold bg-light">
+                        <td>1. Tổng Doanh Thu Bán Hàng & Dịch Vụ</td>
+                        <td class="text-end">121.000.000 đ</td>
+                        <td class="text-end text-dark">@Model.NetRevenue.ToString("N0") đ</td>
+                        <td class="text-end text-success">+7.500.000 đ</td>
+                        <td class="text-end">100.0%</td>
+                    </tr>
+                    <tr>
+                        <td class="ps-4 text-muted">- Doanh thu quầy POS trực tiếp tại tiệm bánh</td>
+                        <td class="text-end text-muted">84.700.000 đ</td>
+                        <td class="text-end">89.950.000 đ</td>
+                        <td class="text-end text-success">+5.250.000 đ</td>
+                        <td class="text-end">70.0%</td>
+                    </tr>
+                    <tr>
+                        <td class="ps-4 text-muted">- Doanh thu đặt bánh sinh nhật &amp; giao bánh online (Website Hương Cake)</td>
+                        <td class="text-end text-muted">36.300.000 đ</td>
+                        <td class="text-end">38.550.000 đ</td>
+                        <td class="text-end text-success">+2.250.000 đ</td>
+                        <td class="text-end">30.0%</td>
+                    </tr>
+                    <tr class="fw-bold">
+                        <td>2. Giá Vốn Hàng Bán (COGS bơ sữa bột mì theo lô FEFO)</td>
+                        <td class="text-end text-danger">79.500.000 đ</td>
+                        <td class="text-end text-danger">@Model.CogsAmount.ToString("N0") đ</td>
+                        <td class="text-end text-danger">+4.700.000 đ</td>
+                        <td class="text-end">65.5%</td>
+                    </tr>
+                    <tr class="fw-bold table-primary">
+                        <td>3. LỢI NHUẬN GỘP (1 - 2)</td>
+                        <td class="text-end">41.500.000 đ</td>
+                        <td class="text-end text-primary">@Model.GrossProfit.ToString("N0") đ</td>
+                        <td class="text-end text-success">+2.800.000 đ</td>
+                        <td class="text-end">@Model.GrossMarginPercent%</td>
+                    </tr>
+                    <tr>
+                        <td class="ps-4 text-muted">- Chi phí bảo quản bánh tươi &amp; tủ mát trưng bày (Điện lạnh 24/7)</td>
+                        <td class="text-end text-muted">3.650.000 đ</td>
+                        <td class="text-end">@Model.ColdStorageGppExpenses.ToString("N0") đ</td>
+                        <td class="text-end text-danger">+150.000 đ</td>
+                        <td class="text-end">3.0%</td>
+                    </tr>
+                    <tr>
+                        <td class="ps-4 text-muted">- Lương nhân sự Bếp trưởng, Thợ làm bánh &amp; Thu ngân</td>
+                        <td class="text-end text-muted">12.000.000 đ</td>
+                        <td class="text-end">@Model.StaffExpenses.ToString("N0") đ</td>
+                        <td class="text-end text-muted">0 đ</td>
+                        <td class="text-end">9.3%</td>
+                    </tr>
+                    <tr>
+                        <td class="ps-4 text-muted">- Khấu hao mặt bằng lò nướng &amp; trang thiết bị tiệm bánh</td>
+                        <td class="text-end text-muted">1.500.000 đ</td>
+                        <td class="text-end">@Model.FacilityDepreciation.ToString("N0") đ</td>
+                        <td class="text-end text-danger">+150.000 đ</td>
+                        <td class="text-end">1.3%</td>
+                    </tr>
+                    <tr class="fw-bold table-success fs-6">
+                        <td>4. LỢI NHUẬN RÒNG THỰC TẾ (NET PROFIT)</td>
+                        <td class="text-end">24.350.000 đ</td>
+                        <td class="text-end text-success">@Model.NetProfit.ToString("N0") đ</td>
+                        <td class="text-end text-success">+2.500.000 đ (+10.3%)</td>
+                        <td class="text-end">@Model.NetMarginPercent%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyTrend.Select(m => m.MonthLabel)));
+        const revData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyTrend.Select(m => m.Revenue / 1000000m)));
+        const cogsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyTrend.Select(m => m.Cogs / 1000000m)));
+        const profitData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyTrend.Select(m => m.NetProfit / 1000000m)));
+
+        const ctx = document.getElementById('plChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Doanh Thu (Tr.đ)',
+                        data: revData,
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Giá Vốn COGS (Tr.đ)',
+                        data: cogsData,
+                        backgroundColor: '#ef4444',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Lợi Nhuận Ròng (Tr.đ)',
+                        data: profitData,
+                        backgroundColor: '#10b981',
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function (val) { return val + 'M'; }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>

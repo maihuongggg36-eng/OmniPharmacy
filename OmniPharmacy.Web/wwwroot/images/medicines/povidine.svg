@@ -1,0 +1,19 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <defs>
+    <filter id="povShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#78350F" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="320" height="240" rx="16" fill="#FFFBEB"/>
+  <g filter="url(#povShadow)" transform="translate(70, 25)">
+    <rect x="75" y="8" width="30" height="20" rx="3" fill="#059669"/>
+    <path d="M70 28 L110 28 L125 55 L125 160 C125 168 119 174 111 174 L69 174 C61 174 55 168 55 160 L55 55 Z" fill="#78350F"/>
+    <rect x="58" y="65" width="64" height="85" rx="4" fill="#FFFFFF"/>
+    <rect x="58" y="65" width="64" height="15" fill="#059669"/>
+    <text x="64" y="76" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="8" font-weight="bold">SĂT TRĂ™NG</text>
+    <text x="62" y="93" fill="#78350F" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="900">POVIDINE</text>
+    <text x="73" y="106" fill="#DC2626" font-family="Arial, sans-serif" font-size="12" font-weight="bold">10%</text>
+    <text x="62" y="122" fill="#374151" font-family="Arial, sans-serif" font-size="7">Dung dá»‹ch sĂ¡t trĂ¹ng</text>
+    <text x="76" y="136" fill="#059669" font-family="Arial, sans-serif" font-size="8" font-weight="bold">20 ml</text>
+  </g>
+</svg>

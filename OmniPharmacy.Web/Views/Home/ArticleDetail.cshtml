@@ -1,0 +1,99 @@
+@model OmniPharmacy.Domain.Entities.Article
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = Model.Title;
+    var recentArticles = ViewBag.RecentArticles as List<OmniPharmacy.Domain.Entities.Article> ?? new();
+}
+
+<section class="py-4 py-lg-5 cake-flow-section">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-4 cake-breadcrumb">
+            <ol class="breadcrumb fs-sm mb-0">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/Home/Index#articles">Cẩm Nang Bánh Tươi</a></li>
+                <li class="breadcrumb-item active line-clamp-1" aria-current="page">@Model.Title</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4 align-items-start">
+            <!-- Main Article (8 cols) -->
+            <div class="col-12 col-lg-8">
+                <article class="cake-flow-card p-4 p-md-5 reveal-on-scroll">
+                    <div class="border-bottom border-cake pb-3 mb-4">
+                        <span class="badge badge-cake px-3 py-1-5 fs-xs mb-2">
+                            <i class="bi bi-cake2 me-1"></i>CẨM NANG LÀM BÁNH &amp; NGHỆ THUẬT PATISSERIE
+                        </span>
+                        <h2 class="cake-editorial-title mb-3 leading-tight">@Model.Title</h2>
+                        <div class="d-flex align-items-center gap-3 text-muted fs-xs flex-wrap">
+                            <div class="d-flex align-items-center gap-1">
+                                <i class="bi bi-person-circle text-cake-primary fs-6"></i>
+                                <strong style="color: var(--cake-espresso);">@(Model.AuthorName ?? "Bếp Trưởng Tiệm Bánh Hương Cake")</strong>
+                            </div>
+                            <span>•</span>
+                            <div><i class="bi bi-calendar3 text-cake-primary me-1"></i>@(Model.PublishedAt?.ToString("dd/MM/yyyy") ?? DateTime.Now.ToString("dd/MM/yyyy"))</div>
+                            <span>•</span>
+                            <div class="text-cake-primary fw-semibold"><i class="bi bi-patch-check-fill me-1"></i>Đã kiểm định vệ sinh ATVSTP</div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Summary))
+                    {
+                        <div class="cake-notice-soft p-3 px-4 mb-4 fs-6 fst-italic" style="border-left: 4px solid var(--cake-primary) !important; color: var(--cake-espresso);">
+                            <i class="bi bi-quote fs-4 text-cake-primary me-2"></i>@Model.Summary
+                        </div>
+                    }
+
+                    <div class="cake-article-prose fs-6">
+                        @Html.Raw(Model.Content)
+                    </div>
+
+                    <div class="mt-5 p-3 p-md-4 cake-notice-soft d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div class="small text-muted">
+                            <i class="bi bi-info-circle-fill text-cake-primary me-1"></i>
+                            Bánh tươi không chất bảo quản. Nên thưởng thức trong vòng 24 - 48 giờ và bảo quản ngăn mát tủ lạnh 2 - 5°C.
+                        </div>
+                        <button type="button" class="btn btn-cake-primary btn-sm rounded-pill px-3 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#rxUploadModal">
+                            <i class="bi bi-cake2 me-1"></i>Tư Vấn Đặt Bánh Theo Mẫu
+                        </button>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Sidebar Recent Articles (4 cols) -->
+            <div class="col-12 col-lg-4">
+                <div class="cake-flow-card p-4 mb-4 reveal-on-scroll">
+                    <h5 class="cake-editorial-title fs-5 mb-3 border-bottom border-cake pb-2">Cẩm Nang Bánh Mới Nhất</h5>
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var a in recentArticles)
+                        {
+                            <div class="d-flex gap-3 align-items-start">
+                                <div class="rounded-4 p-2 d-flex align-items-center justify-content-center flex-shrink-0 border border-cake" style="width: 44px; height: 44px; background-color: var(--cake-pink-subtle); color: var(--cake-primary-active);">
+                                    <i class="bi bi-cake2 fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold fs-xs mb-1 line-clamp-2">
+                                        <a href="/suc-khoe/@a.Slug" class="text-decoration-none cake-hover-pink">
+                                            @a.Title
+                                        </a>
+                                    </h6>
+                                    <span class="text-muted" style="font-size: 0.72rem;">@(a.PublishedAt?.ToString("dd/MM/yyyy") ?? "")</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Hotline Card (Pastel Pink) -->
+                <div class="cake-flow-card p-4 text-white border-0 reveal-on-scroll" style="background: linear-gradient(135deg, #E87A90 0%, #F4A6B8 100%);">
+                    <h5 class="cake-editorial-title text-white fs-5 mb-2">Bạn Cần Tư Vấn Đặt Bánh?</h5>
+                    <p class="fs-xs text-white text-opacity-90 mb-3">
+                        Đội ngũ Bếp trưởng và chuyên viên tư vấn bánh Hương Cake luôn sẵn sàng hỗ trợ thiết kế mẫu bánh, chọn size và phối hương vị phù hợp nhất.
+                    </p>
+                    <a href="tel:0902345678" class="btn btn-light fw-bold w-100 rounded-pill py-2 shadow-sm text-cake-primary">
+                        <i class="bi bi-telephone-fill me-1"></i>Gọi 0902 345 678 (Tư Vấn Bánh Tươi)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

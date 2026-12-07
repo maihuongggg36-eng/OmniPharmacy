@@ -1,0 +1,451 @@
+@model List<OmniPharmacy.Domain.Entities.Order>
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = "Xem Hóa Đơn & Đơn Hàng Của Tôi";
+    var prescriptions = ViewBag.Prescriptions as List<OmniPharmacy.Domain.Entities.PrescriptionSubmission> ?? new();
+}
+
+<section class="py-4 py-lg-5 cake-flow-section">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3 cake-breadcrumb">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Hóa đơn &amp; Đơn hàng của tôi</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 reveal-on-scroll">
+            <div>
+                <h3 class="cake-editorial-title mb-1">
+                    <i class="bi bi-receipt-cutoff text-cake-primary me-2"></i>Xem Hóa Đơn &amp; Lịch Sử Đơn Hàng
+                </h3>
+                <p class="text-muted small mb-0">Theo dõi hóa đơn mua bánh, tiến độ chuẩn bị đơn bánh theo mẫu và giao hàng tận nơi</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-cake rounded-pill px-3 py-2 small fw-semibold" data-bs-toggle="modal" data-bs-target="#rxUploadModal">
+                    <i class="bi bi-cake2 me-1"></i>+ Đặt Bánh Theo Mẫu
+                </button>
+                <a href="/" class="btn btn-cake-primary rounded-pill px-3 py-2 small fw-semibold">
+                    <i class="bi bi-cart-plus me-1"></i>Đặt bánh ngay
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["ClientSuccessMessage"] != null)
+        {
+            <div class="cake-notice-soft alert alert-dismissible fade show shadow-sm mb-4 p-3 px-4" role="alert">
+                <i class="bi bi-check-circle-fill text-cake-primary me-2 fs-5"></i>
+                <span class="fw-semibold">@TempData["ClientSuccessMessage"]</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ClientErrorMessage"] != null)
+        {
+            <div class="cake-notice-warn alert alert-dismissible fade show shadow-sm mb-4 p-3 px-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill text-cake-primary me-2 fs-5"></i>
+                <span class="fw-semibold">@TempData["ClientErrorMessage"]</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- 2 TABS CHUYÊN BIỆT: HÓA ĐƠN MUA BÁNH & ĐƠN ĐẶT BÁNH THEO MẪU -->
+        <ul class="nav nav-pills mb-4 gap-2 cake-tabs-pill reveal-on-scroll" id="ordersTab" role="tablist">
+            <li class="nav-item flex-fill text-center" role="presentation">
+                <button class="nav-link active py-2 w-100 d-flex justify-content-center align-items-center gap-2" id="orders-list-tab" data-bs-toggle="pill" data-bs-target="#orders-list-pane" type="button" role="tab">
+                    <i class="bi bi-bag-check fs-5"></i>
+                    <span>Hóa Đơn &amp; Đơn Đặt Bánh</span>
+                    <span class="badge badge-cake px-2">@Model.Count</span>
+                </button>
+            </li>
+            <li class="nav-item flex-fill text-center" role="presentation">
+                <button class="nav-link py-2 w-100 d-flex justify-content-center align-items-center gap-2" id="rx-prescriptions-tab" data-bs-toggle="pill" data-bs-target="#rx-prescriptions-pane" type="button" role="tab">
+                    <i class="bi bi-cake2 fs-5"></i>
+                    <span>Đơn Đặt Bánh Theo Mẫu Của Tôi</span>
+                    <span class="badge badge-cake px-2">@prescriptions.Count</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="ordersTabContent">
+            <!-- PANE 1: DANH SÁCH ĐƠN HÀNG THƯƠNG MẠI -->
+            <div class="tab-pane fade show active" id="orders-list-pane" role="tabpanel" tabindex="0">
+                @if (!Model.Any())
+                {
+                    <div class="cake-flow-card text-center py-5 px-4">
+                        <div class="mx-auto mb-3 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background-color: var(--cake-pink-subtle);">
+                            <i class="bi bi-inbox fs-1 text-cake-primary"></i>
+                        </div>
+                        <h5 class="cake-editorial-title fs-4 mb-2">Bạn chưa có đơn hàng nào</h5>
+                        <p class="text-muted small mb-4 mx-auto" style="max-width: 440px;">
+                            Khám phá các loại bánh tươi nướng mới hảo hạng và đặt hàng ngay để được giao tận nơi trong 2 giờ.
+                        </p>
+                        <a href="/" class="btn btn-cake-primary rounded-pill px-4 py-2 fw-semibold">
+                            <i class="bi bi-cake2 me-1"></i>Xem Menu Bánh Hương Cake
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-4">
+                        @foreach (var o in Model)
+                        {
+                            var paymentMethod = o.Transactions.FirstOrDefault()?.PaymentMethod ?? "COD";
+                            var isQr = paymentMethod is "BANK_TRANSFER" or "QR";
+
+                            <div class="cake-flow-card overflow-hidden reveal-on-scroll">
+                                <!-- Header card -->
+                                <div class="card-header bg-white border-bottom border-cake py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <span class="fw-bold fs-6" style="color: var(--cake-espresso);">Mã đơn: @o.OrderCode</span>
+                                        <span class="text-muted small">| Ngày đặt: @o.OrderDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                        @if (o.Channel == "PRESCRIPTION")
+                                        {
+                                            <span class="badge badge-cake px-2 py-1"><i class="bi bi-cake2 me-1"></i>Đơn Bánh Thiết Kế Riêng</span>
+                                        }
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (o.OrderStatus == "COMPLETED")
+                                        {
+                                            <span class="badge cake-status-completed px-3 py-1 fw-semibold">
+                                                <i class="bi bi-check2-circle me-1"></i>Đã Hoàn Tất
+                                            </span>
+                                        }
+                                        else if (o.OrderStatus == "CANCELLED")
+                                        {
+                                            <span class="badge cake-status-cancelled px-3 py-1 fw-semibold">
+                                                <i class="bi bi-x-circle me-1"></i>Đã Hủy
+                                            </span>
+                                        }
+                                        else if (o.OrderStatus == "SHIPPING")
+                                        {
+                                            <span class="badge cake-status-shipping px-3 py-1 fw-semibold shadow-sm pulse-pink-ring">
+                                                <i class="bi bi-truck me-1"></i>Shipper Đang Giao Tới Bạn
+                                            </span>
+                                        }
+                                        else if (o.OrderStatus == "CUSTOMER_RECEIVED")
+                                        {
+                                            <span class="badge cake-status-received px-3 py-1 fw-semibold shadow-sm">
+                                                <i class="bi bi-box2-check me-1"></i>Bạn Đã Xác Nhận Nhận Hàng
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge cake-status-pending px-3 py-1 fw-semibold">
+                                                <i class="bi bi-clock-history me-1"></i>Bếp Bánh Đang Chuẩn Bị
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <!-- Body -->
+                                <div class="card-body p-4">
+                                    <div class="row g-3">
+                                        <div class="col-lg-8">
+                                            <div class="d-flex flex-column gap-2">
+                                                @foreach (var item in o.Items)
+                                                {
+                                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-cake gap-2">
+                                                        <div>
+                                                            <div class="fw-semibold" style="color: var(--cake-espresso);">
+                                                                @(item.Medicine?.Name ?? "Bánh ngọt")
+                                                                @if (item.Medicine?.IsPrescription == true)
+                                                                {
+                                                                    <span class="badge badge-cake ms-1" style="font-size: 0.65rem;">Bánh Đặt</span>
+                                                                }
+                                                            </div>
+                                                            <div class="small text-muted">Số lượng: @item.Quantity &times; @item.UnitPrice.ToString("N0")đ</div>
+                                                        </div>
+                                                        <div class="fw-bold text-nowrap" style="color: var(--cake-espresso);">@item.LineTotal.ToString("N0") đ</div>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="small text-muted mt-3">
+                                                <i class="bi bi-geo-alt-fill text-cake-primary me-1"></i><strong>Giao tới:</strong> @o.ShippingAddress
+                                            </div>
+                                            @if (!string.IsNullOrWhiteSpace(o.Note))
+                                            {
+                                                <div class="small text-secondary fst-italic mt-1">
+                                                    <i class="bi bi-chat-left-dots text-cake-primary me-1"></i>@o.Note
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <div class="col-lg-4 border-start-lg border-cake ps-lg-4 d-flex flex-column justify-content-between">
+                                            <div>
+                                                <div class="small text-muted mb-1">Phương thức thanh toán:</div>
+                                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                                    @if (isQr)
+                                                    {
+                                                        <span class="badge badge-cake px-2 py-1">
+                                                            <i class="bi bi-qr-code me-1"></i>Chuyển khoản VietQR
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge badge-cake-outline px-2 py-1">
+                                                            <i class="bi bi-cash me-1"></i>Thanh toán khi nhận (COD)
+                                                        </span>
+                                                    }
+
+                                                    @if (o.PaymentStatus == "PAID")
+                                                    {
+                                                        <span class="badge cake-status-completed px-2 py-1 small">Đã thanh toán</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge cake-status-pending px-2 py-1 small">Chưa thanh toán</span>
+                                                    }
+                                                </div>
+
+                                                <div class="d-flex justify-content-between align-items-baseline pt-2 border-top border-cake">
+                                                    <span class="small text-muted">Tổng thanh toán:</span>
+                                                    <span class="fs-5 fw-extrabold text-cake-primary">@o.FinalAmount.ToString("N0") đ</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-3 d-flex flex-column gap-2">
+                                                @if (o.OrderStatus == "SHIPPING")
+                                                {
+                                                    <form asp-controller="Home" asp-action="ConfirmReceived" method="post" class="m-0">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="orderId" value="@o.Id" />
+                                                        <button type="submit" class="btn btn-cake-primary fw-bold w-100 py-2 rounded-pill" onclick="return confirm('Bạn xác nhận ĐÃ NHẬN ĐƯỢC ĐẦY ĐỦ BÁNH TƯƠI từ Shipper?')">
+                                                            <i class="bi bi-box2-check-fill me-1"></i>Đã Nhận Được Hàng &amp; Thanh Toán
+                                                        </button>
+                                                    </form>
+                                                }
+
+                                                <div class="d-flex flex-column flex-sm-row gap-2">
+                                                    @if (isQr && o.PaymentStatus != "PAID" && o.OrderStatus != "CANCELLED")
+                                                    {
+                                                        <a href="/Home/PaymentQR?orderId=@o.Id" class="btn btn-outline-cake btn-sm rounded-pill flex-fill py-2">
+                                                            <i class="bi bi-qr-code-scan me-1"></i>Mở Mã QR
+                                                        </a>
+                                                    }
+                                                    <a href="/Home/OrderDetail/@o.Id" class="btn btn-cake-primary btn-sm rounded-pill flex-fill fw-semibold py-2">
+                                                        <i class="bi bi-receipt me-1"></i>Xem Hóa Đơn
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- PANE 2: THEO DÕI ĐƠN ĐẶT BÁNH THEO MẪU & THIẾT KẾ RIÊNG -->
+            <div class="tab-pane fade" id="rx-prescriptions-pane" role="tabpanel" tabindex="0">
+                @if (!prescriptions.Any())
+                {
+                    <div class="cake-flow-card text-center py-5 px-4">
+                        <div class="mx-auto mb-3 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background-color: var(--cake-pink-subtle);">
+                            <i class="bi bi-cake2 fs-1 text-cake-primary"></i>
+                        </div>
+                        <h5 class="cake-editorial-title fs-4 mb-2">Bạn chưa có đơn đặt bánh theo mẫu nào</h5>
+                        <p class="text-muted small mb-4 mx-auto" style="max-width: 440px;">
+                            Gửi ảnh mẫu bánh sinh nhật hoặc yêu cầu thiết kế riêng để Bếp Hương Cake tư vấn và làm bánh cho bạn nhé.
+                        </p>
+                        <button type="button" class="btn btn-cake-primary rounded-pill px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#rxUploadModal">
+                            <i class="bi bi-camera me-1"></i>Gửi Mẫu Bánh Ngay
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-4">
+                        @foreach (var pres in prescriptions)
+                        {
+                            var isApproved = pres.Status == "ORDER_CREATED";
+                            var isUnderReview = pres.Status == "UNDER_REVIEW";
+                            var isRejected = pres.Status == "REJECTED";
+
+                            <div class="cake-flow-card overflow-hidden">
+                                <!-- Card Header -->
+                                <div class="card-header bg-white border-bottom border-cake py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <span class="fw-bold fs-6 me-2" style="color: var(--cake-espresso);">Mã mẫu bánh: #@pres.SubmissionCode</span>
+                                        <span class="text-muted small">| Ngày gửi: @pres.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                    </div>
+                                    <div>
+                                        @if (isApproved)
+                                        {
+                                            <span class="badge cake-status-completed px-3 py-1 fw-semibold">
+                                                <i class="bi bi-check-circle-fill me-1"></i>Đã Tiếp Nhận &amp; Lên Đơn Bánh
+                                            </span>
+                                        }
+                                        else if (isUnderReview)
+                                        {
+                                            <span class="badge cake-status-received px-3 py-1 fw-semibold">
+                                                <i class="bi bi-eye-fill me-1"></i>Bếp Bánh Đang Chuẩn Bị
+                                            </span>
+                                        }
+                                        else if (isRejected)
+                                        {
+                                            <span class="badge cake-status-cancelled px-3 py-1 fw-semibold">
+                                                <i class="bi bi-x-circle-fill me-1"></i>Yêu Cầu Cần Điều Chỉnh
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge cake-status-pending px-3 py-1 fw-semibold">
+                                                <i class="bi bi-hourglass-split me-1"></i>Chờ Bếp Bánh Tiếp Nhận
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <!-- STEP TRACKER (THANH TIẾN TRÌNH THỰC TẾ) -->
+                                <div class="p-3 border-bottom border-cake" style="background-color: var(--cake-pink-canvas);">
+                                    <div class="row g-2 text-center small">
+                                        <div class="col-3 d-flex flex-column align-items-center">
+                                            <div class="cake-timeline-circle is-done mb-1" style="width: 32px; height: 32px;">
+                                                <i class="bi bi-check-lg"></i>
+                                            </div>
+                                            <span class="fw-bold text-cake-primary fs-xs">1. Gửi Mẫu</span>
+                                        </div>
+
+                                        <div class="col-3 d-flex flex-column align-items-center">
+                                            <div class="cake-timeline-circle @(isUnderReview || isApproved ? "is-done" : isRejected ? "is-rejected" : "") mb-1" style="width: 32px; height: 32px;">
+                                                <i class="bi @(isRejected ? "bi-x-lg" : "bi-eye")"></i>
+                                            </div>
+                                            <span class="fw-bold @(isUnderReview || isApproved || isRejected ? "text-cake-primary" : "text-muted") fs-xs">2. Xác Nhận</span>
+                                        </div>
+
+                                        <div class="col-3 d-flex flex-column align-items-center">
+                                            <div class="cake-timeline-circle @(isApproved ? "is-done" : "") mb-1" style="width: 32px; height: 32px;">
+                                                <i class="bi bi-cake2"></i>
+                                            </div>
+                                            <span class="fw-bold @(isApproved ? "text-cake-primary" : "text-muted") fs-xs">3. Báo Giá</span>
+                                        </div>
+
+                                        <div class="col-3 d-flex flex-column align-items-center">
+                                            <div class="cake-timeline-circle @(pres.Order?.OrderStatus == "COMPLETED" ? "is-done" : "") mb-1" style="width: 32px; height: 32px;">
+                                                <i class="bi bi-box2-check"></i>
+                                            </div>
+                                            <span class="fw-bold @(pres.Order?.OrderStatus == "COMPLETED" ? "text-cake-primary" : "text-muted") fs-xs">4. Giao Bánh</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Card Body -->
+                                <div class="card-body p-4">
+                                    <div class="row g-4">
+                                        <!-- Cột ảnh mẫu bánh -->
+                                        <div class="col-md-4 text-center">
+                                            <a href="@pres.PrescriptionImageUrl" target="_blank" title="Bấm để xem ảnh phóng to">
+                                                <img src="@pres.PrescriptionImageUrl" alt="Ảnh mẫu bánh thiết kế" class="rounded-4 border border-cake shadow-sm img-fluid" style="max-height: 200px; object-fit: contain;" onerror="this.src='/images/medicines/medicine-default.png'" />
+                                            </a>
+                                            <div class="mt-2 text-muted fs-xs"><i class="bi bi-zoom-in text-cake-primary me-1"></i>Bấm vào ảnh để phóng to</div>
+                                        </div>
+
+                                        <!-- Cột chi tiết thẩm định -->
+                                        <div class="col-md-8">
+                                            <div class="mb-3">
+                                                <div class="small text-muted">Khách hàng: <strong style="color: var(--cake-espresso);">@pres.PatientName</strong> (@pres.PatientPhone)</div>
+                                                @if (!string.IsNullOrWhiteSpace(pres.DoctorDiagnosis))
+                                                {
+                                                    <div class="small text-cake-primary fw-semibold mt-1">
+                                                        <i class="bi bi-palette2 me-1"></i>Yêu cầu thiết kế: @pres.DoctorDiagnosis
+                                                    </div>
+                                                }
+                                                @if (!string.IsNullOrWhiteSpace(pres.HealthNotes))
+                                                {
+                                                    <div class="fs-xs text-secondary mt-1">
+                                                        <i class="bi bi-chat-left-dots text-cake-primary me-1"></i>Yêu cầu bánh / Ghi chú: @pres.HealthNotes
+                                                    </div>
+                                                }
+                                            </div>
+
+                                            @if (isApproved && pres.Items.Any())
+                                            {
+                                                <div class="p-3 rounded-4 border border-cake mb-3" style="background-color: var(--cake-pink-canvas);">
+                                                    <div class="fw-bold small mb-2" style="color: var(--cake-espresso);"><i class="bi bi-cake2 text-cake-primary me-1"></i>Danh mục bánh Bếp Trưởng đã lên theo mẫu:</div>
+                                                    <div class="d-flex flex-column gap-2">
+                                                        @foreach (var itm in pres.Items)
+                                                        {
+                                                            <div class="d-flex justify-content-between align-items-center small py-1 border-bottom border-cake">
+                                                                <div>
+                                                                    <strong style="color: var(--cake-espresso);">@(itm.Medicine?.Name ?? "Bánh ngọt")</strong>
+                                                                    @if (!string.IsNullOrEmpty(itm.DosageInstruction))
+                                                                    {
+                                                                        <div class="fs-xs text-cake-primary fst-italic">@itm.DosageInstruction</div>
+                                                                    }
+                                                                </div>
+                                                                <div class="text-end text-nowrap">
+                                                                    <span>SL: @itm.Quantity</span>
+                                                                    <span class="fw-bold text-cake-primary ms-2">@itm.LineTotal.ToString("N0")đ</span>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    </div>
+
+                                                    @if (!string.IsNullOrWhiteSpace(pres.PharmacistNotes))
+                                                    {
+                                                        <div class="mt-2 p-2 bg-white rounded-3 border border-cake small text-cake-primary">
+                                                            <i class="bi bi-person-badge-fill me-1"></i><strong>Ghi chú từ Bếp Bánh:</strong> @pres.PharmacistNotes
+                                                        </div>
+                                                    }
+
+                                                    <div class="d-flex justify-content-between align-items-baseline pt-2 mt-2 border-top border-cake">
+                                                        <span class="small fw-semibold text-muted">Tổng thanh toán:</span>
+                                                        <span class="fs-5 fw-extrabold text-cake-primary">@(pres.Order?.FinalAmount.ToString("N0") ?? pres.Items.Sum(i => i.LineTotal).ToString("N0")) đ</span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="d-flex flex-wrap gap-2">
+                                                    @if (pres.OrderId.HasValue)
+                                                    {
+                                                        <a href="/Home/PaymentQR?orderId=@pres.OrderId" class="btn btn-cake-primary fw-bold rounded-pill px-4 py-2">
+                                                            <i class="bi bi-qr-code me-1"></i>Thanh Toán Đơn Bánh Này (VietQR / COD)
+                                                        </a>
+                                                        <a href="/Home/OrderDetail/@pres.OrderId" class="btn btn-outline-cake rounded-pill px-3 py-2 small fw-semibold">
+                                                            <i class="bi bi-receipt me-1"></i>Xem Hóa Đơn Chi Tiết
+                                                        </a>
+                                                    }
+                                                </div>
+                                            }
+                                            else if (isRejected)
+                                            {
+                                                <div class="cake-notice-warn p-3 small mb-0">
+                                                    <i class="bi bi-exclamation-triangle-fill text-cake-primary me-1"></i>
+                                                    <strong>Lý do cần điều chỉnh:</strong> @pres.RejectionReason
+                                                    <div class="mt-2">
+                                                        <button type="button" class="btn btn-sm btn-outline-cake rounded-pill" data-bs-toggle="modal" data-bs-target="#rxUploadModal">
+                                                            <i class="bi bi-arrow-repeat me-1"></i>Gửi Lại Mẫu Bánh Khác
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="cake-notice-soft p-3 small mb-0">
+                                                    <i class="bi bi-info-circle-fill text-cake-primary me-1"></i>
+                                                    Mẫu bánh thiết kế của bạn đang được Bếp Trưởng Hương Cake thẩm định nguyên liệu &amp; tạo hình. Báo giá và liên kết đặt hàng sẽ hiển thị ngay tại đây khi hoàn tất!
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.location.hash === '#prescriptions') {
+                const triggerEl = document.querySelector('#rx-prescriptions-tab');
+                if (triggerEl) bootstrap.Tab.getOrCreateInstance(triggerEl).show();
+            }
+        });
+    </script>
+}

@@ -1,0 +1,2198 @@
+@model OmniPharmacy.Application.DTOs.ClientHomeViewModel
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = "Trang Chủ - Tiệm Bánh Hương Cake | Bánh Tươi Mỗi Ngày";
+
+    var bestSellingList = Model.OtcMedicines
+        .Concat(Model.RxMedicines)
+        .GroupBy(c => c.Id)
+        .Select(g => g.First())
+        .OrderByDescending(c => c.LastUpdatedAt)
+        .ToList();
+
+    string[] ratings = { "4.9 (1.8K)", "4.8 (2.3K)", "5.0 (980)", "4.9 (1.4K)", "4.8 (850)", "4.9 (1.1K)" };
+
+    string[] categoryPhotos =
+    {
+        "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=400&q=80",
+        "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80",
+        "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=400&q=80",
+        "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=400&q=80",
+        "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=400&q=80",
+        "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=80"
+    };
+}
+
+<!-- GOOGLE FONTS: HỖ TRỢ ĐẦY ĐỦ FONT TỪ BANNER DESIGN STUDIO -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+    /* =========================================================================
+       HƯƠNG CAKE PATISSERIE HOMEPAGE (PASTEL PINK & WHITE + MOTION UI)
+       ========================================================================= */
+    :root {
+        --cake-rose: #E87A90;
+        --cake-rose-dark: #D6687E;
+        --cake-rose-light: #FDE8ED;
+        --cake-rose-subtle: #FFF5F7;
+        --cake-blush: #FDEEE9;
+        --cake-cream: #FFF9FA;
+        --cake-espresso: #3B2D2C;
+        --cake-muted: #7E6E6C;
+        --cake-border: #F4DCE2;
+    }
+
+    /* 1. HERO SECTION + BOKEH + ARCH 3D */
+    .hero-editorial {
+        background: radial-gradient(circle at 12% 18%, rgba(253, 232, 237, 0.72) 0%, transparent 46%),
+                    radial-gradient(circle at 88% 25%, rgba(250, 212, 220, 0.45) 0%, transparent 48%),
+                    linear-gradient(180deg, #FFFFFF 0%, #FFF9FA 100%);
+        padding-top: 1.4rem;
+        padding-bottom: 3.4rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-bokeh-1,
+    .hero-bokeh-2 {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .hero-bokeh-1 {
+        width: 340px;
+        height: 340px;
+        top: -90px;
+        left: -90px;
+        background: radial-gradient(circle, rgba(253, 232, 237, 0.85) 0%, rgba(253, 232, 237, 0) 70%);
+    }
+    .hero-bokeh-2 {
+        width: 280px;
+        height: 280px;
+        bottom: -60px;
+        right: -50px;
+        background: radial-gradient(circle, rgba(250, 212, 220, 0.58) 0%, rgba(250, 212, 220, 0) 70%);
+    }
+
+    .hero-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--cake-rose);
+        margin-bottom: 1rem;
+    }
+
+    .btn-hero-story {
+        background-color: #FFFFFF;
+        color: var(--cake-espresso) !important;
+        font-weight: 600;
+        font-size: 0.94rem;
+        padding: 0.8rem 1.55rem;
+        border-radius: 9999px;
+        border: 1.5px solid #F2CED8;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+    .btn-hero-story:hover {
+        border-color: var(--cake-rose);
+        color: var(--cake-rose-dark) !important;
+        background-color: #FFF5F7;
+        transform: translateY(-2px);
+    }
+
+    /* Social Proof Stack */
+    .hero-social-proof {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    .avatar-stack {
+        display: flex;
+        align-items: center;
+    }
+    .avatar-stack img {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 2.5px solid #FFFFFF;
+        object-fit: cover;
+        margin-left: -10px;
+        box-shadow: 0 4px 10px rgba(232, 122, 144, 0.18);
+    }
+    .avatar-stack img:first-child { margin-left: 0; }
+    .proof-text {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--cake-espresso);
+        line-height: 1.25;
+    }
+    .proof-stars {
+        color: #F59E0B;
+        font-size: 0.8rem;
+        margin-top: 2px;
+    }
+
+    /* Right Hero Visual: Pastel Arch + 3D Shadow + Spinning Seal */
+    .hero-arch-container {
+        position: relative;
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 0 18px 18px 18px;
+    }
+    .hero-arch-backdrop {
+        background: linear-gradient(180deg, #FDE8ED 0%, #FFF5F7 100%);
+        border: 3px solid rgba(255, 255, 255, 0.92);
+        border-radius: 260px 260px 32px 32px;
+        padding-top: 24px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: visible;
+        box-shadow: 0 22px 48px rgba(232, 122, 144, 0.2), inset 0 0 24px rgba(255, 255, 255, 0.75);
+    }
+    .hero-cake-image {
+        width: 100%;
+        max-height: 440px;
+        object-fit: cover;
+        position: relative;
+        z-index: 2;
+        filter: drop-shadow(0 18px 28px rgba(196, 83, 108, 0.22));
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .badge-stamp-circle {
+        position: absolute;
+        top: 20px;
+        right: -10px;
+        width: 106px;
+        height: 106px;
+        border-radius: 50%;
+        background-color: #FFFFFF;
+        box-shadow: 0 12px 28px rgba(232, 122, 144, 0.25);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 8px;
+        z-index: 4;
+    }
+    .badge-stamp-ring {
+        position: absolute;
+        inset: 4px;
+        border-radius: 50%;
+        border: 1.5px dashed var(--cake-rose);
+        pointer-events: none;
+    }
+    .badge-stamp-circle .top-text {
+        font-size: 0.56rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--cake-muted);
+    }
+    .badge-stamp-circle .icon-cake {
+        font-size: 1.55rem;
+        line-height: 1.1;
+        margin: 2px 0;
+        color: var(--cake-rose);
+    }
+    .badge-stamp-circle .bot-text {
+        font-size: 0.56rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--cake-rose);
+    }
+
+    .hero-feature-card {
+        position: absolute;
+        right: -20px;
+        top: 46%;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 18px;
+        padding: 1rem 1.15rem;
+        box-shadow: 0 16px 36px rgba(232, 122, 144, 0.16);
+        z-index: 4;
+        border: 1px solid var(--cake-border);
+        display: flex;
+        flex-direction: column;
+        gap: 0.78rem;
+        min-width: 155px;
+    }
+    .hero-feature-item { display: flex; align-items: center; gap: 0.6rem; }
+    .hero-feature-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background-color: var(--cake-rose-light);
+        color: var(--cake-rose);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.92rem;
+        flex-shrink: 0;
+    }
+    .hero-feature-text {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--cake-espresso);
+        line-height: 1.2;
+    }
+
+    /* DYNAMIC BANNER STUDIO STYLES */
+    .frame-modern-rounded { box-shadow: 0 10px 25px rgba(232, 122, 144, 0.09); }
+    .frame-card-shadow { box-shadow: 0 18px 40px rgba(59, 45, 44, 0.12), 0 4px 10px rgba(232, 122, 144, 0.08); }
+    .frame-glassmorphism {
+        backdrop-filter: blur(14px) saturate(180%);
+        -webkit-backdrop-filter: blur(14px) saturate(180%);
+        box-shadow: 0 12px 30px rgba(232, 122, 144, 0.12);
+    }
+    .frame-neon-glow { box-shadow: 0 0 24px rgba(232, 122, 144, 0.42), inset 0 0 10px rgba(232, 122, 144, 0.14); }
+    .frame-border-double { box-shadow: 0 8px 22px rgba(232, 122, 144, 0.1); }
+    .frame-dashed-stamp { box-shadow: 0 8px 20px rgba(232, 122, 144, 0.12); }
+    .frame-pastel-arch { box-shadow: 0 16px 36px rgba(232, 122, 144, 0.18); }
+    .frame-minimal-flat { box-shadow: none; }
+
+    .banner-dynamic-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .btn-banner-primary {
+        position: relative;
+        overflow: hidden;
+        font-weight: 700;
+        font-size: 0.94rem;
+        padding: 0.82rem 1.8rem;
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        text-decoration: none;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.2s ease;
+        box-shadow: 0 8px 22px rgba(232, 122, 144, 0.28);
+    }
+    .btn-banner-primary:hover {
+        transform: translateY(-2px);
+        filter: brightness(0.95);
+        box-shadow: 0 12px 26px rgba(232, 122, 144, 0.36);
+    }
+
+    .hero-carousel-ctrl {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1.5px solid var(--cake-border);
+        color: var(--cake-rose-dark);
+        top: 50%;
+        transform: translateY(-50%);
+        opacity: 0.92;
+        box-shadow: 0 6px 16px rgba(232, 122, 144, 0.16);
+        transition: all 0.2s ease;
+    }
+    .hero-carousel-ctrl:hover {
+        opacity: 1;
+        background: var(--cake-rose);
+        color: #FFFFFF;
+        border-color: var(--cake-rose);
+    }
+    .hero-carousel-indicators [data-bs-target] {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background-color: #E87A90;
+        opacity: 0.35;
+        border: none;
+        margin: 0 5px;
+        transition: all 0.25s ease;
+    }
+    .hero-carousel-indicators .active {
+        width: 28px;
+        opacity: 1;
+    }
+
+    /* 2. OVERLAPPING 4-PILLAR TRUST STRIP (IMAGE 1 & 6) */
+    .hero-overlap-section {
+        position: relative;
+        z-index: 6;
+        margin-top: 0.75rem;
+    }
+    @@media (min-width: 992px) {
+        .hero-overlap-section {
+            margin-top: -30px;
+        }
+    }
+    .hero-overlap-strip {
+        background: #FFFFFF;
+        border: 1.5px solid #F5D5DD;
+        border-radius: 22px;
+        padding: 1.25rem 1.5rem;
+        box-shadow: 0 16px 38px rgba(232, 122, 144, 0.13);
+    }
+    .overlap-pillar-item {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+    }
+    .overlap-pillar-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #FFF5F7 0%, #FDE8ED 100%);
+        border: 1px solid #F4CED8;
+        color: var(--cake-rose);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+        transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+    .overlap-pillar-item:hover .overlap-pillar-icon {
+        transform: scale(1.08);
+    }
+    .overlap-pillar-title {
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--cake-espresso);
+        line-height: 1.25;
+    }
+    .overlap-pillar-desc {
+        font-size: 0.76rem;
+        color: var(--cake-muted);
+        margin: 0;
+    }
+
+    /* 3. SHOP BY CATEGORY CIRCLES (IMAGE 2) + MOBILE SWIPE */
+    .cake-swipe-row {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 1rem;
+        padding: 0.5rem 0.25rem 0.75rem;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .cake-swipe-row::-webkit-scrollbar {
+        display: none;
+    }
+    .cake-swipe-item {
+        flex: 0 0 132px;
+        scroll-snap-align: start;
+    }
+    @@media (min-width: 768px) {
+        .cake-swipe-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            overflow-x: visible;
+            gap: 1.5rem;
+        }
+        .cake-swipe-item {
+            flex: unset;
+        }
+    }
+    @@media (min-width: 992px) {
+        .cake-swipe-row {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+    }
+
+    .cat-circle-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        text-decoration: none;
+        padding: 0.5rem;
+        border-radius: 20px;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cat-circle-ring {
+        position: relative;
+        width: 108px;
+        height: 108px;
+        border-radius: 50%;
+        padding: 6px;
+        background: linear-gradient(135deg, #FDE8ED 0%, #FFFFFF 100%);
+        box-shadow: 0 10px 24px rgba(232, 122, 144, 0.14);
+        margin-bottom: 0.85rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    @@media (min-width: 992px) {
+        .cat-circle-ring {
+            width: 124px;
+            height: 124px;
+        }
+    }
+    .cat-circle-ring::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 1.5px dashed rgba(232, 122, 144, 0.48);
+        opacity: 0;
+        transition: opacity 0.28s ease;
+        pointer-events: none;
+    }
+    .cat-circle-ring img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #FFFFFF;
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cat-circle-title {
+        font-weight: 700;
+        font-size: 0.92rem;
+        color: var(--cake-espresso);
+        margin-bottom: 0.15rem;
+        transition: color 0.2s ease;
+    }
+    .cat-circle-count {
+        font-size: 0.74rem;
+        color: var(--cake-rose);
+        font-weight: 600;
+    }
+    @@media (hover: hover) and (pointer: fine) {
+        .cat-circle-card:hover {
+            transform: translateY(-5px);
+        }
+        .cat-circle-card:hover .cat-circle-ring {
+            box-shadow: 0 16px 32px rgba(232, 122, 144, 0.24);
+        }
+        .cat-circle-card:hover .cat-circle-ring::after {
+            opacity: 1;
+            animation: cakeSpinSlow 16s linear infinite;
+        }
+        .cat-circle-card:hover .cat-circle-ring img {
+            transform: scale(1.07);
+        }
+        .cat-circle-card:hover .cat-circle-title {
+            color: var(--cake-rose-dark);
+        }
+    }
+
+    /* 4. BENTO DUAL SHOWCASE (100% PASTEL PINK & WHITE) */
+    .bento-pastel-card {
+        border-radius: 26px;
+        padding: 2rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--cake-border);
+        box-shadow: 0 12px 30px rgba(232, 122, 144, 0.09);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+    .bento-blush {
+        background: linear-gradient(135deg, #FFF5F7 0%, #FDE8ED 100%);
+    }
+    .bento-white-pink {
+        background: linear-gradient(135deg, #FFFFFF 0%, #FFF5F7 100%);
+    }
+    .bento-mini-card {
+        border-radius: 22px;
+        padding: 1.25rem 1.35rem;
+        background: #FFFFFF;
+        border: 1.5px solid var(--cake-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        text-decoration: none;
+        box-shadow: 0 8px 20px rgba(232, 122, 144, 0.08);
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .bento-mini-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--cake-rose);
+        box-shadow: 0 14px 28px rgba(232, 122, 144, 0.16);
+    }
+
+    /* 5. PRODUCT CAKE CARDS (IMAGE 2 & 3 + WISHLIST + FLY TO CART) */
+    .cake-cat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.5rem 1.1rem;
+        border-radius: 9999px;
+        background-color: #FFFFFF;
+        border: 1.5px solid var(--cake-border);
+        color: var(--cake-espresso);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+    }
+    .cake-cat-pill:hover,
+    .cake-cat-pill.active {
+        background-color: var(--cake-rose);
+        border-color: var(--cake-rose);
+        color: #FFFFFF;
+        box-shadow: 0 6px 16px rgba(232, 122, 144, 0.25);
+    }
+
+    .prod-cake-card {
+        background: #FFFFFF;
+        border: 1px solid #F4DCE2;
+        border-radius: 22px;
+        padding: 0.9rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        box-shadow: 0 8px 24px rgba(232, 122, 144, 0.06);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.25s ease;
+    }
+    .prod-visual-wrap {
+        position: relative;
+        height: 150px;
+        background-color: #FFF9FA;
+        border: 1px solid #F8E5EA;
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.85rem;
+    }
+    @@media (min-width: 768px) {
+        .prod-visual-wrap {
+            height: 192px;
+        }
+    }
+    .prod-visual-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .prod-badge-sale {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 3;
+        background: var(--cake-rose);
+        color: #FFFFFF;
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 0.22rem 0.6rem;
+        border-radius: 9999px;
+        box-shadow: 0 4px 10px rgba(232, 122, 144, 0.3);
+    }
+    .btn-wishlist-cake {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 3;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid #F4DCE2;
+        color: var(--cake-rose);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        box-shadow: 0 4px 12px rgba(59, 45, 44, 0.08);
+        transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .prod-cake-title a {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--cake-espresso);
+        text-decoration: none;
+        line-height: 1.35;
+        min-height: 2.55em;
+    }
+    .prod-cake-title a:hover {
+        color: var(--cake-rose-dark);
+    }
+    .prod-cake-desc {
+        font-size: 0.77rem;
+        color: var(--cake-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin: 0.25rem 0 0.5rem;
+    }
+    .price-curr {
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--cake-rose-dark);
+    }
+    .price-was {
+        font-size: 0.78rem;
+        color: #A99597;
+        text-decoration: line-through;
+        margin-left: 0.35rem;
+    }
+    .prod-actions-row {
+        margin-top: auto;
+        display: flex;
+        gap: 0.45rem;
+        align-items: stretch;
+    }
+    .btn-add-cart-outline,
+    .btn-buy-now-cake {
+        min-height: 40px;
+        border-radius: 9999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+        padding: 0.42rem 0.65rem;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        flex: 1 1 0%;
+    }
+    .btn-add-cart-outline {
+        border: 1.5px solid #F2BAC7;
+        background-color: #FFFFFF;
+        color: #C4536C;
+    }
+    .btn-add-cart-outline:hover {
+        background-color: #FFF5F7;
+        border-color: #E87A90;
+        color: #B03F58;
+    }
+    .btn-buy-now-cake {
+        border: none;
+        background: linear-gradient(135deg, #F0859B 0%, #E87A90 100%);
+        color: #FFFFFF;
+        box-shadow: 0 6px 14px rgba(232, 122, 144, 0.24);
+    }
+    .btn-buy-now-cake:hover {
+        filter: brightness(0.96);
+        color: #FFFFFF;
+    }
+    @@media (max-width: 479.98px) {
+        .prod-actions-row {
+            flex-direction: column;
+            gap: 0.38rem;
+        }
+        .btn-add-cart-outline,
+        .btn-buy-now-cake {
+            width: 100%;
+            min-height: 36px;
+            font-size: 0.74rem;
+        }
+    }
+    @@media (hover: hover) and (pointer: fine) {
+        .prod-cake-card:hover {
+            transform: translateY(-6px);
+            border-color: #F2B5C3;
+            box-shadow: 0 18px 36px rgba(232, 122, 144, 0.16);
+        }
+        .prod-cake-card:hover .prod-visual-wrap img {
+            transform: scale(1.07);
+        }
+        .bento-pastel-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 38px rgba(232, 122, 144, 0.16);
+        }
+    }
+
+    /* 6. ABOUT US METRICS + TESTIMONIALS + ARTICLES + NEWSLETTER */
+    .about-metric-item {
+        background: #FFF9FA;
+        border: 1px solid var(--cake-border);
+        border-radius: 18px;
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .about-metric-num {
+        font-family: 'Playfair Display', serif;
+        font-weight: 800;
+        font-size: 1.75rem;
+        color: var(--cake-rose);
+        line-height: 1;
+    }
+    .testimonial-card {
+        padding: 1.5rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .article-cake-card .article-thumb {
+        height: 190px;
+        overflow: hidden;
+        background: #FFF9FA;
+    }
+    .article-cake-card .article-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .newsletter-pink-card {
+        background: linear-gradient(135deg, #FDE8ED 0%, #FFF5F7 100%);
+        border: 1.5px solid #F4C4D0;
+        border-radius: 26px;
+        padding: 2rem;
+        height: 100%;
+    }
+    .nl-input-group {
+        display: flex;
+        background: #FFFFFF;
+        border: 1.5px solid #F2CED8;
+        border-radius: 9999px;
+        padding: 3px;
+        height: 46px;
+    }
+    .nl-input-group input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        padding: 0 1rem;
+        outline: none;
+        font-size: 0.86rem;
+    }
+    .nl-input-group button {
+        border: none;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, #F0859B 0%, #E87A90 100%);
+        color: #FFFFFF;
+        font-weight: 700;
+        font-size: 0.84rem;
+        padding: 0 1.25rem;
+        white-space: nowrap;
+    }
+    .instagram-cake-card {
+        background: linear-gradient(135deg, #FFFFFF 0%, #FFF5F7 100%);
+        border: 1.5px solid var(--cake-border);
+        border-radius: 26px;
+        padding: 1.75rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .insta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+    .insta-thumb {
+        border-radius: 14px;
+        overflow: hidden;
+        aspect-ratio: 4/3;
+        position: relative;
+        background-color: #FFF5F7;
+    }
+    .insta-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: opacity 0.25s ease;
+    }
+    .insta-thumb:hover img {
+        opacity: 0.92;
+    }
+</style>
+
+@{
+    var allActiveBanners = (Model.HeroBanners ?? new List<OmniPharmacy.Domain.Entities.Banner>())
+        .Where(b => b.IsActive)
+        .OrderBy(b => b.DisplayOrder)
+        .ToList();
+
+    var heroBanners = allActiveBanners
+        .Where(b => string.Equals(b.Position, "HOME_HERO", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(b.Position, "HERO_HOME", StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
+    var promoBanners = allActiveBanners
+        .Where(b => string.Equals(b.Position, "HOME_PROMO", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(b.Position, "HOME_RX", StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
+    var bentoBanners = allActiveBanners
+        .Where(b => string.Equals(b.Position, "HOME_BENTO", StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
+    var storyBanner = allActiveBanners
+        .FirstOrDefault(b => string.Equals(b.Position, "HOME_STORY", StringComparison.OrdinalIgnoreCase));
+
+    var newsletterBanner = allActiveBanners
+        .FirstOrDefault(b => string.Equals(b.Position, "HOME_NEWSLETTER", StringComparison.OrdinalIgnoreCase));
+
+    var followUsBanners = allActiveBanners
+        .Where(b => string.Equals(b.Position, "HOME_FOLLOW_US", StringComparison.OrdinalIgnoreCase))
+        .OrderBy(b => b.DisplayOrder)
+        .ToList();
+
+    bool canQuickEditBanner = User.Identity?.IsAuthenticated == true
+        && (User.IsInRole("SUPER_ADMIN") || User.IsInRole("ADMIN"));
+
+    string ResolveCtaUrl(string? raw)
+    {
+        var url = (raw ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(url) || url == "#") return "/Home/Search";
+        if (url.Equals("/About", StringComparison.OrdinalIgnoreCase)) return "/trang/gioi-thieu-huong-cake";
+        if (url.StartsWith("/Category/", StringComparison.OrdinalIgnoreCase)) return "/danh-muc/" + url["/Category/".Length..];
+        return url;
+    }
+
+    var bgPresetMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["pastel-pink"] = "linear-gradient(135deg, #FDE8ED 0%, #FBD6E0 100%)",
+        ["pastel-rose"] = "linear-gradient(135deg, #E87A90 0%, #D6687E 100%)",
+        ["pastel-blush"] = "linear-gradient(135deg, #FDEEE9 0%, #FAD6CD 100%)",
+        ["cream-vanilla"] = "#FFF9F7",
+        ["gradient-mint"] = "linear-gradient(110deg, #E3F1EA 0%, #D5EAE0 100%)",
+        ["clean-white"] = "#FFFFFF",
+        ["gradient-emerald"] = "linear-gradient(135deg, #0E6946 0%, #064E3B 100%)",
+        ["gradient-ocean"] = "linear-gradient(135deg, #0284C7 0%, #0369A1 100%)",
+        ["gradient-purple"] = "linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)",
+        ["gradient-orange"] = "linear-gradient(135deg, #EA580C 0%, #C2410C 100%)",
+        ["gradient-red"] = "linear-gradient(135deg, #DC2626 0%, #991B1B 100%)",
+        ["gradient-gold"] = "linear-gradient(135deg, #D97706 0%, #B45309 100%)",
+        ["dark-luxury"] = "linear-gradient(135deg, #0F172A 0%, #1E293B 100%)"
+    };
+
+    var imgShapeRadiusMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["arch"] = "220px 220px 26px 26px",
+        ["circle"] = "50%",
+        ["pill"] = "999px",
+        ["square"] = "0px",
+        ["rounded"] = "22px"
+    };
+
+    string ResolveBannerBackground(OmniPharmacy.Domain.Entities.Banner b, bool isBgImg)
+    {
+        if (isBgImg && !string.IsNullOrWhiteSpace(b.ImageUrl))
+        {
+            return $"linear-gradient(rgba(0,0,0,0.48), rgba(0,0,0,0.52)), url('{b.ImageUrl}') center/cover no-repeat";
+        }
+        var raw = (b.BgColor ?? "").Trim();
+        if (bgPresetMap.TryGetValue(raw, out var preset)) return preset;
+        if (raw.StartsWith("#") || raw.StartsWith("rgb", StringComparison.OrdinalIgnoreCase)
+            || raw.StartsWith("linear", StringComparison.OrdinalIgnoreCase)
+            || raw.StartsWith("radial", StringComparison.OrdinalIgnoreCase))
+        {
+            return raw;
+        }
+        return bgPresetMap["pastel-pink"];
+    }
+
+    string ResolveBannerImgTransform(OmniPharmacy.Domain.Entities.Banner b)
+    {
+        var z = Math.Clamp(b.ImageZoom <= 0 ? 100 : b.ImageZoom, 40, 350) / 100.0;
+        var x = Math.Clamp(b.ImageOffsetX, -100, 100);
+        var y = Math.Clamp(b.ImageOffsetY, -100, 100);
+        var ci = System.Globalization.CultureInfo.InvariantCulture;
+        return $"translate({x.ToString("0.##", ci)}%, {y.ToString("0.##", ci)}%) scale({z.ToString("0.##", ci)})";
+    }
+}
+
+<!-- ========================================================================= -->
+<!-- 1. HERO SECTION ĐỘNG (ĐỒNG BỘ 100% /BannerAdmin + STAGGERED ENTRANCE)    -->
+<!-- ========================================================================= -->
+@if (heroBanners.Any())
+{
+    <section class="hero-editorial">
+        <span class="hero-bokeh-1" aria-hidden="true"></span>
+        <span class="hero-bokeh-2" aria-hidden="true"></span>
+
+        <div class="container position-relative" style="z-index: 2;">
+            <div id="homeHeroBannerCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="6000">
+                <div class="carousel-inner" style="overflow: visible;">
+                    @for (int i = 0; i < heroBanners.Count; i++)
+                    {
+                        var b = heroBanners[i];
+                        var hasImg = !string.IsNullOrWhiteSpace(b.ImageUrl);
+                        var isBgImg = hasImg && (string.Equals(b.ImagePosition, "background", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(b.LayoutType, "full_overlay", StringComparison.OrdinalIgnoreCase));
+                        var bgCss = ResolveBannerBackground(b, false);
+                        var heroImgTransform = ResolveBannerImgTransform(b);
+                        var borderStyle = string.IsNullOrWhiteSpace(b.BorderStyle) ? "solid" : b.BorderStyle;
+                        var borderColor = string.IsNullOrWhiteSpace(b.BorderColor) ? "#F4DCE2" : b.BorderColor;
+                        var borderCss = (borderStyle == "none" || b.BorderWidth <= 0) ? "none" : $"{b.BorderWidth}px {borderStyle} {borderColor}";
+                        var fontFamily = string.IsNullOrWhiteSpace(b.FontFamily) ? "Playfair Display" : b.FontFamily;
+                        var frameClass = string.IsNullOrWhiteSpace(b.FrameStyle) ? "frame-modern-rounded" : $"frame-{b.FrameStyle}";
+                        var bannerWidth = string.IsNullOrWhiteSpace(b.BannerWidth) ? "100%" : b.BannerWidth;
+                        var bannerHeight = b.BannerHeight > 0 ? b.BannerHeight : 420;
+                        var titleSize = b.TitleFontSize > 0 ? b.TitleFontSize : 46;
+                        var minTitleSize = Math.Min(titleSize, Math.Max(18, (int)Math.Round(titleSize * 0.62)));
+                        var subSize = b.SubtitleFontSize > 0 ? b.SubtitleFontSize : 13;
+                        var descSize = b.DescriptionFontSize > 0 ? b.DescriptionFontSize : 16;
+                        var textAlign = string.IsNullOrWhiteSpace(b.TextAlign) ? "left" : b.TextAlign.ToLowerInvariant();
+                        var flexJustify = textAlign == "center" ? "justify-content-center" : (textAlign == "right" ? "justify-content-end" : "justify-content-start");
+                        var textColor = string.IsNullOrWhiteSpace(b.TextColor) ? (isBgImg ? "#FFFFFF" : "#3B2D2C") : b.TextColor;
+                        var subColor = string.IsNullOrWhiteSpace(b.SubtitleColor) ? (isBgImg ? "#FDE8ED" : "#E87A90") : b.SubtitleColor;
+                        var descColor = string.IsNullOrWhiteSpace(b.DescriptionColor) ? (isBgImg ? "rgba(255,255,255,0.9)" : "#7E6E6C") : b.DescriptionColor;
+                        var btnBg = string.IsNullOrWhiteSpace(b.ButtonBgColor) ? "#E87A90" : b.ButtonBgColor;
+                        var btnTextColor = string.IsNullOrWhiteSpace(b.ButtonTextColor) ? "#FFFFFF" : b.ButtonTextColor;
+                        var targetUrl = ResolveCtaUrl(b.TargetUrl);
+                        var isModalTarget = targetUrl.Equals("#rxUploadModal", StringComparison.OrdinalIgnoreCase) || targetUrl.Equals("#bakeryStoryModal", StringComparison.OrdinalIgnoreCase);
+                        var isHashTarget = !isModalTarget && targetUrl.StartsWith("#");
+                        var imgShape = string.IsNullOrWhiteSpace(b.ImageShape) ? "arch" : b.ImageShape;
+                        var imgRadius = imgShapeRadiusMap.TryGetValue(imgShape, out var sr) ? sr : "22px";
+                        var imgHeight = b.ImageHeight > 0 ? b.ImageHeight : 340;
+                        var imgWidth = b.ImageWidth > 0 ? b.ImageWidth : 100;
+                        var imgFit = string.IsNullOrWhiteSpace(b.ImageFit) ? "cover" : b.ImageFit;
+                        var rowDirClass = (hasImg && !isBgImg && string.Equals(b.ImagePosition, "left", StringComparison.OrdinalIgnoreCase)) ? "flex-lg-row-reverse" : "";
+                        var textColClass = (hasImg && !isBgImg) ? "col-12 col-lg-6" : "col-12";
+                        var staggerCls = i == 0 ? "hero-reveal" : "";
+
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <div class="banner-dynamic-card position-relative overflow-hidden @frameClass mx-auto p-3 p-sm-4 p-lg-5"
+                                 style="width: @bannerWidth; max-width: 100%; min-height: @(bannerHeight)px; background: @bgCss; border: @borderCss; border-radius: @(b.BorderRadius)px; font-family: '@fontFamily', 'Plus Jakarta Sans', sans-serif; display: flex; align-items: center;">
+                                @if (isBgImg)
+                                {
+                                    <img src="@b.ImageUrl"
+                                         alt="@b.Title"
+                                         style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: @imgFit; transform: @heroImgTransform; transform-origin: center center; z-index: 0; pointer-events: none;"
+                                         onerror="this.style.display='none';" />
+                                    <div style="position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0.48), rgba(0,0,0,0.52)); z-index: 1; pointer-events: none;"></div>
+                                }
+                                @if (canQuickEditBanner)
+                                {
+                                    <a href="/BannerAdmin?editId=@b.Id" class="btn btn-sm btn-light border rounded-pill shadow-sm position-absolute top-0 end-0 m-3 d-inline-flex align-items-center gap-1" style="z-index: 6; font-size: 0.72rem; border-color: #F4DCE2 !important; color: #C4536C;" title="Sửa banner này trong Admin">
+                                        <i class="bi bi-pencil-square"></i><span>Sửa Banner</span>
+                                    </a>
+                                }
+                                <div class="row align-items-center g-4 g-xl-5 w-100 mx-0 position-relative @rowDirClass" style="z-index: 2;">
+                                    <div class="@textColClass" style="text-align: @textAlign;">
+                                        @if (!string.IsNullOrWhiteSpace(b.BadgeText))
+                                        {
+                                            <div class="mb-2 d-flex @flexJustify @staggerCls stagger-1">
+                                                <span class="badge rounded-pill px-3 py-2 fw-bold shadow-xs"
+                                                      style="background-color: @btnBg; color: @btnTextColor; font-size: 0.76rem; letter-spacing: 0.06em;">
+                                                    <i class="bi bi-stars me-1"></i>@b.BadgeText
+                                                </span>
+                                            </div>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(b.Subtitle))
+                                        {
+                                            <div class="hero-kicker mb-2 d-inline-flex align-items-center gap-2 @staggerCls stagger-1"
+                                                 style="font-size: @(subSize)px; color: @subColor; font-family: '@fontFamily', 'Plus Jakarta Sans', sans-serif;">
+                                                <i class="bi bi-heart-fill"></i>
+                                                <span>@b.Subtitle</span>
+                                            </div>
+                                        }
+
+                                        <h1 class="mb-3 fw-bold @staggerCls stagger-2"
+                                            style="font-family: '@fontFamily', Georgia, serif; font-size: clamp(@(minTitleSize)px, 4vw, @(titleSize)px); line-height: 1.12; letter-spacing: -0.02em; color: @textColor;">
+                                            @b.Title
+                                        </h1>
+
+                                        @if (!string.IsNullOrWhiteSpace(b.Description))
+                                        {
+                                            <p class="mb-4 @(textAlign == "center" ? "mx-auto" : "") @staggerCls stagger-3"
+                                               style="font-size: @(descSize)px; line-height: 1.65; color: @descColor; max-width: 560px;">
+                                                @b.Description
+                                            </p>
+                                        }
+
+                                        @if (string.Equals(b.LayoutType, "panorama_medical", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <div class="d-flex flex-wrap gap-2 mb-4 @flexJustify @staggerCls stagger-3">
+                                                <span class="badge rounded-pill bg-white text-dark border px-3 py-2 fw-semibold shadow-xs" style="border-color: #F4DCE2 !important;"><i class="bi bi-check2-circle text-cake-primary me-1"></i>Bánh tươi mỗi ngày</span>
+                                                <span class="badge rounded-pill bg-white text-dark border px-3 py-2 fw-semibold shadow-xs" style="border-color: #F4DCE2 !important;"><i class="bi bi-heart-fill text-cake-primary me-1"></i>Ít ngọt thanh nhẹ</span>
+                                                <span class="badge rounded-pill bg-white text-dark border px-3 py-2 fw-semibold shadow-xs" style="border-color: #F4DCE2 !important;"><i class="bi bi-award text-cake-primary me-1"></i>Bơ Pháp thượng hạng</span>
+                                                <span class="badge rounded-pill bg-white text-dark border px-3 py-2 fw-semibold shadow-xs" style="border-color: #F4DCE2 !important;"><i class="bi bi-truck text-cake-primary me-1"></i>Giao nhanh 60 phút</span>
+                                            </div>
+                                        }
+
+                                        <div class="d-flex flex-wrap gap-3 align-items-center @flexJustify @staggerCls stagger-4">
+                                            <a href="@targetUrl"
+                                               class="btn-banner-primary"
+                                               style="background-color: @btnBg; border-color: @btnBg; color: @btnTextColor;"
+                                               @if (isModalTarget)
+                                               {
+                                                   <text>data-bs-toggle="modal" data-bs-target="@targetUrl"</text>
+                                               }
+                                               else if (isHashTarget)
+                                               {
+                                                   var hashId = targetUrl.TrimStart('#');
+                                                   <text>onclick="const t = document.getElementById('@hashId'); if (t) { event.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }"</text>
+                                               }>
+                                                <span>@(string.IsNullOrWhiteSpace(b.ButtonText) ? "Explore Our Menu" : b.ButtonText)</span>
+                                                <i class="bi bi-arrow-right"></i>
+                                            </a>
+                                            <a href="/trang/gioi-thieu-huong-cake" class="btn-hero-story text-decoration-none">
+                                                <i class="bi bi-play-circle-fill text-cake-primary fs-5"></i>
+                                                <span>Watch Our Story</span>
+                                            </a>
+                                        </div>
+
+                                        @if (i == 0)
+                                        {
+                                            <div class="hero-social-proof @flexJustify @staggerCls stagger-5">
+                                                <div class="avatar-stack">
+                                                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="Khách hàng Hương Cake" />
+                                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80" alt="Khách hàng Hương Cake" />
+                                                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80" alt="Khách hàng Hương Cake" />
+                                                    <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80" alt="Khách hàng Hương Cake" />
+                                                </div>
+                                                <div>
+                                                    <div class="proof-text" style="color: @textColor;">Loved by 10,000+ happy customers</div>
+                                                    <div class="proof-stars">
+                                                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    @if (hasImg && !isBgImg)
+                                    {
+                                        <div class="col-12 col-lg-6 @staggerCls stagger-3">
+                                            @if (string.Equals(imgShape, "arch", StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <div class="hero-arch-container" data-tilt="true" data-tilt-max="3.2">
+                                                    <div class="hero-arch-backdrop">
+                                                        <div class="overflow-hidden mx-auto position-relative"
+                                                             style="width: @(imgWidth)%; height: @(imgHeight)px; border-radius: @imgRadius; z-index: 2;">
+                                                            <img src="@b.ImageUrl"
+                                                                 alt="@b.Title"
+                                                                 class="hero-cake-image w-100 h-100"
+                                                                 style="max-height: none; object-fit: @imgFit; border-radius: @imgRadius; transform: @heroImgTransform; transform-origin: center center;"
+                                                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=800&q=80';" />
+                                                        </div>
+
+                                                        <div class="badge-stamp-circle">
+                                                            <span class="badge-stamp-ring spin-very-slow" aria-hidden="true"></span>
+                                                            <span class="top-text">Freshly Baked</span>
+                                                            <span class="icon-cake">🧁</span>
+                                                            <span class="bot-text">Everyday</span>
+                                                        </div>
+
+                                                        <div class="hero-feature-card d-none d-sm-flex float-slow">
+                                                            <div class="hero-feature-item">
+                                                                <div class="hero-feature-icon"><i class="bi bi-flower1"></i></div>
+                                                                <div class="hero-feature-text">Fresh<br />Ingredients</div>
+                                                            </div>
+                                                            <div class="hero-feature-item">
+                                                                <div class="hero-feature-icon"><i class="bi bi-heart-fill"></i></div>
+                                                                <div class="hero-feature-text">Made<br />Daily</div>
+                                                            </div>
+                                                            <div class="hero-feature-item">
+                                                                <div class="hero-feature-icon"><i class="bi bi-truck"></i></div>
+                                                                <div class="hero-feature-text">Delivered<br />Fresh</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="d-flex justify-content-center align-items-center" data-tilt="true" data-tilt-max="3.2">
+                                                    <div class="overflow-hidden shadow-sm mx-auto"
+                                                         style="width: @(imgWidth)%; height: @(imgHeight)px; max-width: 100%; border-radius: @imgRadius; filter: drop-shadow(0 14px 24px rgba(196, 83, 108, 0.18));">
+                                                        <img src="@b.ImageUrl"
+                                                             alt="@b.Title"
+                                                             class="w-100 h-100"
+                                                             style="object-fit: @imgFit; border-radius: @imgRadius; transform: @heroImgTransform; transform-origin: center center;"
+                                                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=800&q=80';" />
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (heroBanners.Count > 1)
+                {
+                    <div class="carousel-indicators hero-carousel-indicators position-static mt-3 mb-0">
+                        @for (int i = 0; i < heroBanners.Count; i++)
+                        {
+                            <button type="button" data-bs-target="#homeHeroBannerCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-label="Banner @(i + 1)"></button>
+                        }
+                    </div>
+                    <button class="carousel-control-prev hero-carousel-ctrl d-none d-md-flex" type="button" data-bs-target="#homeHeroBannerCarousel" data-bs-slide="prev" style="left: -18px;">
+                        <i class="bi bi-chevron-left fs-5"></i>
+                    </button>
+                    <button class="carousel-control-next hero-carousel-ctrl d-none d-md-flex" type="button" data-bs-target="#homeHeroBannerCarousel" data-bs-slide="next" style="right: -18px;">
+                        <i class="bi bi-chevron-right fs-5"></i>
+                    </button>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- ========================================================================= -->
+<!-- 2. OVERLAPPING 4-PILLAR TRUST STRIP (ẢNH 1 & 6)                           -->
+<!-- ========================================================================= -->
+<section class="hero-overlap-section pb-3">
+    <div class="container">
+        <div class="hero-overlap-strip">
+            <div class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4 align-items-center">
+                <div class="col reveal-on-scroll reveal-up stagger-1">
+                    <div class="overlap-pillar-item">
+                        <div class="overlap-pillar-icon"><i class="bi bi-flower1"></i></div>
+                        <div>
+                            <div class="overlap-pillar-title">Nguyên Liệu Tươi Sạch</div>
+                            <p class="overlap-pillar-desc">100% bơ sữa Pháp &amp; trái cây tuyển chọn</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col reveal-on-scroll reveal-up stagger-2">
+                    <div class="overlap-pillar-item">
+                        <div class="overlap-pillar-icon"><i class="bi bi-sunrise"></i></div>
+                        <div>
+                            <div class="overlap-pillar-title">Nướng Mới Mỗi Sáng</div>
+                            <p class="overlap-pillar-desc">Bánh tươi trong ngày, không bảo quản</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col reveal-on-scroll reveal-up stagger-3">
+                    <div class="overlap-pillar-item">
+                        <div class="overlap-pillar-icon"><i class="bi bi-heart-pulse"></i></div>
+                        <div>
+                            <div class="overlap-pillar-title">Ít Ngọt Thanh Nhẹ</div>
+                            <p class="overlap-pillar-desc">Công thức cân bằng tốt cho sức khỏe</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col reveal-on-scroll reveal-up stagger-4">
+                    <div class="overlap-pillar-item">
+                        <div class="overlap-pillar-icon"><i class="bi bi-truck"></i></div>
+                        <div>
+                            <div class="overlap-pillar-title">Giao Hỏa Tốc 60 Phút</div>
+                            <p class="overlap-pillar-desc">Xe lạnh bảo toàn trọn vẹn dáng bánh</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- 3. SHOP BY CATEGORY CIRCLES (ẢNH 2 + MOBILE SCROLL-SNAP)                  -->
+<!-- ========================================================================= -->
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <div class="text-center mb-4 reveal-on-scroll reveal-up">
+            <span class="text-cake-primary fw-bold text-uppercase small" style="letter-spacing: 0.16em;">SHOP BY CATEGORY</span>
+            <h2 class="font-serif fw-bold mt-1 mb-2" style="font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--cake-espresso);">
+                Khám Phá <span style="color: var(--cake-rose); font-style: italic;">Bộ Sưu Tập Bánh</span>
+            </h2>
+            <p class="text-muted small mx-auto mb-0" style="max-width: 520px;">
+                Chọn nhanh dòng bánh yêu thích cho bữa sáng ngọt ngào, tiệc sinh nhật hay hộp quà tặng tinh tế.
+            </p>
+        </div>
+
+        @if (Model.Categories != null && Model.Categories.Any())
+        {
+            var catIdx = 0;
+            <div class="cake-swipe-row">
+                @foreach (var cat in Model.Categories.Take(6))
+                {
+                    var photoUrl = categoryPhotos[catIdx % categoryPhotos.Length];
+                    catIdx++;
+                    <div class="cake-swipe-item reveal-on-scroll reveal-zoom stagger-@Math.Min(catIdx, 6)">
+                        <a href="/danh-muc/@cat.Slug" class="cat-circle-card">
+                            <div class="cat-circle-ring">
+                                <img src="@photoUrl" alt="@cat.Name" />
+                            </div>
+                            <div class="cat-circle-title">@cat.Name</div>
+                            <div class="cat-circle-count">@cat.MedicineCount món bánh</div>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="cake-swipe-row">
+                <div class="cake-swipe-item reveal-on-scroll reveal-zoom stagger-1">
+                    <a href="/Home/Search?q=cake" class="cat-circle-card">
+                        <div class="cat-circle-ring"><img src="@categoryPhotos[0]" alt="Bánh Sinh Nhật" /></div>
+                        <div class="cat-circle-title">Bánh Sinh Nhật</div>
+                        <div class="cat-circle-count">Khám phá ngay &rarr;</div>
+                    </a>
+                </div>
+                <div class="cake-swipe-item reveal-on-scroll reveal-zoom stagger-2">
+                    <a href="/Home/Search?q=croissant" class="cat-circle-card">
+                        <div class="cat-circle-ring"><img src="@categoryPhotos[4]" alt="Croissant & Bread" /></div>
+                        <div class="cat-circle-title">Bánh Mì &amp; Bơ</div>
+                        <div class="cat-circle-count">Khám phá ngay &rarr;</div>
+                    </a>
+                </div>
+                <div class="cake-swipe-item reveal-on-scroll reveal-zoom stagger-3">
+                    <a href="/Home/Search?q=cookie" class="cat-circle-card">
+                        <div class="cat-circle-ring"><img src="@categoryPhotos[2]" alt="Cookies" /></div>
+                        <div class="cat-circle-title">Cookies Giòn</div>
+                        <div class="cat-circle-count">Khám phá ngay &rarr;</div>
+                    </a>
+                </div>
+                <div class="cake-swipe-item reveal-on-scroll reveal-zoom stagger-4">
+                    <a href="/Home/Search?q=mousse" class="cat-circle-card">
+                        <div class="cat-circle-ring"><img src="@categoryPhotos[3]" alt="Mousse" /></div>
+                        <div class="cat-circle-title">Mousse Tươi</div>
+                        <div class="cat-circle-count">Khám phá ngay &rarr;</div>
+                    </a>
+                </div>
+                <div class="cake-swipe-item reveal-on-scroll reveal-zoom stagger-5">
+                    <a href="/Home/Search?q=gift" class="cat-circle-card">
+                        <div class="cat-circle-ring"><img src="@categoryPhotos[5]" alt="Hộp Quà" /></div>
+                        <div class="cat-circle-title">Hộp Quà Tặng</div>
+                        <div class="cat-circle-count">Khám phá ngay &rarr;</div>
+                    </a>
+                </div>
+                <div class="cake-swipe-item reveal-on-scroll reveal-zoom stagger-6">
+                    <a href="/Home/CustomOrder" class="cat-circle-card">
+                        <div class="cat-circle-ring"><img src="@categoryPhotos[1]" alt="Đặt Theo Mẫu" /></div>
+                        <div class="cat-circle-title">Đặt Theo Mẫu</div>
+                        <div class="cat-circle-count">Thiết kế riêng &rarr;</div>
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- 4. DYNAMIC PROMO BANNERS + ASYMMETRIC BENTO SHOWCASE (ẢNH 4 & 5)          -->
+<!-- ========================================================================= -->
+@if (promoBanners.Any())
+{
+    <section class="py-3 py-lg-4">
+        <div class="container">
+            <div class="row g-4 align-items-stretch">
+                @foreach (var b in promoBanners)
+                {
+                    var hasImg = !string.IsNullOrWhiteSpace(b.ImageUrl);
+                    var isBgImg = hasImg && (string.Equals(b.ImagePosition, "background", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(b.LayoutType, "full_overlay", StringComparison.OrdinalIgnoreCase));
+                    var bgCss = ResolveBannerBackground(b, false);
+                    var promoImgTransform = ResolveBannerImgTransform(b);
+                    var borderStyle = string.IsNullOrWhiteSpace(b.BorderStyle) ? "solid" : b.BorderStyle;
+                    var borderColor = string.IsNullOrWhiteSpace(b.BorderColor) ? "#F4DCE2" : b.BorderColor;
+                    var borderCss = (borderStyle == "none" || b.BorderWidth <= 0) ? "none" : $"{b.BorderWidth}px {borderStyle} {borderColor}";
+                    var fontFamily = string.IsNullOrWhiteSpace(b.FontFamily) ? "Plus Jakarta Sans" : b.FontFamily;
+                    var frameClass = string.IsNullOrWhiteSpace(b.FrameStyle) ? "frame-modern-rounded" : $"frame-{b.FrameStyle}";
+                    var bannerWidth = string.IsNullOrWhiteSpace(b.BannerWidth) ? "100%" : b.BannerWidth;
+                    var bannerHeight = b.BannerHeight > 0 ? Math.Min(b.BannerHeight, 440) : 260;
+                    var titleSize = b.TitleFontSize > 0 ? Math.Min(b.TitleFontSize, 42) : 28;
+                    var subSize = b.SubtitleFontSize > 0 ? b.SubtitleFontSize : 12;
+                    var descSize = b.DescriptionFontSize > 0 ? b.DescriptionFontSize : 14;
+                    var textAlign = string.IsNullOrWhiteSpace(b.TextAlign) ? "left" : b.TextAlign.ToLowerInvariant();
+                    var flexJustify = textAlign == "center" ? "justify-content-center" : (textAlign == "right" ? "justify-content-end" : "justify-content-start");
+                    var textColor = string.IsNullOrWhiteSpace(b.TextColor) ? (isBgImg ? "#FFFFFF" : "#3B2D2C") : b.TextColor;
+                    var subColor = string.IsNullOrWhiteSpace(b.SubtitleColor) ? (isBgImg ? "#FDE8ED" : "#E87A90") : b.SubtitleColor;
+                    var descColor = string.IsNullOrWhiteSpace(b.DescriptionColor) ? (isBgImg ? "rgba(255,255,255,0.9)" : "#7E6E6C") : b.DescriptionColor;
+                    var btnBg = string.IsNullOrWhiteSpace(b.ButtonBgColor) ? "#E87A90" : b.ButtonBgColor;
+                    var btnTextColor = string.IsNullOrWhiteSpace(b.ButtonTextColor) ? "#FFFFFF" : b.ButtonTextColor;
+                    var targetUrl = ResolveCtaUrl(b.TargetUrl);
+                    var isModalTarget = targetUrl.Equals("#rxUploadModal", StringComparison.OrdinalIgnoreCase) || targetUrl.Equals("#bakeryStoryModal", StringComparison.OrdinalIgnoreCase);
+                    var isHashTarget = !isModalTarget && targetUrl.StartsWith("#");
+                    var imgShape = string.IsNullOrWhiteSpace(b.ImageShape) ? "rounded" : b.ImageShape;
+                    var imgRadius = imgShapeRadiusMap.TryGetValue(imgShape, out var sr) ? sr : "18px";
+                    var imgHeight = b.ImageHeight > 0 ? Math.Min(b.ImageHeight, 260) : 180;
+                    var imgWidth = b.ImageWidth > 0 ? b.ImageWidth : 100;
+                    var imgFit = string.IsNullOrWhiteSpace(b.ImageFit) ? "cover" : b.ImageFit;
+                    var rowDirClass = (hasImg && !isBgImg && string.Equals(b.ImagePosition, "left", StringComparison.OrdinalIgnoreCase)) ? "flex-md-row-reverse" : "";
+                    var textColClass = (hasImg && !isBgImg) ? "col-12 col-md-7" : "col-12";
+                    var colWrapperClass = promoBanners.Count == 1 ? "col-12" : "col-12 col-lg-6";
+
+                    <div class="@colWrapperClass reveal-on-scroll reveal-up">
+                        <div class="banner-dynamic-card position-relative overflow-hidden @frameClass mx-auto p-4 h-100 d-flex align-items-center"
+                             data-spotlight="true"
+                             style="width: @(promoBanners.Count == 1 ? bannerWidth : "100%"); max-width: 100%; min-height: @(bannerHeight)px; background: @bgCss; border: @borderCss; border-radius: @(b.BorderRadius)px; font-family: '@fontFamily', 'Plus Jakarta Sans', sans-serif;">
+                            @if (isBgImg)
+                            {
+                                <img src="@b.ImageUrl"
+                                     alt="@b.Title"
+                                     style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: @imgFit; transform: @promoImgTransform; transform-origin: center center; z-index: 0; pointer-events: none;"
+                                     onerror="this.style.display='none';" />
+                                <div style="position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0.48), rgba(0,0,0,0.52)); z-index: 1; pointer-events: none;"></div>
+                            }
+                            @if (canQuickEditBanner)
+                            {
+                                <a href="/BannerAdmin?editId=@b.Id" class="btn btn-sm btn-light border rounded-pill shadow-sm position-absolute top-0 end-0 m-2 d-inline-flex align-items-center gap-1" style="z-index: 6; font-size: 0.7rem; border-color: #F4DCE2 !important; color: #C4536C;" title="Sửa banner này trong Admin">
+                                    <i class="bi bi-pencil-square"></i><span>Sửa</span>
+                                </a>
+                            }
+                            <div class="row align-items-center g-3 w-100 mx-0 position-relative @rowDirClass" style="z-index: 2;">
+                                <div class="@textColClass" style="text-align: @textAlign;">
+                                    @if (!string.IsNullOrWhiteSpace(b.BadgeText))
+                                    {
+                                        <div class="mb-2 d-flex @flexJustify">
+                                            <span class="badge rounded-pill px-3 py-1-5 fw-bold"
+                                                  style="background-color: @btnBg; color: @btnTextColor; font-size: 0.72rem;">@b.BadgeText</span>
+                                        </div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(b.Subtitle))
+                                    {
+                                        <div class="fw-bold text-uppercase mb-1"
+                                             style="font-size: @(subSize)px; color: @subColor; letter-spacing: 0.06em;">@b.Subtitle</div>
+                                    }
+                                    <h3 class="fw-bold mb-2"
+                                        style="font-family: '@fontFamily', Georgia, serif; font-size: @(titleSize)px; line-height: 1.2; color: @textColor;">
+                                        @b.Title
+                                    </h3>
+                                    @if (!string.IsNullOrWhiteSpace(b.Description))
+                                    {
+                                        <p class="mb-3" style="font-size: @(descSize)px; line-height: 1.5; color: @descColor;">@b.Description</p>
+                                    }
+                                    <div class="d-flex flex-wrap gap-2 @flexJustify">
+                                        <a href="@targetUrl"
+                                           class="btn-banner-primary py-2 px-4"
+                                           style="background-color: @btnBg; border-color: @btnBg; color: @btnTextColor; font-size: 0.88rem;"
+                                           @if (isModalTarget)
+                                           {
+                                               <text>data-bs-toggle="modal" data-bs-target="@targetUrl"</text>
+                                           }
+                                           else if (isHashTarget)
+                                           {
+                                               var hashId = targetUrl.TrimStart('#');
+                                               <text>onclick="const t = document.getElementById('@hashId'); if (t) { event.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }"</text>
+                                           }>
+                                            <span>@(string.IsNullOrWhiteSpace(b.ButtonText) ? "Xem Chi Tiết" : b.ButtonText)</span>
+                                            <i class="bi bi-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                @if (hasImg && !isBgImg)
+                                {
+                                    <div class="col-12 col-md-5 text-center">
+                                        <div class="overflow-hidden shadow-sm mx-auto"
+                                             style="width: @(imgWidth)%; height: @(imgHeight)px; max-width: 100%; border-radius: @imgRadius;">
+                                            <img src="@b.ImageUrl"
+                                                 alt="@b.Title"
+                                                 class="w-100 h-100"
+                                                 style="object-fit: @imgFit; border-radius: @imgRadius; transform: @promoImgTransform; transform-origin: center center;"
+                                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80';" />
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (bentoBanners.Any())
+{
+    var bentoLeft = bentoBanners.ElementAtOrDefault(0);
+    var bentoTopRight = bentoBanners.ElementAtOrDefault(1);
+    var bentoMinis = bentoBanners.Skip(2).ToList();
+
+    <section class="py-4 py-lg-5">
+        <div class="container">
+            <div class="row g-4 align-items-stretch">
+                @if (bentoLeft != null)
+                {
+                    var lBg = ResolveBannerBackground(bentoLeft, false);
+                    var lBorder = (string.IsNullOrWhiteSpace(bentoLeft.BorderStyle) || bentoLeft.BorderStyle == "none" || bentoLeft.BorderWidth <= 0) ? "none" : $"{bentoLeft.BorderWidth}px {bentoLeft.BorderStyle} {(string.IsNullOrWhiteSpace(bentoLeft.BorderColor) ? "#F4DCE2" : bentoLeft.BorderColor)}";
+                    var lFont = string.IsNullOrWhiteSpace(bentoLeft.FontFamily) ? "Playfair Display" : bentoLeft.FontFamily;
+                    var lRadius = bentoLeft.BorderRadius >= 0 ? bentoLeft.BorderRadius : 24;
+                    var lTarget = ResolveCtaUrl(bentoLeft.TargetUrl);
+                    var lIsModal = lTarget.Equals("#rxUploadModal", StringComparison.OrdinalIgnoreCase) || lTarget.Equals("#bakeryStoryModal", StringComparison.OrdinalIgnoreCase);
+                    var lBtnBg = string.IsNullOrWhiteSpace(bentoLeft.ButtonBgColor) ? "#E87A90" : bentoLeft.ButtonBgColor;
+                    var lBtnTxt = string.IsNullOrWhiteSpace(bentoLeft.ButtonTextColor) ? "#FFFFFF" : bentoLeft.ButtonTextColor;
+                    var lTxtCol = string.IsNullOrWhiteSpace(bentoLeft.TextColor) ? "#3B2D2C" : bentoLeft.TextColor;
+                    var lSubCol = string.IsNullOrWhiteSpace(bentoLeft.SubtitleColor) ? "#C4536C" : bentoLeft.SubtitleColor;
+                    var lDescCol = string.IsNullOrWhiteSpace(bentoLeft.DescriptionColor) ? "#7E6E6C" : bentoLeft.DescriptionColor;
+                    var lTitleSz = bentoLeft.TitleFontSize > 0 ? Math.Min(bentoLeft.TitleFontSize, 40) : 32;
+                    var lImgH = bentoLeft.ImageHeight > 0 ? Math.Min(bentoLeft.ImageHeight, 290) : 245;
+
+                    <div class="col-12 @(bentoTopRight != null || bentoMinis.Any() ? "col-lg-6" : "") reveal-on-scroll reveal-up stagger-1">
+                        <div class="bento-pastel-card position-relative"
+                             data-spotlight="true"
+                             style="background: @lBg; border: @lBorder; border-radius: @(lRadius)px; font-family: '@lFont', 'Plus Jakarta Sans', sans-serif;">
+                            @if (canQuickEditBanner)
+                            {
+                                <a href="/BannerAdmin?editId=@bentoLeft.Id" class="btn btn-sm btn-light border rounded-pill shadow-sm position-absolute top-0 end-0 m-3 d-inline-flex align-items-center gap-1" style="z-index: 6; font-size: 0.7rem; border-color: #F4DCE2 !important; color: #C4536C;" title="Sửa thẻ Bento này trong Admin">
+                                    <i class="bi bi-pencil-square"></i><span>Sửa</span>
+                                </a>
+                            }
+                            <div>
+                                @if (!string.IsNullOrWhiteSpace(bentoLeft.BadgeText ?? bentoLeft.Subtitle))
+                                {
+                                    <span class="badge badge-cake-outline px-3 py-1-5 mb-3" style="color: @lSubCol !important;">@(string.IsNullOrWhiteSpace(bentoLeft.BadgeText) ? bentoLeft.Subtitle : bentoLeft.BadgeText)</span>
+                                }
+                                <h2 class="fw-bold mb-2" style="font-family: '@lFont', Georgia, serif; font-size: clamp(1.5rem, 3vw, @(lTitleSz)px); color: @lTxtCol;">
+                                    @bentoLeft.Title
+                                </h2>
+                                @if (!string.IsNullOrWhiteSpace(bentoLeft.Description))
+                                {
+                                    <p class="small mb-3" style="color: @lDescCol; max-width: 440px;">@bentoLeft.Description</p>
+                                }
+                                <a href="@lTarget"
+                                   class="btn btn-cake-primary rounded-pill px-4"
+                                   style="background: @lBtnBg !important; border-color: @lBtnBg !important; color: @lBtnTxt !important;"
+                                   @if (lIsModal)
+                                   {
+                                       <text>data-bs-toggle="modal" data-bs-target="@lTarget"</text>
+                                   }>
+                                    <span>@(string.IsNullOrWhiteSpace(bentoLeft.ButtonText) ? "Khám phá" : bentoLeft.ButtonText)</span>
+                                    <i class="bi bi-arrow-right ms-2"></i>
+                                </a>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(bentoLeft.ImageUrl))
+                            {
+                                var lTransform = ResolveBannerImgTransform(bentoLeft);
+                                <div class="text-center mt-4">
+                                    <div class="overflow-hidden rounded-4 shadow-sm mx-auto"
+                                         style="height: @(lImgH)px; width: @(bentoLeft.ImageWidth > 0 ? bentoLeft.ImageWidth : 100)%; max-width: 100%;">
+                                        <img src="@bentoLeft.ImageUrl"
+                                             alt="@bentoLeft.Title"
+                                             class="w-100 h-100"
+                                             style="object-fit: @(string.IsNullOrWhiteSpace(bentoLeft.ImageFit) ? "cover" : bentoLeft.ImageFit); transform: @lTransform; transform-origin: center center;" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (bentoTopRight != null || bentoMinis.Any())
+                {
+                    <div class="col-12 col-lg-6 d-flex flex-column gap-4">
+                        @if (bentoTopRight != null)
+                        {
+                            var rBg = ResolveBannerBackground(bentoTopRight, false);
+                            var rBorder = (string.IsNullOrWhiteSpace(bentoTopRight.BorderStyle) || bentoTopRight.BorderStyle == "none" || bentoTopRight.BorderWidth <= 0) ? "none" : $"{bentoTopRight.BorderWidth}px {bentoTopRight.BorderStyle} {(string.IsNullOrWhiteSpace(bentoTopRight.BorderColor) ? "#F4DCE2" : bentoTopRight.BorderColor)}";
+                            var rFont = string.IsNullOrWhiteSpace(bentoTopRight.FontFamily) ? "Playfair Display" : bentoTopRight.FontFamily;
+                            var rRadius = bentoTopRight.BorderRadius >= 0 ? bentoTopRight.BorderRadius : 24;
+                            var rTarget = ResolveCtaUrl(bentoTopRight.TargetUrl);
+                            var rIsModal = rTarget.Equals("#rxUploadModal", StringComparison.OrdinalIgnoreCase) || rTarget.Equals("#bakeryStoryModal", StringComparison.OrdinalIgnoreCase);
+                            var rBtnBg = string.IsNullOrWhiteSpace(bentoTopRight.ButtonBgColor) ? "#E87A90" : bentoTopRight.ButtonBgColor;
+                            var rBtnTxt = string.IsNullOrWhiteSpace(bentoTopRight.ButtonTextColor) ? "#FFFFFF" : bentoTopRight.ButtonTextColor;
+                            var rTxtCol = string.IsNullOrWhiteSpace(bentoTopRight.TextColor) ? "#3B2D2C" : bentoTopRight.TextColor;
+                            var rSubCol = string.IsNullOrWhiteSpace(bentoTopRight.SubtitleColor) ? "#C4536C" : bentoTopRight.SubtitleColor;
+                            var rDescCol = string.IsNullOrWhiteSpace(bentoTopRight.DescriptionColor) ? "#7E6E6C" : bentoTopRight.DescriptionColor;
+                            var rTitleSz = bentoTopRight.TitleFontSize > 0 ? Math.Min(bentoTopRight.TitleFontSize, 32) : 26;
+                            var rImgH = bentoTopRight.ImageHeight > 0 ? Math.Min(bentoTopRight.ImageHeight, 220) : 195;
+
+                            <div class="bento-pastel-card position-relative reveal-on-scroll reveal-up stagger-2"
+                                 data-spotlight="true"
+                                 style="background: @rBg; border: @rBorder; border-radius: @(rRadius)px; font-family: '@rFont', 'Plus Jakarta Sans', sans-serif;">
+                                @if (canQuickEditBanner)
+                                {
+                                    <a href="/BannerAdmin?editId=@bentoTopRight.Id" class="btn btn-sm btn-light border rounded-pill shadow-sm position-absolute top-0 end-0 m-3 d-inline-flex align-items-center gap-1" style="z-index: 6; font-size: 0.7rem; border-color: #F4DCE2 !important; color: #C4536C;" title="Sửa thẻ Bento này trong Admin">
+                                        <i class="bi bi-pencil-square"></i><span>Sửa</span>
+                                    </a>
+                                }
+                                <div class="row align-items-center g-3">
+                                    <div class="col-12 @(!string.IsNullOrWhiteSpace(bentoTopRight.ImageUrl) ? "col-sm-6" : "")">
+                                        @if (!string.IsNullOrWhiteSpace(bentoTopRight.BadgeText ?? bentoTopRight.Subtitle))
+                                        {
+                                            <span class="badge badge-cake px-3 py-1-5 mb-2" style="color: @rSubCol !important;">@(string.IsNullOrWhiteSpace(bentoTopRight.BadgeText) ? bentoTopRight.Subtitle : bentoTopRight.BadgeText)</span>
+                                        }
+                                        <h2 class="fw-bold mb-2" style="font-family: '@rFont', Georgia, serif; font-size: @(rTitleSz)px; color: @rTxtCol;">
+                                            @bentoTopRight.Title
+                                        </h2>
+                                        @if (!string.IsNullOrWhiteSpace(bentoTopRight.Description))
+                                        {
+                                            <p class="small mb-3" style="color: @rDescCol;">@bentoTopRight.Description</p>
+                                        }
+                                        <a href="@rTarget"
+                                           class="btn btn-cake-primary rounded-pill px-4"
+                                           style="background: @rBtnBg !important; border-color: @rBtnBg !important; color: @rBtnTxt !important;"
+                                           @if (rIsModal)
+                                           {
+                                               <text>data-bs-toggle="modal" data-bs-target="@rTarget"</text>
+                                           }>
+                                            <span>@(string.IsNullOrWhiteSpace(bentoTopRight.ButtonText) ? "Xem Ngay" : bentoTopRight.ButtonText)</span>
+                                            <i class="bi bi-arrow-right ms-1"></i>
+                                        </a>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(bentoTopRight.ImageUrl))
+                                    {
+                                        var rTransform = ResolveBannerImgTransform(bentoTopRight);
+                                        <div class="col-12 col-sm-6 text-center">
+                                            <div class="overflow-hidden rounded-4 shadow-sm mx-auto"
+                                                 style="height: @(rImgH)px; width: @(bentoTopRight.ImageWidth > 0 ? bentoTopRight.ImageWidth : 100)%; max-width: 100%;">
+                                                <img src="@bentoTopRight.ImageUrl"
+                                                     alt="@bentoTopRight.Title"
+                                                     class="w-100 h-100"
+                                                     style="object-fit: @(string.IsNullOrWhiteSpace(bentoTopRight.ImageFit) ? "cover" : bentoTopRight.ImageFit); transform: @rTransform; transform-origin: center center;" />
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (bentoMinis.Any())
+                        {
+                            <div class="row g-3">
+                                @{ int mIdx = 0; }
+                                @foreach (var mini in bentoMinis)
+                                {
+                                    mIdx++;
+                                    var mBg = ResolveBannerBackground(mini, false);
+                                    var mBorder = (string.IsNullOrWhiteSpace(mini.BorderStyle) || mini.BorderStyle == "none" || mini.BorderWidth <= 0) ? "none" : $"{mini.BorderWidth}px {mini.BorderStyle} {(string.IsNullOrWhiteSpace(mini.BorderColor) ? "#F4DCE2" : mini.BorderColor)}";
+                                    var mTarget = ResolveCtaUrl(mini.TargetUrl);
+                                    var mIsModal = mTarget.Equals("#rxUploadModal", StringComparison.OrdinalIgnoreCase) || mTarget.Equals("#bakeryStoryModal", StringComparison.OrdinalIgnoreCase);
+                                    var mRadius = mini.BorderRadius >= 0 ? Math.Min(mini.BorderRadius, 24) : 20;
+                                    var mTxtCol = string.IsNullOrWhiteSpace(mini.TextColor) ? "#3B2D2C" : mini.TextColor;
+
+                                    <div class="col-12 col-sm-6 position-relative reveal-on-scroll reveal-zoom stagger-@Math.Min(mIdx + 2, 6)">
+                                        @if (canQuickEditBanner)
+                                        {
+                                            <a href="/BannerAdmin?editId=@mini.Id" class="btn btn-xs btn-light border rounded-pill shadow-sm position-absolute top-0 end-0 m-2" style="z-index: 6; font-size: 0.65rem; border-color: #F4DCE2 !important; color: #C4536C; padding: 2px 7px;" title="Sửa thẻ này trong Admin">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                        }
+                                        <a href="@mTarget"
+                                           class="bento-mini-card h-100"
+                                           data-spotlight="true"
+                                           style="background: @mBg; border: @mBorder; border-radius: @(mRadius)px;"
+                                           @if (mIsModal)
+                                           {
+                                               <text>data-bs-toggle="modal" data-bs-target="@mTarget"</text>
+                                           }>
+                                            <div class="min-w-0">
+                                                <span class="badge badge-cake mb-1"><i class="bi bi-stars me-1"></i>@(string.IsNullOrWhiteSpace(mini.BadgeText) ? "Hương Cake" : mini.BadgeText)</span>
+                                                <div class="fw-bold small text-truncate" style="color: @mTxtCol;">@mini.Title</div>
+                                            </div>
+                                            @if (!string.IsNullOrWhiteSpace(mini.ImageUrl))
+                                            {
+                                                var miniTransform = ResolveBannerImgTransform(mini);
+                                                <div class="rounded-circle shadow-xs flex-shrink-0 overflow-hidden" style="width: 56px; height: 56px;">
+                                                    <img src="@mini.ImageUrl"
+                                                         alt="@mini.Title"
+                                                         class="w-100 h-100"
+                                                         style="object-fit: cover; transform: @miniTransform; transform-origin: center center;" />
+                                                </div>
+                                            }
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- ========================================================================= -->
+<!-- 5. LƯỚI BÁNH BÁN CHẠY (#bestSellingSection + WISHLIST + FLY TO CART)      -->
+<!-- ========================================================================= -->
+<section class="py-5" id="bestSellingSection" style="scroll-margin-top: 85px; background-color: #FFF9FA;">
+    <span id="san-pham" style="display:block; position:relative; top:-85px; visibility:hidden;"></span>
+    <div class="container">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4 reveal-on-scroll reveal-up">
+            <div>
+                <span class="text-cake-primary fw-bold text-uppercase small" style="letter-spacing: 0.14em;">BEST SELLING PASTRIES</span>
+                <h2 class="font-serif fw-bold mb-1 mt-1" style="font-size: clamp(1.6rem, 3vw, 2.15rem); color: var(--cake-espresso);">
+                    Bánh Tươi Nướng Mới <span style="color: var(--cake-rose); font-style: italic;">Được Yêu Thích</span>
+                </h2>
+                <p class="text-muted small mb-0">Hương vị thơm béo tự nhiên từ kem tươi, sữa thanh trùng và trái cây hảo hạng.</p>
+            </div>
+
+            <div class="d-flex flex-nowrap overflow-auto gap-2 pb-1" style="scrollbar-width: none;">
+                <a href="/Home/Search" class="cake-cat-pill active">Tất cả bánh</a>
+                @foreach (var cat in (Model.Categories ?? new List<OmniPharmacy.Application.DTOs.ClientCategoryCardDto>()).Take(4))
+                {
+                    <a href="/danh-muc/@cat.Slug" class="cake-cat-pill">@cat.Name</a>
+                }
+            </div>
+        </div>
+
+        <div class="row g-3 g-lg-4">
+            @{
+                int pIndex = 0;
+            }
+            @foreach (var cake in bestSellingList)
+            {
+                var ratingStr = ratings[pIndex % ratings.Length];
+                var delayCls = $"stagger-{(pIndex % 4) + 1}";
+                pIndex++;
+
+                <div class="col-6 col-md-4 col-lg-3 reveal-on-scroll reveal-up @delayCls">
+                    <div class="prod-cake-card @(cake.InStock ? "" : "cake-card-out-of-stock")" data-spotlight="true">
+                        <div class="prod-visual-wrap">
+                            @if (cake.HasDiscount)
+                            {
+                                <span class="prod-badge-sale">-@cake.DiscountPercent%</span>
+                            }
+                            <button type="button"
+                                    class="btn-wishlist-cake"
+                                    aria-label="Yêu thích @cake.Name"
+                                    onclick="if (window.BakeryMotion) window.BakeryMotion.popHeart(this);">
+                                <i class="bi bi-heart"></i>
+                            </button>
+
+                            <a href="/Home/Detail/@cake.Id" class="d-flex align-items-center justify-content-center w-100 h-100 text-decoration-none">
+                                <img src="@(string.IsNullOrWhiteSpace(cake.ImageUrl) ? "/images/medicines/medicine-default.svg" : cake.ImageUrl)"
+                                     alt="@cake.Name"
+                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80';" />
+                            </a>
+                            @if (!cake.InStock)
+                            {
+                                <div class="cake-soldout-overlay">
+                                    <span class="cake-soldout-pill">Hết hàng</span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            @if (!cake.InStock)
+                            {
+                                <span class="badge badge-out-of-stock" style="font-size: 0.66rem;">
+                                    <i class="bi bi-x-circle me-1"></i>Hết hàng
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-cake" style="font-size: 0.66rem;">@(cake.IsPrescription ? "Bánh Đặt" : "Nướng Mới")</span>
+                            }
+                            <div class="d-flex align-items-center gap-1" style="font-size: 0.72rem; color: #F59E0B;">
+                                <i class="bi bi-star-fill"></i>
+                                <span style="color: var(--cake-muted);">@ratingStr</span>
+                            </div>
+                        </div>
+
+                        <div class="prod-cake-title" title="@cake.Name">
+                            <a href="/Home/Detail/@cake.Id">@cake.Name</a>
+                        </div>
+
+                        <div class="prod-cake-desc" title="@cake.ActiveIngredient">
+                            @(string.IsNullOrWhiteSpace(cake.ActiveIngredient) ? "Vị kem tươi thanh nhẹ, cốt bông lan ẩm mịn" : cake.ActiveIngredient)
+                        </div>
+
+                        <div class="mb-3 mt-1">
+                            <span class="price-curr">@cake.DiscountedPrice.ToString("N0")đ</span>
+                            @if (cake.HasDiscount)
+                            {
+                                <span class="price-was">@cake.OriginalPrice.ToString("N0")đ</span>
+                            }
+                            <span class="text-muted ms-1" style="font-size: 0.74rem;">/ @cake.PrimaryUnitName</span>
+                        </div>
+
+                        <div class="prod-actions-row">
+                            @if (cake.InStock)
+                            {
+                                <button type="button"
+                                        class="btn-add-cart-outline"
+                                        onclick="handleHomeAddToCart(this, '@cake.Id', '@cake.PrimaryUnitId', 1)">
+                                    <i class="bi bi-cart-plus"></i>
+                                    <span>Thêm vào giỏ</span>
+                                </button>
+                                <button type="button"
+                                        class="btn-buy-now-cake"
+                                        onclick="buyNow(this, '@cake.Id', '@cake.PrimaryUnitId', 1)">
+                                    <i class="bi bi-bag-check"></i>
+                                    <span>Mua ngay</span>
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn-out-of-stock-cake" disabled aria-disabled="true">
+                                    <i class="bi bi-x-circle"></i>
+                                    <span>Tạm hết hàng</span>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="text-center mt-4 pt-2 reveal-on-scroll reveal-up">
+            <a href="/Home/Search" class="btn btn-outline-cake px-4 py-2 rounded-pill fw-bold">
+                <span>Xem Toàn Bộ Menu Bánh Của Tiệm</span>
+                <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- 6. ABOUT US ĐỘNG (HOME_STORY) & 3 CHỈ SỐ COUNT-UP                         -->
+<!-- ========================================================================= -->
+@if (storyBanner != null)
+{
+    var sBg = ResolveBannerBackground(storyBanner, false);
+    var sBorder = (string.IsNullOrWhiteSpace(storyBanner.BorderStyle) || storyBanner.BorderStyle == "none" || storyBanner.BorderWidth <= 0) ? "none" : $"{storyBanner.BorderWidth}px {storyBanner.BorderStyle} {(string.IsNullOrWhiteSpace(storyBanner.BorderColor) ? "#F4DCE2" : storyBanner.BorderColor)}";
+    var sFont = string.IsNullOrWhiteSpace(storyBanner.FontFamily) ? "Playfair Display" : storyBanner.FontFamily;
+    var sRadius = storyBanner.BorderRadius >= 0 ? storyBanner.BorderRadius : 24;
+    var sTarget = ResolveCtaUrl(storyBanner.TargetUrl);
+    var sIsModal = sTarget.Equals("#rxUploadModal", StringComparison.OrdinalIgnoreCase) || sTarget.Equals("#bakeryStoryModal", StringComparison.OrdinalIgnoreCase);
+    var sBtnBg = string.IsNullOrWhiteSpace(storyBanner.ButtonBgColor) ? "#E87A90" : storyBanner.ButtonBgColor;
+    var sBtnTxt = string.IsNullOrWhiteSpace(storyBanner.ButtonTextColor) ? "#FFFFFF" : storyBanner.ButtonTextColor;
+    var sTxtCol = string.IsNullOrWhiteSpace(storyBanner.TextColor) ? "#3B2D2C" : storyBanner.TextColor;
+    var sSubCol = string.IsNullOrWhiteSpace(storyBanner.SubtitleColor) ? "#E87A90" : storyBanner.SubtitleColor;
+    var sDescCol = string.IsNullOrWhiteSpace(storyBanner.DescriptionColor) ? "#7E6E6C" : storyBanner.DescriptionColor;
+    var sTitleSz = storyBanner.TitleFontSize > 0 ? Math.Min(storyBanner.TitleFontSize, 40) : 32;
+    var sImgH = storyBanner.ImageHeight > 0 ? Math.Min(storyBanner.ImageHeight, 400) : 340;
+    var sImgUrl = string.IsNullOrWhiteSpace(storyBanner.ImageUrl) ? "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=700&q=80" : storyBanner.ImageUrl;
+
+    <section class="py-5">
+        <div class="container">
+            <div class="card position-relative p-4 p-lg-5" style="background: @sBg; border: @sBorder !important; border-radius: @(sRadius)px; box-shadow: var(--cake-shadow-pink); font-family: '@sFont', 'Plus Jakarta Sans', sans-serif;">
+                @if (canQuickEditBanner)
+                {
+                    <a href="/BannerAdmin?editId=@storyBanner.Id" class="btn btn-sm btn-light border rounded-pill shadow-sm position-absolute top-0 end-0 m-3 d-inline-flex align-items-center gap-1" style="z-index: 6; font-size: 0.72rem; border-color: #F4DCE2 !important; color: #C4536C;" title="Sửa banner Câu chuyện thương hiệu trong Admin">
+                        <i class="bi bi-pencil-square"></i><span>Sửa Banner</span>
+                    </a>
+                }
+                <div class="row align-items-center g-4 g-lg-5">
+                    <div class="col-12 col-lg-5 reveal-on-scroll reveal-zoom">
+                        <div class="position-relative">
+                            <div class="overflow-hidden rounded-4 shadow-sm w-100" style="height: @(sImgH)px;">
+                                <img src="@sImgUrl"
+                                     alt="@storyBanner.Title"
+                                     class="w-100 h-100"
+                                     style="object-fit: @(string.IsNullOrWhiteSpace(storyBanner.ImageFit) ? "cover" : storyBanner.ImageFit); transform: @ResolveBannerImgTransform(storyBanner); transform-origin: center center;" />
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(storyBanner.BadgeText))
+                            {
+                                <div class="position-absolute bottom-0 start-0 m-3 px-3 py-2 rounded-pill bg-white shadow-sm d-inline-flex align-items-center gap-2" style="border: 1px solid var(--cake-border);">
+                                    <i class="bi bi-award-fill text-cake-primary"></i>
+                                    <span class="small fw-bold" style="color: var(--cake-espresso);">@storyBanner.BadgeText</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-4 reveal-on-scroll reveal-up">
+                        @if (!string.IsNullOrWhiteSpace(storyBanner.Subtitle))
+                        {
+                            <span class="fw-bold text-uppercase small" style="letter-spacing: 0.14em; color: @sSubCol;">@storyBanner.Subtitle</span>
+                        }
+                        <h2 class="fw-bold mt-1 mb-3" style="font-family: '@sFont', Georgia, serif; font-size: clamp(1.5rem, 2.8vw, @(sTitleSz)px); color: @sTxtCol;">
+                            @storyBanner.Title
+                        </h2>
+                        @if (!string.IsNullOrWhiteSpace(storyBanner.Description))
+                        {
+                            <p class="small mb-3" style="color: @sDescCol; line-height: 1.7;">@storyBanner.Description</p>
+                        }
+                        <a href="@sTarget"
+                           class="btn btn-cake-primary rounded-pill px-4"
+                           style="background: @sBtnBg !important; border-color: @sBtnBg !important; color: @sBtnTxt !important;"
+                           @if (sIsModal)
+                           {
+                               <text>data-bs-toggle="modal" data-bs-target="@sTarget"</text>
+                           }>
+                            <span>@(string.IsNullOrWhiteSpace(storyBanner.ButtonText) ? "Tìm Hiểu Câu Chuyện" : storyBanner.ButtonText)</span>
+                            <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+
+                    <div class="col-12 col-lg-3 d-flex flex-column gap-3">
+                        <div class="about-metric-item reveal-on-scroll reveal-up stagger-1">
+                            <div class="about-metric-num count-up-num" data-count-target="10" data-count-suffix="+">10+</div>
+                            <div>
+                                <div class="fw-bold small text-dark">Năm Kinh Nghiệm</div>
+                                <div class="fs-xs text-muted">Patisserie thủ công</div>
+                            </div>
+                        </div>
+                        <div class="about-metric-item reveal-on-scroll reveal-up stagger-2">
+                            <div class="about-metric-num count-up-num" data-count-target="10000" data-count-suffix="+">10.000+</div>
+                            <div>
+                                <div class="fw-bold small text-dark">Khách Hài Lòng</div>
+                                <div class="fs-xs text-muted">Đặt tiệc &amp; bánh ngày</div>
+                            </div>
+                        </div>
+                        <div class="about-metric-item reveal-on-scroll reveal-up stagger-3">
+                            <div class="about-metric-num count-up-num" data-count-target="4.9" data-count-suffix="/5">4.9/5</div>
+                            <div>
+                                <div class="fw-bold small text-dark">Đánh Giá Trung Bình</div>
+                                <div class="fs-xs text-muted">Chất lượng &amp; dịch vụ</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- ========================================================================= -->
+<!-- 7. TESTIMONIALS + LATEST ARTICLES + NEWSLETTER HỒNG PHẤN                  -->
+<!-- ========================================================================= -->
+<section class="py-5" style="background-color: #FFF9FA;">
+    <div class="container">
+        <div class="text-center mb-4 reveal-on-scroll reveal-up">
+            <span class="text-cake-primary fw-bold text-uppercase small" style="letter-spacing: 0.16em;">HAPPY CUSTOMERS</span>
+            <h2 class="font-serif fw-bold mt-1" style="font-size: clamp(1.55rem, 2.8vw, 2.05rem); color: var(--cake-espresso);">
+                Khách Hàng Nói Gì Về Hương Cake
+            </h2>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-md-4 reveal-on-scroll reveal-up stagger-1">
+                <div class="cake-glass-card testimonial-card" data-spotlight="true">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="proof-stars">
+                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                            </div>
+                            <i class="bi bi-quote fs-3 text-cake-primary opacity-50"></i>
+                        </div>
+                        <p class="small mb-3" style="color: var(--cake-espresso); line-height: 1.65;">
+                            “Bánh kem dâu ít ngọt cực kỳ thanh, kem bơ Pháp tan ngay trong miệng. Mình đặt mẫu riêng cho bé nhà ai cũng khen đẹp xuất sắc!”
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 pt-2 border-top" style="border-color: var(--cake-border) !important;">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="Minh Anh" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;" />
+                        <div>
+                            <div class="fw-bold small text-dark">Chị Minh Anh</div>
+                            <div class="fs-xs text-muted">Khách đặt tiệc sinh nhật</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4 reveal-on-scroll reveal-up stagger-2">
+                <div class="cake-glass-card testimonial-card" data-spotlight="true">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="proof-stars">
+                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                            </div>
+                            <i class="bi bi-quote fs-3 text-cake-primary opacity-50"></i>
+                        </div>
+                        <p class="small mb-3" style="color: var(--cake-espresso); line-height: 1.65;">
+                            “Croissant và Tiramisu sáng nào cũng nóng giòn thơm lừng. Giao hàng 45 phút tới văn phòng bánh vẫn giữ lạnh và đẹp nguyên.”
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 pt-2 border-top" style="border-color: var(--cake-border) !important;">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" alt="Hoàng Nam" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;" />
+                        <div>
+                            <div class="fw-bold small text-dark">Anh Hoàng Nam</div>
+                            <div class="fs-xs text-muted">Đặt tiệc Tea-break công ty</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4 reveal-on-scroll reveal-up stagger-3">
+                <div class="cake-glass-card testimonial-card" data-spotlight="true">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="proof-stars">
+                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                            </div>
+                            <i class="bi bi-quote fs-3 text-cake-primary opacity-50"></i>
+                        </div>
+                        <p class="small mb-3" style="color: var(--cake-espresso); line-height: 1.65;">
+                            “Hộp quà Macaron màu hồng phấn đóng gói siêu tinh tế, rất thích hợp tặng đối tác và người thương. Chắc chắn quay lại dài lâu!”
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 pt-2 border-top" style="border-color: var(--cake-border) !important;">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" alt="Thảo Vy" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;" />
+                        <div>
+                            <div class="fw-bold small text-dark">Bạn Thảo Vy</div>
+                            <div class="fs-xs text-muted">Thành viên Hương Cake</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cẩm Nang Làm Bánh (Articles) -->
+        <div id="articles" class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4 reveal-on-scroll reveal-up" style="scroll-margin-top: 85px;">
+            <div>
+                <span class="text-cake-primary fw-bold text-uppercase small" style="letter-spacing: 0.14em;">FROM OUR BAKERY JOURNAL</span>
+                <h3 class="font-serif fw-bold mb-0 mt-1" style="color: var(--cake-espresso);">Cẩm Nang &amp; Bí Quyết Chọn Bánh</h3>
+            </div>
+            <a href="/Home/Articles" class="btn btn-sm btn-outline-cake rounded-pill px-3">Khám phá thêm &rarr;</a>
+        </div>
+
+        <div class="row g-4">
+            @if (Model.Articles != null && Model.Articles.Any())
+            {
+                var aIdx = 0;
+                foreach (var art in Model.Articles.Take(3))
+                {
+                    aIdx++;
+                    var artImg = string.IsNullOrWhiteSpace(art.ThumbnailUrl)
+                        ? categoryPhotos[(aIdx + 1) % categoryPhotos.Length]
+                        : art.ThumbnailUrl;
+                    <div class="col-12 col-md-4 reveal-on-scroll reveal-up stagger-@aIdx">
+                        <a href="/suc-khoe/@art.Slug" class="cake-bento-card article-cake-card d-block text-decoration-none h-100">
+                            <div class="article-thumb">
+                                <img src="@artImg" alt="@art.Title" onerror="this.onerror=null; this.src='@categoryPhotos[0]';" />
+                            </div>
+                            <div class="p-4">
+                                <span class="badge badge-cake mb-2">Cẩm Nang Bánh</span>
+                                <h5 class="font-serif fw-bold text-dark mb-2">@art.Title</h5>
+                                <p class="small text-muted mb-3">@(string.IsNullOrWhiteSpace(art.Summary) ? "Khám phá bí quyết chọn hương vị bánh ngọt phù hợp nhất cho bữa tiệc của bạn." : art.Summary)</p>
+                                <span class="small fw-bold text-cake-primary">Đọc tiếp <i class="bi bi-arrow-right ms-1"></i></span>
+                            </div>
+                        </a>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 col-md-4 reveal-on-scroll reveal-up stagger-1">
+                    <a href="/Home/Search?q=sinh nhật" class="cake-bento-card article-cake-card d-block text-decoration-none h-100">
+                        <div class="article-thumb"><img src="@categoryPhotos[0]" alt="Bí quyết chọn bánh sinh nhật" /></div>
+                        <div class="p-4">
+                            <span class="badge badge-cake mb-2">Kinh Nghiệm</span>
+                            <h5 class="font-serif fw-bold text-dark mb-2">5 Bí Quyết Chọn Size &amp; Vị Bánh Sinh Nhật Chuẩn Đẹp</h5>
+                            <p class="small text-muted mb-3">Cách ước lượng kích cỡ bánh theo số lượng khách và chọn vị ít ngọt ai cũng mê.</p>
+                            <span class="small fw-bold text-cake-primary">Khám phá menu <i class="bi bi-arrow-right ms-1"></i></span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-12 col-md-4 reveal-on-scroll reveal-up stagger-2">
+                    <a href="/Home/Search?q=croissant" class="cake-bento-card article-cake-card d-block text-decoration-none h-100">
+                        <div class="article-thumb"><img src="@categoryPhotos[4]" alt="Bánh croissant ngàn lớp" /></div>
+                        <div class="p-4">
+                            <span class="badge badge-cake mb-2">Công Thức Pháp</span>
+                            <h5 class="font-serif fw-bold text-dark mb-2">Điều Gì Tạo Nên Lớp Vỏ Croissant Ngàn Lớp Giòn Tan?</h5>
+                            <p class="small text-muted mb-3">Hành trình 72 giờ ủ bột lạnh cùng bơ lạt AOP nhập khẩu tạo nên từng thớ bánh tổ ong.</p>
+                            <span class="small fw-bold text-cake-primary">Thử ngay <i class="bi bi-arrow-right ms-1"></i></span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-12 col-md-4 reveal-on-scroll reveal-up stagger-3">
+                    <a href="/Home/CustomOrder" class="cake-bento-card article-cake-card d-block text-decoration-none h-100">
+                        <div class="article-thumb"><img src="@categoryPhotos[3]" alt="Bảo quản bánh tươi" /></div>
+                        <div class="p-4">
+                            <span class="badge badge-cake mb-2">Bảo Quản</span>
+                            <h5 class="font-serif fw-bold text-dark mb-2">Cách Bảo Quản Bánh Kem Tươi &amp; Mousse Giữ Trọn Vị Ngon</h5>
+                            <p class="small text-muted mb-3">Nhiệt độ lý tưởng để kem sữa giữ độ mịn và không bị khô cốt bánh bông lan.</p>
+                            <span class="small fw-bold text-cake-primary">Đặt bánh riêng <i class="bi bi-arrow-right ms-1"></i></span>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- NEWSLETTER ĐỘNG (HOME_NEWSLETTER) & INSTAGRAM (HỒNG PHẤN & TRẮNG) -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 align-items-stretch">
+            @if (newsletterBanner != null)
+            {
+                var nBg = ResolveBannerBackground(newsletterBanner, false);
+                var nBorder = (string.IsNullOrWhiteSpace(newsletterBanner.BorderStyle) || newsletterBanner.BorderStyle == "none" || newsletterBanner.BorderWidth <= 0) ? "none" : $"{newsletterBanner.BorderWidth}px {newsletterBanner.BorderStyle} {(string.IsNullOrWhiteSpace(newsletterBanner.BorderColor) ? "#F4D0DA" : newsletterBanner.BorderColor)}";
+                var nFont = string.IsNullOrWhiteSpace(newsletterBanner.FontFamily) ? "Playfair Display" : newsletterBanner.FontFamily;
+                var nRadius = newsletterBanner.BorderRadius >= 0 ? newsletterBanner.BorderRadius : 26;
+                var nTxtCol = string.IsNullOrWhiteSpace(newsletterBanner.TextColor) ? "#3B2D2C" : newsletterBanner.TextColor;
+                var nDescCol = string.IsNullOrWhiteSpace(newsletterBanner.DescriptionColor) ? "#7E6E6C" : newsletterBanner.DescriptionColor;
+                var nBtnBg = string.IsNullOrWhiteSpace(newsletterBanner.ButtonBgColor) ? "#E87A90" : newsletterBanner.ButtonBgColor;
+                var nBtnTxt = string.IsNullOrWhiteSpace(newsletterBanner.ButtonTextColor) ? "#FFFFFF" : newsletterBanner.ButtonTextColor;
+                var nTitleSz = newsletterBanner.TitleFontSize > 0 ? Math.Min(newsletterBanner.TitleFontSize, 36) : 28;
+                var nImgH = newsletterBanner.ImageHeight > 0 ? Math.Min(newsletterBanner.ImageHeight, 240) : 205;
+
+                <div class="col-12 col-lg-7 reveal-on-scroll reveal-up stagger-1">
+                    <div class="newsletter-pink-card position-relative"
+                         data-spotlight="true"
+                         style="background: @nBg; border: @nBorder; border-radius: @(nRadius)px; font-family: '@nFont', 'Plus Jakarta Sans', sans-serif;">
+                        @if (canQuickEditBanner)
+                        {
+                            <a href="/BannerAdmin?editId=@newsletterBanner.Id" class="btn btn-sm btn-light border rounded-pill shadow-sm position-absolute top-0 end-0 m-3 d-inline-flex align-items-center gap-1" style="z-index: 6; font-size: 0.7rem; border-color: #F4DCE2 !important; color: #C4536C;" title="Sửa banner ưu đãi này trong Admin">
+                                <i class="bi bi-pencil-square"></i><span>Sửa</span>
+                            </a>
+                        }
+                        <div class="row align-items-center g-3">
+                            <div class="col-12 col-md-7">
+                                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 bg-white shadow-xs" style="width: 46px; height: 46px; color: var(--cake-rose); border: 1px solid #F4DCE2;">
+                                    <i class="bi bi-envelope-open-heart-fill fs-5"></i>
+                                </div>
+                                <h3 class="fw-bold mb-2" style="font-family: '@nFont', Georgia, serif; font-size: @(nTitleSz)px; color: @nTxtCol; line-height: 1.2;">
+                                    @newsletterBanner.Title
+                                </h3>
+                                @if (!string.IsNullOrWhiteSpace(newsletterBanner.Description))
+                                {
+                                    <p class="small mb-3" style="color: @nDescCol; max-width: 340px;">@newsletterBanner.Description</p>
+                                }
+                                <form onsubmit="event.preventDefault(); alert('Cảm ơn bạn đã đăng ký! Mã giảm giá @(string.IsNullOrWhiteSpace(newsletterBanner.BadgeText) ? "SWEET10" : newsletterBanner.BadgeText) đã sẵn sàng.'); this.reset();" class="nl-input-group">
+                                    <input type="email" placeholder="Nhập email của bạn..." required />
+                                    <button type="submit" style="background-color: @nBtnBg; color: @nBtnTxt;">@(string.IsNullOrWhiteSpace(newsletterBanner.ButtonText) ? "Đăng ký" : newsletterBanner.ButtonText)</button>
+                                </form>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(newsletterBanner.ImageUrl))
+                            {
+                                var nTransform = ResolveBannerImgTransform(newsletterBanner);
+                                <div class="col-12 col-md-5 text-center">
+                                    <div class="overflow-hidden rounded-4 shadow-sm mx-auto"
+                                         style="height: @(nImgH)px; width: @(newsletterBanner.ImageWidth > 0 ? newsletterBanner.ImageWidth : 100)%; max-width: 100%;">
+                                        <img src="@newsletterBanner.ImageUrl"
+                                             alt="@newsletterBanner.Title"
+                                             class="w-100 h-100"
+                                             style="object-fit: @(string.IsNullOrWhiteSpace(newsletterBanner.ImageFit) ? "cover" : newsletterBanner.ImageFit); transform: @nTransform; transform-origin: center center;" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @{
+                var followMain = followUsBanners.FirstOrDefault();
+                var fBg = followMain != null ? ResolveBannerBackground(followMain, false) : "linear-gradient(135deg, #FFFFFF 0%, #FFF5F7 100%)";
+                var fBorder = followMain != null
+                    ? ((string.IsNullOrWhiteSpace(followMain.BorderStyle) || followMain.BorderStyle == "none" || followMain.BorderWidth <= 0) ? "none" : $"{followMain.BorderWidth}px {followMain.BorderStyle} {(string.IsNullOrWhiteSpace(followMain.BorderColor) ? "#F4DCE2" : followMain.BorderColor)}")
+                    : "1.5px solid #F4DCE2";
+                var fRadius = followMain != null && followMain.BorderRadius >= 0 ? followMain.BorderRadius : 26;
+                var fFont = followMain != null && !string.IsNullOrWhiteSpace(followMain.FontFamily) ? followMain.FontFamily : "Playfair Display";
+                var fTitle = followMain != null && !string.IsNullOrWhiteSpace(followMain.Title) ? followMain.Title : "Follow Us";
+                var fHandle = followMain != null && !string.IsNullOrWhiteSpace(followMain.Subtitle) ? followMain.Subtitle : "@huongcake.bakery";
+                var fHandleUrl = followMain != null ? ResolveCtaUrl(followMain.TargetUrl) : "/Home/Articles";
+                var fTitleCol = followMain != null && !string.IsNullOrWhiteSpace(followMain.TextColor) ? followMain.TextColor : "#3B2D2C";
+                var fSubCol = followMain != null && !string.IsNullOrWhiteSpace(followMain.SubtitleColor) ? followMain.SubtitleColor : "#D6687E";
+                var fTitleSz = followMain != null && followMain.TitleFontSize > 0 ? Math.Min(followMain.TitleFontSize, 32) : 23;
+            }
+            <div class="col-12 @(newsletterBanner != null ? "col-lg-5" : "") reveal-on-scroll reveal-up stagger-2">
+                <div class="instagram-cake-card position-relative"
+                     style="background: @fBg; border: @fBorder; border-radius: @(fRadius)px; font-family: '@fFont', 'Plus Jakarta Sans', sans-serif;">
+                    @if (canQuickEditBanner && followMain != null)
+                    {
+                        <a href="/BannerAdmin?editId=@followMain.Id" class="btn btn-sm btn-light border rounded-pill shadow-sm position-absolute top-0 end-0 m-3 d-inline-flex align-items-center gap-1" style="z-index: 6; font-size: 0.7rem; border-color: #F4DCE2 !important; color: #C4536C;" title="Sửa mục Follow Us trong Admin">
+                            <i class="bi bi-pencil-square"></i><span>Sửa</span>
+                        </a>
+                    }
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="bi bi-instagram fs-4" style="color: @fSubCol;"></i>
+                            <h4 class="fw-bold mb-0" style="font-family: '@fFont', Georgia, serif; color: @fTitleCol; font-size: @(fTitleSz)px;">@fTitle</h4>
+                        </div>
+                        <a href="@fHandleUrl" class="small fw-semibold text-decoration-none" style="color: @fSubCol;">@fHandle</a>
+                    </div>
+
+                    <div class="insta-grid">
+                        @if (followUsBanners.Any())
+                        {
+                            foreach (var fu in followUsBanners.Take(4))
+                            {
+                                var fuUrl = ResolveCtaUrl(fu.TargetUrl);
+                                var fuImg = string.IsNullOrWhiteSpace(fu.ImageUrl)
+                                    ? "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80"
+                                    : fu.ImageUrl;
+                                var fuAlt = string.IsNullOrWhiteSpace(fu.BadgeText) ? fu.Title : fu.BadgeText;
+                                var fuFit = string.IsNullOrWhiteSpace(fu.ImageFit) ? "cover" : fu.ImageFit;
+                                var fuTransform = ResolveBannerImgTransform(fu);
+                                <div class="insta-thumb position-relative">
+                                    <a href="@fuUrl" class="d-block w-100 h-100">
+                                        <img src="@fuImg"
+                                             alt="@fuAlt"
+                                             style="object-fit: @fuFit; transform: @fuTransform; transform-origin: center center;"
+                                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80';" />
+                                    </a>
+                                    @if (canQuickEditBanner)
+                                    {
+                                        <a href="/BannerAdmin?editId=@fu.Id"
+                                           class="btn btn-xs btn-light border rounded-circle shadow-sm position-absolute top-0 end-0 m-1 d-inline-flex align-items-center justify-content-center"
+                                           style="width: 24px; height: 24px; padding: 0; font-size: 0.65rem; border-color: #F4DCE2 !important; color: #C4536C; z-index: 4;"
+                                           title="Đổi / phóng to thu nhỏ ảnh này trong Admin">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <a href="/Home/Search?q=dâu" class="insta-thumb d-block"><img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=400&q=80" alt="Bánh dâu kem tươi" /></a>
+                            <a href="/Home/CustomOrder" class="insta-thumb d-block"><img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=400&q=80" alt="Bánh kem hoa tươi" /></a>
+                            <a href="/Home/Search?q=croissant" class="insta-thumb d-block"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=400&q=80" alt="Bánh croissant giòn" /></a>
+                            <a href="/Home/Search?q=tiramisu" class="insta-thumb d-block"><img src="https://images.unsplash.com/photo-1517256064527-09c73fc73e38?auto=format&fit=crop&w=400&q=80" alt="Bánh ngọt &amp; cà phê" /></a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- 8. BAKERY STORY MODAL (WATCH OUR STORY)                                   -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="bakeryStoryModal" tabindex="-1" aria-labelledby="bakeryStoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+            <div class="modal-header border-0 pb-0" style="background: linear-gradient(135deg, #FFF5F7 0%, #FDE8ED 100%);">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-cake2-fill fs-4" style="color: var(--cake-rose);"></i>
+                    <h5 class="modal-title font-serif fw-bold" id="bakeryStoryModalLabel" style="color: var(--cake-espresso);">
+                        Câu Chuyện Ngọt Ngào Tại Hương Cake
+                    </h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 pt-3 bg-white">
+                <div class="row g-4 align-items-center">
+                    <div class="col-12 col-md-5">
+                        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80"
+                             alt="Nghệ nhân làm bánh thủ công"
+                             class="img-fluid rounded-4 shadow-sm" />
+                    </div>
+                    <div class="col-12 col-md-7">
+                        <span class="text-cake-primary fw-bold small text-uppercase" style="letter-spacing: 0.1em;">TỪ NĂM 2016</span>
+                        <h4 class="font-serif fw-bold mt-1 mb-2" style="color: var(--cake-espresso);">Hạnh Phúc Nở Rộ Từ Gian Bếp Thơm Bơ</h4>
+                        <p class="small text-muted mb-2">
+                            Hương Cake khởi nguồn từ tình yêu với những mẻ bánh nướng thơm lừng và khát khao mang đến vị ngọt thanh khiết, lành mạnh cho mỗi gia đình Việt.
+                        </p>
+                        <p class="small text-muted mb-3">
+                            Chúng tôi cam kết sử dụng <strong>100% bơ lạt động vật nhập khẩu từ Pháp</strong>, kem sữa tươi thanh trùng New Zealand và không chất bảo quản nhân tạo.
+                        </p>
+                        <div class="d-flex flex-wrap gap-3">
+                            <a href="/Home/Search" class="btn btn-sm btn-cake-primary px-4 py-2 rounded-pill">
+                                <span>Thưởng thức bánh ngay</span>
+                            </a>
+                            <a href="/trang/gioi-thieu-huong-cake" class="btn btn-sm btn-outline-cake px-3 py-2 rounded-pill">
+                                <span>Xem trang giới thiệu</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function handleHomeAddToCart(btn, medicineId, unitId, qty) {
+            const ok = await addToCart(medicineId, unitId, qty);
+            if (ok && window.BakeryMotion) {
+                window.BakeryMotion.flyToCart(btn);
+            }
+        }
+    </script>
+}

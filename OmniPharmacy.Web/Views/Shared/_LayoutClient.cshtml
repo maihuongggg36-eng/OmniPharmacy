@@ -1,0 +1,2365 @@
+@using Microsoft.EntityFrameworkCore
+@inject OmniPharmacy.Infrastructure.Data.ApplicationDbContext DbContext
+@{
+    var headerCategories = await DbContext.Categories
+        .AsNoTracking()
+        .Where(c => c.IsActive)
+        .OrderBy(c => c.Name)
+        .Select(c => new { c.Id, c.Name })
+        .ToListAsync();
+
+    var selectedCatId = Context.Request.Query["categoryId"].ToString();
+    var searchKeyword = Context.Request.Query["q"].ToString();
+    var loggedInDisplayName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "Người dùng";
+    bool isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+    var currentReqPath = Context.Request.Path.Value ?? "/";
+    bool isAuthPage = currentReqPath.StartsWith("/Account/Login", StringComparison.OrdinalIgnoreCase)
+                   || currentReqPath.StartsWith("/Account/Register", StringComparison.OrdinalIgnoreCase)
+                   || currentReqPath.StartsWith("/Account/AccessDenied", StringComparison.OrdinalIgnoreCase);
+    bool enableGuestGate = !isAuthenticated && !isAuthPage;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Tiệm Bánh Hương Cake</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+        :root {
+            --pharma-primary: #E87A90; /* Pastel Coral Pink */
+            --pharma-primary-hover: #D6687E;
+            --pharma-dark: #3B2D2C; /* Warm Dark Espresso */
+            --pharma-darker: #261B1B;
+            --pharma-soft: #FDE8ED;
+            --pharma-bg: #FFFFFF;
+            --pharma-surface: #FFF9F7;
+            --pharma-text-dark: #3B2D2C;
+            --pharma-text-muted: #82706E;
+            --pharma-border: #F4E3DF;
+        }
+
+        /* OmniPharmacy Fix: Ensure .mw-device-frame never overflows */
+        .mw-device-frame { box-sizing: border-box !important; }
+        .mw-device-frame a, .mw-device-frame .mw-article-link {
+            display: flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+        }
+        .mw-device-frame a > div:last-child, .mw-device-frame .min-w-0, .mw-device-frame .mw-article-content {
+            flex: 1 1 0% !important;
+            min-width: 0 !important;
+            width: 0 !important;
+            max-width: calc(100% - 56px) !important;
+            overflow: hidden !important;
+        }
+        .mw-device-frame a .fw-bold, .mw-device-frame a .text-truncate, .mw-device-frame .mw-article-title, .mw-device-frame .mw-article-summary {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        #bestSellingSection, [id="bestSellingSection"], [id="san-pham"] {
+            scroll-margin-top: 85px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: #FFFFFF;
+            color: var(--pharma-text-dark);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 1. TOP UTILITY BAR (Sleek Pastel Pink Ribbon) */
+        .mw-topbar {
+            background: linear-gradient(90deg, #FDE8ED 0%, #FFF5F7 50%, #FDE8ED 100%);
+            color: #7E5C63;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 0.45rem 0;
+            border-bottom: 1px solid #F5D5DD;
+        }
+        .mw-topbar a {
+            color: #7E5C63;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        .mw-topbar a:hover {
+            color: var(--cake-primary, #E87A90);
+        }
+        .mw-topbar-sep {
+            color: #E7BAC6;
+        }
+
+        /* 2. MAIN HEADER (Sticky Frosted Glass On Scroll) */
+        .mw-header {
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #F4DCE2;
+            padding: 0.85rem 0;
+            z-index: 1030;
+            transition: background-color 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease, padding 0.25s ease;
+        }
+        .mw-header.is-scrolled {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom-color: #F4DCE2;
+            box-shadow: 0 8px 26px rgba(232, 122, 144, 0.12);
+        }
+        .mw-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+        }
+        .mw-brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #FDE8ED 0%, #FAD4DC 100%);
+            color: var(--cake-primary, #E87A90);
+            border: 1px solid #F5C2CF;
+            flex-shrink: 0;
+            transition: transform 0.25s var(--cake-ease-spring, ease);
+        }
+        .mw-brand:hover .mw-brand-icon {
+            transform: scale(1.06) rotate(-4deg);
+        }
+        .mw-brand-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.56rem;
+            font-weight: 800;
+            color: var(--cake-espresso, #3B2D2C);
+            line-height: 1.05;
+            letter-spacing: -0.01em;
+        }
+        .mw-brand-sub {
+            display: block;
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            color: var(--cake-primary, #E87A90);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* Sleek Pill Search Bar (Image 6 Harmony) */
+        .mw-search-wrap {
+            position: relative;
+            max-width: 610px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .mw-search-box {
+            display: flex;
+            align-items: center;
+            background: #FFFFFF;
+            border: 1.5px solid #F2CED8;
+            border-radius: 9999px;
+            height: 46px;
+            padding: 3px;
+            transition: border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .mw-search-box:focus-within {
+            border-color: var(--cake-primary, #E87A90);
+            box-shadow: 0 0 0 4px rgba(232, 122, 144, 0.16);
+        }
+        .mw-search-cat {
+            border: none;
+            border-right: 1px solid #F4DCE2;
+            background-color: #FFF9FA;
+            color: var(--cake-espresso, #3B2D2C);
+            font-size: 0.82rem;
+            font-weight: 600;
+            height: 100%;
+            padding: 0 1rem;
+            border-radius: 9999px 0 0 9999px;
+            max-width: 162px;
+            cursor: pointer;
+            outline: none;
+        }
+        .mw-search-input-wrap {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            padding-left: 0.75rem;
+        }
+        .mw-search-input-icon {
+            color: var(--cake-primary, #E87A90);
+            font-size: 0.92rem;
+            flex-shrink: 0;
+        }
+        .mw-search-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 0 0.65rem;
+            font-size: 0.875rem;
+            color: var(--cake-espresso, #3B2D2C);
+            outline: none;
+            min-width: 0;
+        }
+        .mw-search-input::placeholder {
+            color: #A48E91;
+        }
+        .mw-search-submit {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #F0859B 0%, var(--cake-primary, #E87A90) 100%);
+            color: #FFFFFF;
+            border: none;
+            height: 38px;
+            padding: 0 1.25rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: transform 0.2s var(--cake-ease-spring, ease), box-shadow 0.2s ease;
+        }
+        .mw-search-submit::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+            transform: translateX(-160%) skewX(-20deg);
+            pointer-events: none;
+        }
+        .mw-search-submit:hover {
+            box-shadow: 0 6px 16px rgba(232, 122, 144, 0.32);
+        }
+        .mw-search-submit:hover::after {
+            transition: transform 0.6s ease;
+            transform: translateX(220%) skewX(-20deg);
+        }
+
+        /* Quick Search Chips */
+        .mw-quick-chips {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.42rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 2px;
+        }
+        .mw-quick-chips::-webkit-scrollbar {
+            display: none;
+        }
+        .mw-quick-chip {
+            border: 1px solid #F4DCE2;
+            background-color: #FFF5F7;
+            color: #7E5C63;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.22rem 0.72rem;
+            border-radius: 9999px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .mw-quick-chip:hover,
+        .mw-quick-chip:focus-visible {
+            background-color: #FDE8ED;
+            border-color: var(--cake-primary, #E87A90);
+            color: #C4536C;
+            transform: translateY(-1px);
+        }
+
+        /* Frosted Glass Autocomplete Dropdown */
+        @@keyframes cakeFadeDown {
+            from {
+                opacity: 0;
+                transform: translate3d(0, -8px, 0) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        .search-autocomplete-box {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid #F4D4DC;
+            border-radius: 18px;
+            box-shadow: 0 22px 48px rgba(232, 122, 144, 0.18);
+            z-index: 1055;
+            max-height: 500px;
+            overflow-y: auto;
+            display: none;
+        }
+        .search-autocomplete-box.is-open {
+            display: block;
+            animation: cakeFadeDown 0.24s var(--cake-ease-spring, ease) forwards;
+        }
+        .search-result-item {
+            transition: background-color 0.18s ease, transform 0.18s ease;
+            cursor: pointer;
+            border-bottom: 1px solid #FDF0F3;
+        }
+        .search-result-item:hover {
+            background-color: #FFF5F7;
+            transform: translateX(3px);
+        }
+        .cake-chip-link {
+            background-color: #FFF9FA;
+            color: var(--cake-espresso, #3B2D2C);
+            border: 1px solid #F4DCE2;
+            transition: all 0.18s ease;
+        }
+        .cake-chip-link:hover {
+            border-color: var(--cake-primary, #E87A90) !important;
+            color: #C4536C !important;
+            background-color: #FDE8ED !important;
+        }
+        .cake-search-all-link {
+            background-color: #FFF0F3;
+            color: #C4536C;
+            border: 1px solid #FAD4DC;
+            transition: all 0.2s ease;
+        }
+        .cake-search-all-link:hover {
+            background-color: #FDE8ED;
+            color: #A63B54;
+        }
+
+        /* Header Right Actions (Account & Cart) */
+        .mw-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 0.32rem 0.52rem;
+            color: var(--cake-espresso, #3B2D2C);
+            text-decoration: none;
+            cursor: pointer;
+            border-radius: 12px;
+            min-height: 44px;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+        .mw-action-btn:hover {
+            background-color: #FFF5F7;
+            border-color: #F6D8DF;
+            color: var(--cake-primary, #E87A90);
+        }
+        .mw-action-icon {
+            font-size: 1.42rem;
+            line-height: 1;
+            color: var(--cake-espresso, #3B2D2C);
+            position: relative;
+        }
+        .mw-action-sub {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--cake-muted, #7E6E6C);
+            line-height: 1.15;
+            text-align: left;
+        }
+        .mw-action-main {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--cake-espresso, #3B2D2C);
+            line-height: 1.2;
+            text-align: left;
+            max-width: 135px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .mw-cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background-color: var(--cake-primary, #E87A90);
+            color: #FFFFFF;
+            font-size: 0.66rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(232, 122, 144, 0.35);
+        }
+
+        /* Minimal User Dropdown */
+        .mw-user-dropdown {
+            min-width: 220px;
+            border: 1px solid #F4DCE2 !important;
+            border-radius: 14px !important;
+            box-shadow: 0 16px 36px rgba(232, 122, 144, 0.16) !important;
+            padding: 0.4rem;
+        }
+        .mw-user-dropdown .dropdown-item {
+            border-radius: 10px;
+            font-size: 0.87rem;
+            padding: 0.55rem 0.75rem;
+        }
+        .mw-user-dropdown .dropdown-item:hover {
+            background-color: #FFF0F3;
+            color: #C4536C;
+        }
+
+        /* 3. NAVIGATION BAR & ANIMATED UNDERLINE + MOBILE OFFCANVAS DRAWER */
+        .mw-navbar {
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #F4DCE2;
+            padding: 0;
+        }
+        .mw-nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            width: 100%;
+        }
+        .mw-nav-link {
+            position: relative;
+            color: var(--cake-espresso, #3B2D2C) !important;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.75rem 0.95rem !important;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            transition: color 0.2s ease, background-color 0.2s ease;
+        }
+        .mw-nav-link::after {
+            content: "";
+            position: absolute;
+            left: 0.95rem;
+            right: 0.95rem;
+            bottom: 0;
+            height: 2.5px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #F0859B, #E87A90);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 0.28s var(--cake-ease-spring, ease);
+        }
+        .mw-nav-link:hover,
+        .mw-nav-link.active {
+            color: var(--cake-primary, #E87A90) !important;
+        }
+        .mw-nav-link:hover::after,
+        .mw-nav-link.active::after {
+            transform: scaleX(1);
+        }
+        .mw-nav-home {
+            border-radius: 999px;
+            background-color: #FFF5F7;
+            color: #C4536C !important;
+            padding: 0.42rem 0.95rem !important;
+            border: 1px solid #F4DCE2;
+            font-weight: 700;
+            margin-right: 0.25rem;
+        }
+        .mw-nav-home::after {
+            display: none;
+        }
+        .mw-nav-home:hover,
+        .mw-nav-home.active {
+            background-color: #FDE8ED;
+            border-color: var(--cake-primary, #E87A90);
+            color: #B03F58 !important;
+        }
+
+        .mw-dropdown {
+            min-width: 225px;
+            border: 1px solid #F4DCE2 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 16px 36px rgba(232, 122, 144, 0.16) !important;
+        }
+        .mw-dropdown-item {
+            font-size: 0.87rem;
+            font-weight: 500;
+            color: var(--cake-espresso, #3B2D2C);
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            border-radius: 10px;
+            margin: 0 0.35rem;
+            transition: background-color 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
+        }
+        .mw-dropdown-item:hover {
+            background-color: #FFF0F3;
+            color: #C4536C;
+            padding-left: 1.1rem !important;
+        }
+
+        @@media (min-width: 992px) {
+            .mw-nav-list {
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 0.25rem;
+            }
+            .mw-nav-link {
+                padding: 0.78rem 0.95rem !important;
+            }
+            .dropdown-hover:hover > .dropdown-menu {
+                display: block;
+                animation: cakeFadeDown 0.22s var(--cake-ease-spring, ease) forwards;
+            }
+            .dropdown-submenu {
+                position: relative;
+            }
+            .dropdown-submenu:hover > .dropdown-submenu-menu {
+                display: block;
+                position: absolute;
+                left: 100%;
+                top: 0;
+                margin-top: -6px;
+            }
+        }
+
+        @@media (max-width: 991.98px) {
+            body.cake-storefront {
+                padding-bottom: calc(68px + env(safe-area-inset-bottom));
+            }
+            .mw-mobile-drawer {
+                width: 310px !important;
+                max-width: 86vw !important;
+                background: linear-gradient(180deg, #FFFFFF 0%, #FFF7F9 100%) !important;
+                border-right: 1px solid #F4DCE2 !important;
+            }
+            .mw-mobile-drawer .mw-nav-link::after {
+                display: none;
+            }
+            .mw-mobile-drawer .mw-nav-link {
+                border-radius: 12px;
+                margin-bottom: 2px;
+            }
+            .mw-mobile-drawer .mw-nav-link:hover,
+            .mw-mobile-drawer .mw-nav-link.active {
+                background-color: #FDE8ED;
+                color: #C4536C !important;
+            }
+            .mw-mobile-drawer .mw-dropdown {
+                box-shadow: none !important;
+                border: none !important;
+                background-color: #FFF5F7;
+                border-radius: 12px !important;
+                margin: 0.25rem 0 0.5rem 0.5rem;
+                padding: 0.35rem 0 !important;
+            }
+            .mw-mobile-drawer .dropdown-submenu-menu {
+                display: block;
+                position: static;
+                background-color: rgba(255, 255, 255, 0.75);
+                margin: 0.25rem 0.5rem 0.25rem 1rem;
+                box-shadow: none !important;
+                border: 1px solid #F6D8DF !important;
+            }
+        }
+
+        @@media (max-width: 575.98px) {
+            .mw-header {
+                padding: 0.65rem 0;
+            }
+            .mw-brand-icon {
+                width: 36px !important;
+                height: 36px !important;
+            }
+            .mw-brand-title {
+                font-size: 1.28rem !important;
+            }
+            .mw-brand-sub {
+                font-size: 0.56rem !important;
+                letter-spacing: 0.14em !important;
+            }
+            .mw-search-box {
+                height: 44px;
+            }
+            .mw-search-submit {
+                padding: 0 0.95rem;
+                height: 36px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Mobile Bottom Navigation Bar */
+        .mw-mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1035;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid #F4DCE2;
+            box-shadow: 0 -6px 24px rgba(232, 122, 144, 0.12);
+            padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+        }
+        .mw-bottom-nav-item {
+            flex: 1;
+            min-height: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            background: transparent;
+            border: none;
+            color: #6E5B59;
+            text-decoration: none;
+            font-size: 0.68rem;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 4px 2px;
+            transition: color 0.2s ease, background-color 0.2s ease;
+        }
+        .mw-bottom-nav-item i {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+        .mw-bottom-nav-item.active,
+        .mw-bottom-nav-item:hover {
+            color: var(--cake-primary, #E87A90);
+            background-color: #FFF5F7;
+        }
+
+        /* Offcanvas Cart */
+        .cart-offcanvas {
+            width: 410px !important;
+            max-width: 92vw;
+            border-left: 1px solid #F4DCE2 !important;
+        }
+        .freeship-progress-bar {
+            background-color: #F6DCE2;
+            border-radius: 999px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .freeship-progress-fill {
+            background: linear-gradient(90deg, #F4A6B8 0%, #E87A90 100%);
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.35s var(--cake-ease-spring, ease);
+        }
+
+        /* 4. FOOTER & NEWSLETTER (Pastel Pink & Warm Espresso) */
+        .mw-newsletter-bar {
+            background: linear-gradient(135deg, #3B2D2C 0%, #4E3736 100%);
+            border-radius: 22px;
+            padding: 1.35rem 1.75rem;
+            color: #FFFFFF;
+            box-shadow: 0 14px 32px rgba(59, 45, 44, 0.14);
+        }
+        .mw-newsletter-group {
+            display: flex;
+            background: #FFFFFF;
+            border-radius: 9999px;
+            padding: 3px;
+            overflow: hidden;
+            height: 44px;
+            border: 1px solid #F4DCE2;
+        }
+        .mw-newsletter-group input {
+            flex: 1;
+            border: none;
+            padding: 0 1rem;
+            font-size: 0.84rem;
+            outline: none;
+            min-width: 0;
+        }
+        .mw-newsletter-group button {
+            background: linear-gradient(135deg, #F0859B 0%, var(--cake-primary, #E87A90) 100%);
+            color: #FFFFFF;
+            border: none;
+            padding: 0 1.25rem;
+            border-radius: 9999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .mw-footer {
+            background-color: #FFF5F7;
+            color: #6E5B59;
+            font-size: 0.88rem;
+            border-top: 1px solid #F4DCE2;
+        }
+        .mw-footer h6 {
+            color: #3B2D2C;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .mw-footer a {
+            color: #6E5B59;
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+        .mw-footer a:hover {
+            color: var(--cake-primary, #E87A90);
+        }
+        .mw-social-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid #F4DCE2;
+            background-color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cake-primary, #E87A90) !important;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        .mw-social-icon:hover {
+            background-color: var(--cake-primary, #E87A90);
+            border-color: var(--cake-primary, #E87A90);
+            color: #FFFFFF !important;
+            transform: translateY(-2px);
+        }
+        .mw-pay-pill {
+            background: #FFFFFF;
+            color: #3B2D2C;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.22rem 0.6rem;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+
+        /* Shared utility classes used by inner pages */
+        .fs-xs { font-size: 0.76rem; }
+        .fs-sm { font-size: 0.86rem; }
+        .text-slate-900, .text-slate-800, .text-slate-700 { color: var(--cake-espresso, #3B2D2C); }
+
+        /* Guest Auth Notice Bar (Top Floating Pastel Pink Bar) */
+        @@keyframes guestNoticeShake {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            25% { transform: translateX(calc(-50% - 6px)) translateY(0); }
+            75% { transform: translateX(calc(-50% + 6px)) translateY(0); }
+        }
+        .guest-auth-notice {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-160%);
+            z-index: 2050;
+            width: max-content;
+            max-width: min(620px, calc(100vw - 24px));
+            background: rgba(255, 250, 251, 0.96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid #F2B5C3;
+            border-radius: 999px;
+            box-shadow: 0 14px 36px rgba(232, 122, 144, 0.24);
+            padding: 8px 12px 8px 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+        .guest-auth-notice.is-visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .guest-auth-notice.is-nudged {
+            animation: guestNoticeShake 0.32s ease;
+        }
+        .guest-auth-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .guest-auth-msg {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .guest-auth-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FDE8ED 0%, #FAD4DC 100%);
+            color: #D6687E;
+            border: 1px solid #F2BAC7;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.95rem;
+        }
+        .guest-auth-text {
+            color: var(--cake-espresso, #3B2D2C);
+            font-size: 0.86rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .guest-auth-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .guest-auth-btn {
+            font-size: 0.78rem !important;
+            padding: 0.38rem 0.9rem !important;
+            min-height: 34px !important;
+            line-height: 1.1 !important;
+            white-space: nowrap;
+        }
+        .guest-auth-close {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid #F4DCE2;
+            background: #FFFFFF;
+            color: #8C7074;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .guest-auth-close:hover {
+            background: #FDE8ED;
+            color: #C4536C;
+        }
+        @@media (max-width: 639.98px) {
+            .guest-auth-notice {
+                width: calc(100vw - 24px);
+                border-radius: 20px;
+                padding: 12px 14px;
+            }
+            .guest-auth-inner {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .guest-auth-text {
+                white-space: normal;
+                font-size: 0.84rem;
+            }
+            .guest-auth-actions {
+                justify-content: flex-end;
+            }
+        }
+
+        /* Added-to-Cart Toast (Pastel Pink & White) */
+        .cake-added-toast {
+            position: fixed;
+            right: 20px;
+            bottom: 24px;
+            z-index: 2040;
+            background: rgba(255, 250, 251, 0.97);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid #F2B5C3;
+            border-radius: 999px;
+            padding: 8px 14px;
+            box-shadow: 0 12px 32px rgba(232, 122, 144, 0.24);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(130%);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+        .cake-added-toast.is-visible {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        @@media (max-width: 991.98px) {
+            .cake-added-toast,
+            .cake-error-toast {
+                right: 12px;
+                left: 12px;
+                bottom: calc(78px + env(safe-area-inset-bottom));
+                justify-content: space-between;
+            }
+        }
+
+        .cake-error-toast {
+            position: fixed;
+            right: 20px;
+            bottom: 24px;
+            z-index: 2045;
+            max-width: min(460px, calc(100vw - 24px));
+            background: #FEF2F2;
+            border: 1.5px solid #FECACA;
+            border-radius: 18px;
+            padding: 10px 16px;
+            color: #B91C1C;
+            box-shadow: 0 12px 32px rgba(185, 28, 28, 0.18);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(140%);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+        .cake-error-toast.is-visible {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Out-of-stock storefront presentation */
+        .cake-card-out-of-stock img {
+            filter: grayscale(35%);
+            opacity: 0.72;
+        }
+        .cake-soldout-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(59, 45, 44, 0.34);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 4;
+            border-radius: inherit;
+        }
+        .cake-soldout-pill {
+            background: rgba(185, 28, 28, 0.92);
+            color: #FFFFFF;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+        }
+        .badge-out-of-stock {
+            background-color: #FEE2E2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
+            font-weight: 700;
+        }
+        .btn-out-of-stock-cake {
+            width: 100%;
+            min-height: 40px;
+            border-radius: 9999px;
+            border: 1.5px dashed #D8C4C8;
+            background-color: #F7F2F3;
+            color: #8A7678;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.42rem 0.75rem;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="d-flex flex-column min-vh-100 cake-storefront">
+
+    @if (enableGuestGate)
+    {
+        <div id="guestAuthNoticeBar" class="guest-auth-notice" role="alert" aria-live="assertive">
+            <div class="guest-auth-inner">
+                <div class="guest-auth-msg">
+                    <span class="guest-auth-icon"><i class="bi bi-lock-fill"></i></span>
+                    <span class="guest-auth-text">Vui lòng Đăng nhập hoặc Đăng ký để tiếp tục!</span>
+                </div>
+                <div class="guest-auth-actions">
+                    <a id="guestNoticeLoginLink" href="/Account/Login" data-allow-guest="true" class="btn btn-cake-primary rounded-pill fw-bold guest-auth-btn">
+                        Đăng nhập
+                    </a>
+                    <a id="guestNoticeRegisterLink" href="/Account/Register" data-allow-guest="true" class="btn btn-outline-cake rounded-pill fw-bold guest-auth-btn">
+                        Đăng ký
+                    </a>
+                    <button type="button" id="guestNoticeCloseBtn" data-allow-guest="true" class="guest-auth-close" aria-label="Đóng thông báo">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- ========================================================================= -->
+    <!-- 1. TOP UTILITY BAR (Sleek Pastel Pink Ribbon)                             -->
+    <!-- ========================================================================= -->
+    <div class="mw-topbar">
+        <div class="container d-flex justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 gap-md-3 overflow-hidden">
+                <span class="d-inline-flex align-items-center gap-1 text-truncate">
+                    <i class="bi bi-truck text-cake-primary"></i>
+                    <span>Giao nhanh 60p &bull; Freeship từ 200k</span>
+                </span>
+                <span class="mw-topbar-sep d-none d-md-inline">|</span>
+                <span class="d-none d-md-inline-flex align-items-center gap-1">
+                    <i class="bi bi-clock text-cake-primary"></i>
+                    <span>07:00 – 22:00</span>
+                </span>
+                <span class="mw-topbar-sep d-none d-lg-inline">|</span>
+                <a href="/trang/he-thong-tiem-banh" class="d-none d-lg-inline-flex align-items-center gap-1">
+                    <i class="bi bi-geo-alt text-cake-primary"></i>
+                    <span>Hệ thống tiệm bánh</span>
+                </a>
+            </div>
+            <div class="d-flex align-items-center gap-2 gap-md-3 flex-shrink-0">
+                <a href="tel:0902345678" class="d-inline-flex align-items-center gap-1 fw-semibold">
+                    <i class="bi bi-headset text-cake-primary"></i>
+                    <span>0902 345 678</span>
+                </a>
+                <span class="mw-topbar-sep d-none d-sm-inline">|</span>
+                <a href="/Home/CustomOrder" class="d-none d-sm-inline-flex align-items-center gap-1 text-cake-primary fw-semibold">
+                    <i class="bi bi-cake2"></i>
+                    <span>Đặt Bánh Theo Mẫu</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 2. MAIN HEADER: LOGO + PILL SEARCH (ẢNH 6) + QUICK CHIPS + ACCOUNT + CART -->
+    <!-- ========================================================================= -->
+    <header class="mw-header sticky-top" id="mainClientHeader">
+        <div class="container">
+            <div class="row align-items-center g-2 g-lg-3">
+                <!-- Left: Mobile Drawer Toggle + Logo -->
+                <div class="col-7 col-lg-3 d-flex align-items-center gap-2">
+                    <button class="btn btn-light border d-lg-none p-0 d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#clientNavMain"
+                            aria-controls="clientNavMain"
+                            aria-label="Mở menu danh mục"
+                            style="width: 40px; height: 40px; min-height: 40px; border-color: #F4DCE2 !important; color: var(--cake-primary);">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+
+                    <a asp-controller="Home" asp-action="Index" class="mw-brand">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle mw-brand-icon">
+                            <i class="bi bi-cake2-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <span class="mw-brand-title">Hương Cake</span>
+                            <span class="mw-brand-sub">BAKERY &bull; PATISSERIE</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Center: Pill Search Bar + Quick Search Chips + Frosted Autocomplete -->
+                <div class="col-12 col-lg-5 order-3 order-lg-2">
+                    <div class="mw-search-wrap">
+                        <form asp-controller="Home" asp-action="Search" method="get" id="smartSearchForm" class="mw-search-box">
+                            <select name="categoryId" class="mw-search-cat d-none d-sm-block" aria-label="Danh mục bánh">
+                                <option value="">Tất cả danh mục</option>
+                                @foreach (var cat in headerCategories)
+                                {
+                                    <option value="@cat.Id" selected="@(selectedCatId == cat.Id.ToString())">@cat.Name</option>
+                                }
+                            </select>
+                            <div class="mw-search-input-wrap">
+                                <i class="bi bi-search mw-search-input-icon d-none d-sm-inline"></i>
+                                <input type="text"
+                                       name="q"
+                                       id="smartSearchInput"
+                                       value="@searchKeyword"
+                                       class="mw-search-input"
+                                       placeholder="Tìm bánh kem, croissant, tiramisu, ít ngọt..."
+                                       autocomplete="off" />
+                            </div>
+                            <button type="submit" class="mw-search-submit">
+                                <i class="bi bi-search"></i>
+                                <span>Tìm kiếm</span>
+                            </button>
+                        </form>
+
+                        <!-- Quick Search Chips -->
+                        <div class="mw-quick-chips" aria-label="Gợi ý tìm kiếm nhanh">
+                            <button type="button" class="mw-quick-chip" onclick="applyQuickSearchChip('Bánh kem dâu')">Bánh kem dâu</button>
+                            <button type="button" class="mw-quick-chip" onclick="applyQuickSearchChip('Croissant')">Croissant</button>
+                            <button type="button" class="mw-quick-chip" onclick="applyQuickSearchChip('Tiramisu')">Tiramisu</button>
+                            <button type="button" class="mw-quick-chip" onclick="applyQuickSearchChip('Ít ngọt')">Ít ngọt</button>
+                            <button type="button" class="mw-quick-chip" data-bs-toggle="modal" data-bs-target="#rxUploadModal">Đặt theo mẫu</button>
+                        </div>
+
+                        <!-- Autocomplete Dropdown Frosted Glass -->
+                        <div class="search-autocomplete-box p-3" id="searchAutocompleteBox">
+                            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom" style="border-color: #F6DCE2 !important;">
+                                <span class="fw-bold fs-xs text-uppercase text-cake-primary d-flex align-items-center gap-1">
+                                    <i class="bi bi-stars text-cake-primary"></i>
+                                    <span>Tra Cứu Bánh &amp; Hương Vị Thông Minh</span>
+                                </span>
+                                <span id="searchStatusText" class="text-muted fs-xs"></span>
+                            </div>
+                            <div id="searchResultsList" class="d-flex flex-column gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Account, Cart & Order CTA -->
+                <div class="col-5 col-lg-4 order-2 order-lg-3 d-flex justify-content-end align-items-center gap-1 gap-sm-2">
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <div class="dropdown">
+                            <button class="mw-action-btn" type="button" id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false" data-no-ripple="true">
+                                <i class="bi bi-person mw-action-icon"></i>
+                                <span class="d-none d-sm-block">
+                                    <span class="mw-action-sub">Tài khoản</span>
+                                    <span class="mw-action-main">@loggedInDisplayName</span>
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end mw-user-dropdown mt-2" aria-labelledby="userMenuBtn">
+                                <li>
+                                    <a class="dropdown-item fw-semibold text-dark d-flex align-items-center gap-2" asp-controller="Account" asp-action="Profile">
+                                        <i class="bi bi-person-circle text-cake-primary"></i>
+                                        <span>@loggedInDisplayName</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item fw-semibold text-dark d-flex align-items-center gap-2" asp-controller="Home" asp-action="MyOrders">
+                                        <i class="bi bi-receipt-cutoff text-cake-primary"></i>
+                                        <span>Xem Hóa Đơn Của Tôi</span>
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider my-1" style="border-color: #F4DCE2;" /></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item text-cake-primary fw-semibold d-flex align-items-center gap-2">
+                                            <i class="bi bi-box-arrow-right"></i>
+                                            <span>Đăng xuất</span>
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" data-allow-guest="true" class="mw-action-btn">
+                            <i class="bi bi-person mw-action-icon"></i>
+                            <span class="d-none d-sm-block">
+                                <span class="mw-action-sub">Đăng nhập</span>
+                                <span class="mw-action-main">Tài khoản</span>
+                            </span>
+                        </a>
+                    }
+
+                    <!-- Giỏ hàng -->
+                    <button class="mw-action-btn"
+                            type="button"
+                            data-require-auth="true"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#miniCartDrawer"
+                            aria-controls="miniCartDrawer"
+                            id="cartDrawerBtn">
+                        <span class="mw-action-icon">
+                            <i class="bi bi-cart2"></i>
+                            <span class="mw-cart-badge" id="cartCountBadge">0</span>
+                        </span>
+                        <span class="d-none d-sm-block">
+                            <span class="mw-action-sub">Mua sắm</span>
+                            <span class="mw-action-main">Giỏ hàng</span>
+                        </span>
+                    </button>
+
+                    <!-- Nút Đặt Bánh Ngay -->
+                    <a href="/Home/Search" data-require-auth="true" class="btn btn-sm btn-cake-primary px-3 py-2 rounded-pill fw-bold d-none d-xl-inline-flex align-items-center gap-1 shadow-xs text-nowrap">
+                        <i class="bi bi-bag-heart"></i>
+                        <span>Đặt Bánh</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- 3. NAVIGATION BAR (DESKTOP >= 992px) & MOBILE OFFCANVAS (< 992px)         -->
+    <!-- ========================================================================= -->
+    <nav class="navbar navbar-expand-lg mw-navbar d-none d-lg-block" aria-label="Menu điều hướng chính">
+        <div class="container py-1">
+            @await Component.InvokeAsync("NavigationMenu", new { menuCode = "MAIN_NAV" })
+        </div>
+    </nav>
+
+    <div class="offcanvas offcanvas-start mw-mobile-drawer d-lg-none" tabindex="-1" id="clientNavMain" aria-labelledby="clientNavMainLabel">
+        <div class="offcanvas-header border-bottom px-4 py-3" style="background: linear-gradient(135deg, #FFF5F7 0%, #FDE8ED 100%); border-color: #F4DCE2 !important;">
+            <div class="d-flex align-items-center gap-2" id="clientNavMainLabel">
+                <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 36px; height: 36px; background: #FFFFFF; color: var(--cake-primary); border: 1px solid #F4DCE2;">
+                    <i class="bi bi-cake2-fill fs-5"></i>
+                </div>
+                <div>
+                    <div class="fw-bold font-serif lh-1" style="color: var(--cake-espresso);">Hương Cake</div>
+                    <div style="font-size: 0.62rem; letter-spacing: 0.16em; color: var(--cake-primary);" class="fw-bold text-uppercase">Menu Tiệm Bánh</div>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#clientNavMain" aria-label="Đóng menu"></button>
+        </div>
+
+        <div class="offcanvas-body p-3 d-flex flex-column justify-content-between">
+            @await Component.InvokeAsync("NavigationMenu", new { menuCode = "MAIN_NAV" })
+
+            <div class="mt-4 pt-3 border-top d-flex flex-column gap-2" style="border-color: #F4DCE2 !important;">
+                <a href="/Home/CustomOrder" class="btn btn-cake-primary rounded-pill w-100 fw-semibold">
+                    <i class="bi bi-cake2 me-2"></i>Đặt Bánh Theo Mẫu Riêng
+                </a>
+                <a href="tel:0902345678" class="btn btn-outline-cake rounded-pill w-100 fw-semibold">
+                    <i class="bi bi-headset me-2"></i>Hotline: 0902 345 678
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 4. MAIN PAGE CONTENT                                                      -->
+    <!-- ========================================================================= -->
+    <main class="flex-grow-1">
+        @if (TempData["ClientSuccessMessage"] != null)
+        {
+            <div class="container pt-3">
+                <div class="alert alert-success alert-dismissible fade show rounded-3 border-0 shadow-sm mb-0 d-flex align-items-center gap-2" role="alert" style="background-color: #FFF0F3; color: #7A283B; border: 1px solid #FAD4DC !important;">
+                    <i class="bi bi-check-circle-fill text-cake-primary fs-5"></i>
+                    <div class="fw-medium small">@TempData["ClientSuccessMessage"]</div>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 5. MINI CART DRAWER (100% PASTEL PINK & WHITE)                            -->
+    <!-- ========================================================================= -->
+    <div class="offcanvas offcanvas-end cart-offcanvas shadow-lg" tabindex="-1" id="miniCartDrawer" aria-labelledby="miniCartDrawerLabel">
+        <div class="offcanvas-header border-bottom py-3" style="background: linear-gradient(135deg, #FFF5F7 0%, #FFFFFF 100%); border-color: #F4DCE2 !important;">
+            <h5 class="offcanvas-title fw-bold d-flex align-items-center gap-2" id="miniCartDrawerLabel" style="color: var(--cake-espresso);">
+                <i class="bi bi-cart2 text-cake-primary fs-4"></i>
+                <span>Giỏ Hàng Của Bạn</span>
+                <span class="badge badge-cake fs-xs px-2 py-1" id="cartDrawerItemCount">0 sản phẩm</span>
+            </h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body d-flex flex-column p-0">
+            <div class="p-3 border-bottom" style="background-color: #FFF5F7; border-color: #F4DCE2 !important;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-semibold fs-xs d-flex align-items-center gap-1" style="color: var(--cake-espresso);">
+                        <i class="bi bi-truck text-cake-primary"></i>
+                        <span id="freeshipMessage">Miễn phí vận chuyển cho đơn từ 300.000đ</span>
+                    </span>
+                    <span class="badge badge-cake-solid fs-xs px-2" id="freeshipPercentBadge">0%</span>
+                </div>
+                <div class="freeship-progress-bar">
+                    <div class="freeship-progress-fill" id="freeshipProgressBar" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div id="miniCartInteractionAlert" class="px-3 pt-2 d-none"></div>
+            <div class="flex-grow-1 overflow-auto p-3" id="cartItemsContainer">
+                <div class="text-center py-5 text-muted" id="cartEmptyState">
+                    <i class="bi bi-cart-x fs-1 opacity-50 d-block mb-3 text-cake-primary"></i>
+                    <p class="mb-1 fw-semibold text-dark">Giỏ hàng của bạn đang trống</p>
+                    <p class="fs-xs text-muted">Hãy chọn những chiếc bánh tươi ngon, ngọt ngào tại Tiệm Bánh Hương Cake.</p>
+                </div>
+            </div>
+
+            <div class="p-3 bg-white border-top" id="cartFooterArea" style="border-color: #F4DCE2 !important;">
+                <div class="d-flex justify-content-between align-items-center mb-1 text-muted fs-sm" id="cartOriginalRow" style="display: none;">
+                    <span>Tổng tiền bánh gốc:</span>
+                    <span id="cartOriginalSubtotalText" class="text-decoration-line-through">0 đ</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2 text-cake-primary fs-sm" id="cartDiscountRow" style="display: none;">
+                    <span><i class="bi bi-tag-fill me-1"></i>Ưu đãi giảm giá:</span>
+                    <strong id="cartDiscountText">-0 đ</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-dark fw-bold fs-sm">Tạm tính (Cần trả):</span>
+                    <strong class="fs-5 text-cake-primary" id="cartSubtotalText">0 đ</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 text-muted fs-xs">
+                    <span>Phí vận chuyển:</span>
+                    <span class="text-cake-primary fw-bold" id="cartShippingFeeText">Tính khi thanh toán</span>
+                </div>
+                <div class="d-grid gap-2">
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <a href="/Home/Checkout" class="btn btn-cake-primary py-2 rounded-pill fw-semibold">
+                            <i class="bi bi-shield-check me-1"></i>Tiến Hành Đặt Bánh
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Home/Checkout" class="btn btn-cake-primary py-2 rounded-pill fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Đăng Nhập Để Mua Hàng
+                        </a>
+                    }
+                    <a href="/Home/Cart" class="btn btn-outline-cake py-2 rounded-pill fs-sm fw-semibold">
+                        <i class="bi bi-cart3 me-1"></i>Xem Chi Tiết Giỏ Bánh
+                    </a>
+                    <button class="btn btn-light border py-2 rounded-pill fs-sm" style="border-color: #F4DCE2 !important;" data-bs-dismiss="offcanvas">
+                        Đóng giỏ hàng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 6. MODAL TẢI ẢNH MẪU BÁNH SINH NHẬT & THIẾT KẾ RIÊNG                      -->
+    <!-- ========================================================================= -->
+    <div class="modal fade" id="rxUploadModal" tabindex="-1" aria-labelledby="rxUploadModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header text-white rounded-top-4 py-3" style="background-color: var(--pharma-primary);">
+                    <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="rxUploadModalLabel">
+                        <i class="bi bi-file-earmark-medical fs-4"></i>
+                        <span>Đặt Bánh Theo Mẫu &amp; Thiết Kế Riêng</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="p-3 rounded-3 mb-3 small d-flex gap-2" style="background-color: #FFF0F3; color: #7A283B;">
+                        <i class="bi bi-info-circle-fill fs-5" style="color: #E87A90;"></i>
+                        <div>
+                            Nghệ nhân làm bánh của Hương Cake sẽ kiểm tra mẫu bánh, tư vấn kích cỡ, hương vị và liên hệ chốt mẫu trong vòng <strong>10 phút</strong>.
+                        </div>
+                    </div>
+
+                    <div id="rxUploadAlert" class="d-none"></div>
+                    <form id="rxPrescriptionForm" onsubmit="event.preventDefault(); handleRxSubmit();">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Họ và tên người nhận bánh <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rounded-3" id="rxPatientName" required placeholder="Ví dụ: Nguyễn Văn An" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control rounded-3" id="rxPatientPhone" required placeholder="Ví dụ: 0901234567" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Chữ ghi trên bánh / Lời chúc mừng</label>
+                            <input type="text" class="form-control rounded-3" id="rxDiagnosis" placeholder="Ví dụ: Chúc mừng sinh nhật Bé Bông tròn 3 tuổi" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Ảnh mẫu bánh mong muốn làm <span class="text-danger">*</span></label>
+                            <input type="file" class="form-control rounded-3" id="rxPrescriptionFile" accept="image/*,.pdf" onchange="previewRxImage(this)" />
+                            <div class="text-center mt-2">
+                                <img id="rxFilePreview" src="" alt="Xem trước ảnh mẫu bánh" class="img-fluid rounded-3 border shadow-sm d-none" style="max-height: 180px;" />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Ghi chú hương vị / Yêu cầu riêng cho Thợ làm bánh</label>
+                            <textarea class="form-control rounded-3" id="rxNotes" rows="2" placeholder="Ví dụ: Ít ngọt, nhiều kem bắp, nến sinh nhật số 18, giao lúc 18h..."></textarea>
+                        </div>
+                        <button type="submit" id="rxSubmitBtn" class="btn text-white w-100 py-2 rounded-3 fw-bold shadow-sm" style="background-color: var(--pharma-primary);">
+                            <i class="bi bi-send-check me-1"></i>Gửi Yêu Cầu Đặt Bánh Ngay
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 7. NEWSLETTER STRIP & FOOTER (Giống thiết kế MedWell Pharmacy)            -->
+    <!-- ========================================================================= -->
+    <div class="container mt-5 mb-4">
+        <div class="mw-newsletter-bar">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-4 d-flex align-items-center gap-3">
+                    <i class="bi bi-envelope-paper fs-2 text-white opacity-75"></i>
+                    <div>
+                        <div class="fw-bold">Đăng ký nhận ưu đãi tiệm bánh</div>
+                        <div class="small text-white-50">Nhận thông báo bánh mới ra lò &amp; voucher giảm giá độc quyền</div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <form onsubmit="event.preventDefault(); alert('Cảm ơn bạn đã đăng ký nhận bản tin Tiệm Bánh Hương Cake!'); this.reset();" class="mw-newsletter-group">
+                        <input type="email" placeholder="Nhập địa chỉ email của bạn..." required />
+                        <button type="submit">Đăng ký</button>
+                    </form>
+                </div>
+                <div class="col-lg-4 d-flex justify-content-lg-end flex-wrap gap-3 small">
+                    <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-star text-warning"></i> Ưu đãi độc quyền</span>
+                    <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-cake2 text-warning"></i> Bánh tươi mỗi ngày</span>
+                    <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-bell text-light"></i> Tin mới</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mw-footer pt-5 pb-3 mt-auto" style="background-color: #FFF5F2; border-top: 1px solid #F6E2DC;">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom" style="border-color: #F6E2DC !important;">
+                <!-- Cột 1 -->
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 38px; height: 38px; background-color: #FDE8ED; color: #E87A90;">
+                            <i class="bi bi-cake2-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <div class="fw-extrabold fs-5 lh-1 font-serif" style="color: #3B2D2C;">Hương Cake</div>
+                            <span style="font-size: 0.62rem; letter-spacing: 0.18em; color: #E87A90;" class="text-uppercase fw-bold">BAKERY &bull; PATISSERIE</span>
+                        </div>
+                    </div>
+                    <p class="small mb-3" style="color: #6E5B59;">
+                        Tiệm bánh trực tuyến uy tín chuyên cung cấp các dòng bánh kem sinh nhật, bánh mousse, bánh mì tươi nướng mới mỗi ngày từ 100% nguyên liệu bơ sữa nhập khẩu Pháp &amp; New Zealand.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a href="/trang/gioi-thieu-huong-cake" class="mw-social-icon" aria-label="Facebook" style="background-color: #FFFFFF; color: #E87A90; border: 1px solid #F6E2DC;"><i class="bi bi-facebook"></i></a>
+                        <a href="/Home/Articles" class="mw-social-icon" aria-label="Instagram" style="background-color: #FFFFFF; color: #E87A90; border: 1px solid #F6E2DC;"><i class="bi bi-instagram"></i></a>
+                        <a href="/trang/he-thong-tiem-banh" class="mw-social-icon" aria-label="Youtube" style="background-color: #FFFFFF; color: #E87A90; border: 1px solid #F6E2DC;"><i class="bi bi-youtube"></i></a>
+                        <a href="tel:18006868" class="mw-social-icon" aria-label="Telephone" style="background-color: #FFFFFF; color: #E87A90; border: 1px solid #F6E2DC;"><i class="bi bi-telephone"></i></a>
+                    </div>
+                </div>
+
+                <!-- Cột 2 -->
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h6 style="color: #3B2D2C; font-weight: 700;">Liên Kết Nhanh</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a href="/" style="color: #6E5B59;">Trang chủ</a></li>
+                        <li><a href="/Home/Search" style="color: #6E5B59;">Tất cả sản phẩm</a></li>
+                        <li><a href="/trang/gioi-thieu-huong-cake" style="color: #6E5B59;">Giới thiệu Hương Cake</a></li>
+                        <li><a href="/trang/he-thong-tiem-banh" style="color: #6E5B59;">Hệ thống tiệm bánh</a></li>
+                        <li><a href="/suc-khoe/bi-quyet-lam-banh-croissant" style="color: #6E5B59;">Cẩm nang làm bánh</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 3 -->
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h6 style="color: #3B2D2C; font-weight: 700;">Khách Hàng</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a asp-controller="Account" asp-action="Profile" style="color: #6E5B59;">Tài khoản của tôi</a></li>
+                        <li><a href="/Home/CustomOrder" style="color: #6E5B59;">Đặt bánh theo mẫu</a></li>
+                        <li><a href="/trang/chinh-sach-doi-tra" style="color: #6E5B59;">Đổi trả &amp; Hoàn tiền</a></li>
+                        <li><a href="/Home/Privacy" style="color: #6E5B59;">Chính sách bảo mật</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 4 -->
+                <div class="col-6 col-md-6 col-lg-2">
+                    <h6 style="color: #3B2D2C; font-weight: 700;">Danh Mục Chính</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a href="/Home/Search?prescription=false" style="color: #6E5B59;">Bánh kem sinh nhật</a></li>
+                        <li><a href="/Home/Search?prescription=true" style="color: #6E5B59;">Bánh mousse &amp; Cheesecake</a></li>
+                        @foreach (var c in headerCategories.Take(3))
+                        {
+                            <li><a href="/Home/Search?categoryId=@c.Id" style="color: #6E5B59;">@c.Name</a></li>
+                        }
+                    </ul>
+                </div>
+
+                <!-- Cột 5 -->
+                <div class="col-6 col-md-6 col-lg-3">
+                    <h6 style="color: #3B2D2C; font-weight: 700;">Cần Hỗ Trợ?</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-3">
+                        <li style="color: #6E5B59;"><i class="bi bi-telephone me-2 text-cake-primary"></i><a href="tel:18006868" class="fw-semibold" style="color: #E87A90;">1800 6868</a> (Miễn cước)</li>
+                        <li style="color: #6E5B59;"><i class="bi bi-envelope me-2 text-cake-primary"></i><a href="mailto:contact@huongcake.vn" style="color: #6E5B59;">contact@huongcake.vn</a></li>
+                        <li style="color: #6E5B59;"><i class="bi bi-headset me-2 text-cake-primary"></i>Tư vấn đặt bánh 24/7</li>
+                    </ul>
+                    <div class="small mb-2 fw-semibold" style="color: #6E5B59;">Chấp nhận thanh toán</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="mw-pay-pill" style="border: 1px solid #F6E2DC;">VISA</span>
+                        <span class="mw-pay-pill" style="border: 1px solid #F6E2DC;">MasterCard</span>
+                        <span class="mw-pay-pill" style="border: 1px solid #F6E2DC;">VNPAY</span>
+                        <span class="mw-pay-pill" style="border: 1px solid #F6E2DC;">VietQR</span>
+                        <span class="mw-pay-pill" style="border: 1px solid #F6E2DC;">COD</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3 d-flex justify-content-between align-items-center flex-wrap gap-2 small" style="color: #8C7875;">
+                <span>&copy; 2026 Hương Cake Bakery. Đạt chuẩn Vệ Sinh An Toàn Thực Phẩm.</span>
+                <span>Bánh tươi mỗi ngày &bull; 100% Bơ sữa nhập khẩu &bull; Trọn vị yêu thương</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR (THUMB-ZONE UX < 992PX)                      -->
+    <!-- ========================================================================= -->
+    <nav class="mw-mobile-bottom-nav d-lg-none" aria-label="Điều hướng nhanh di động">
+        <a href="/" class="mw-bottom-nav-item @(string.Equals(Context.Request.Path.Value, "/", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            <i class="bi bi-house-heart"></i>
+            <span>Trang chủ</span>
+        </a>
+        <button type="button" class="mw-bottom-nav-item" data-bs-toggle="offcanvas" data-bs-target="#clientNavMain" aria-controls="clientNavMain">
+            <i class="bi bi-grid"></i>
+            <span>Danh mục</span>
+        </button>
+        <button type="button" class="mw-bottom-nav-item" onclick="focusMobileSearch()">
+            <i class="bi bi-search-heart"></i>
+            <span>Tìm kiếm</span>
+        </button>
+        <a href="/Home/CustomOrder" class="mw-bottom-nav-item text-decoration-none">
+            <i class="bi bi-cake2"></i>
+            <span>Đặt mẫu</span>
+        </a>
+        <button type="button" class="mw-bottom-nav-item position-relative" data-require-auth="true" data-bs-toggle="offcanvas" data-bs-target="#miniCartDrawer" aria-controls="miniCartDrawer">
+            <span class="position-relative d-inline-block">
+                <i class="bi bi-bag-heart"></i>
+                <span class="mw-cart-badge" id="mobileCartCountBadge" style="top: -6px; right: -10px;">0</span>
+            </span>
+            <span>Giỏ hàng</span>
+        </button>
+    </nav>
+
+    <div id="cakeAddedToast" class="cake-added-toast" role="status" aria-live="polite">
+        <span class="d-inline-flex align-items-center gap-2 small fw-bold" style="color: var(--cake-espresso, #3B2D2C);">
+            <i class="bi bi-check-circle-fill text-cake-primary fs-6"></i>
+            <span>Đã thêm bánh vào giỏ hàng!</span>
+        </span>
+        <a href="/Home/Cart" class="btn btn-sm btn-cake-primary rounded-pill px-3 py-1 fw-bold" style="font-size: 0.74rem; min-height: 30px;">
+            Xem giỏ
+        </a>
+    </div>
+
+    <div id="cakeErrorToast" class="cake-error-toast" role="alert" aria-live="assertive">
+        <i class="bi bi-exclamation-circle-fill fs-5 flex-shrink-0"></i>
+        <span id="cakeErrorToastMsg" class="small fw-bold">Sản phẩm hiện đã hết hàng.</span>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/bakery-motion.js" asp-append-version="true"></script>
+
+    <script>
+        // 0. STICKY HEADER FROSTED GLASS ON SCROLL
+        (function () {
+            const headerEl = document.getElementById('mainClientHeader');
+            if (!headerEl) return;
+            const onScroll = function () {
+                if (window.scrollY > 18) {
+                    headerEl.classList.add('is-scrolled');
+                } else {
+                    headerEl.classList.remove('is-scrolled');
+                }
+            };
+            onScroll();
+            window.addEventListener('scroll', onScroll, { passive: true });
+        })();
+
+        function focusMobileSearch() {
+            const input = document.getElementById('smartSearchInput');
+            if (!input) return;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.setTimeout(function () {
+                input.focus({ preventScroll: true });
+            }, 260);
+        }
+
+        // 1. SMART SEARCH AUTOCOMPLETE (DEBOUNCE 300MS + QUICK CHIPS)
+        let searchDebounceTimer = null;
+        let searchAbortController = null;
+        const searchInput = document.getElementById('smartSearchInput');
+        const searchBox = document.getElementById('searchAutocompleteBox');
+        const searchList = document.getElementById('searchResultsList');
+        const searchStatus = document.getElementById('searchStatusText');
+
+        function closeSearchAutocomplete() {
+            if (searchBox) {
+                searchBox.classList.remove('is-open');
+            }
+        }
+
+        function openSearchAutocomplete() {
+            if (searchBox) {
+                searchBox.classList.add('is-open');
+            }
+        }
+
+        function applyQuickSearchChip(keyword) {
+            if (!searchInput) return;
+            searchInput.value = keyword || '';
+            searchInput.focus();
+            clearTimeout(searchDebounceTimer);
+            executeSmartSearch(keyword);
+        }
+
+        async function executeSmartSearch(rawQuery) {
+            if (!searchBox || !searchList) return;
+            const query = (rawQuery || '').trim();
+
+            if (query.length < 2) {
+                closeSearchAutocomplete();
+                if (searchAbortController) searchAbortController.abort();
+                return;
+            }
+
+            if (searchStatus) {
+                searchStatus.innerHTML = '<span class="spinner-border spinner-border-sm text-cake-primary" role="status"></span> Đang tìm bánh...';
+            }
+            openSearchAutocomplete();
+
+            if (searchAbortController) {
+                searchAbortController.abort();
+            }
+            searchAbortController = new AbortController();
+
+            try {
+                const response = await fetch(`/api/search/suggest?keyword=${encodeURIComponent(query)}`, {
+                    signal: searchAbortController.signal
+                });
+
+                if (!response.ok) throw new Error('Search request failed');
+                const data = await response.json();
+
+                searchList.innerHTML = '';
+
+                const medicines = data.medicines || [];
+                const ingredients = data.activeIngredients || [];
+                const categories = data.relatedCategories || [];
+                const total = data.totalMatches || medicines.length;
+
+                if (medicines.length === 0 && ingredients.length === 0 && categories.length === 0) {
+                    if (searchStatus) searchStatus.textContent = '0 kết quả';
+                    searchList.innerHTML = `
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-search text-cake-primary opacity-50" style="font-size: 2rem;"></i>
+                            <div class="mt-2 fw-semibold fs-sm text-dark">Không tìm thấy bánh hoặc hương vị phù hợp</div>
+                            <div class="fs-xs text-muted mt-1">Gợi ý từ khóa: <a href="/Home/Search?q=Bắp" class="text-cake-primary text-decoration-none fw-semibold">Bánh Bắp</a>, <a href="/Home/Search?q=Tiramisu" class="text-cake-primary text-decoration-none fw-semibold">Tiramisu</a>, <a href="/Home/Search?q=Mousse" class="text-cake-primary text-decoration-none fw-semibold">Mousse</a>, <a href="/Home/Search?q=Red Velvet" class="text-cake-primary text-decoration-none fw-semibold">Red Velvet</a></div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (searchStatus) {
+                    searchStatus.innerHTML = `<span class="badge badge-cake fs-xs px-2 py-1">${total} kết quả</span>`;
+                }
+
+                let html = '';
+
+                // KHU VỰC 1: BÁNH & SẢN PHẨM PHÙ HỢP (TOP 6)
+                if (medicines.length > 0) {
+                    html += `
+                        <div class="mb-2">
+                            <div class="d-flex align-items-center gap-1 text-muted fs-xs fw-bold text-uppercase pb-1 mb-1 border-bottom" style="border-color: #F6DCE2 !important;">
+                                <i class="bi bi-cake2 text-cake-primary"></i>
+                                <span>Bánh &amp; Sản phẩm phù hợp (${medicines.length})</span>
+                            </div>
+                            <div class="d-flex flex-column gap-1">
+                    `;
+
+                    medicines.forEach(m => {
+                        const rxBadge = m.isPrescription
+                            ? '<span class="badge badge-cake-solid px-2 py-0-5" style="font-size:0.62rem;"><i class="bi bi-cake2 me-1"></i>Đặt theo mẫu</span>'
+                            : '<span class="badge badge-cake px-2 py-0-5" style="font-size:0.62rem;"><i class="bi bi-bag-check me-1"></i>Bánh tươi sẵn</span>';
+
+                        const indSnippet = m.indications
+                            ? `<div class="text-cake-primary fs-xs text-truncate" style="max-width: 320px;" title="${m.indications}"><i class="bi bi-check2-circle me-1"></i>${m.indications}</div>`
+                            : '';
+
+                        html += `
+                            <a href="${m.url}" class="text-decoration-none p-2 rounded-3 d-flex align-items-center justify-content-between search-result-item">
+                                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                    <div class="rounded-3 p-1 border bg-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:46px; height:46px; border-color: #F4DCE2 !important;">
+                                        <img src="${m.imageUrl || '/images/medicines/medicine-default.svg'}" alt="${m.name}" style="max-width:100%; max-height:100%; object-fit:contain;" onerror="this.onerror=null; this.src='/images/medicines/medicine-default.svg';" />
+                                    </div>
+                                    <div class="overflow-hidden">
+                                        <div class="fw-bold text-dark fs-sm text-truncate d-flex align-items-center gap-1">
+                                            <span>${m.name}</span>
+                                            ${rxBadge}
+                                        </div>
+                                        <div class="text-muted fs-xs text-truncate" style="max-width:320px;">
+                                            <i class="bi bi-droplet-half me-1 text-cake-primary"></i>${m.activeIngredient || ''}
+                                        </div>
+                                        ${indSnippet}
+                                    </div>
+                                </div>
+                                <div class="text-end flex-shrink-0 ms-2">
+                                    <div class="fw-bold text-cake-primary fs-sm">${Number(m.salePrice).toLocaleString('vi-VN')}đ</div>
+                                    <div class="text-muted fs-xs">/${m.unitName}</div>
+                                    ${m.inStock ? '<span class="badge bg-light text-secondary border fs-xs py-0 px-1" style="border-color:#F4DCE2 !important;">Còn hàng</span>' : '<span class="badge bg-danger-subtle text-danger border border-danger-subtle fs-xs py-0 px-1 fw-bold">Hết hàng</span>'}
+                                </div>
+                            </a>
+                        `;
+                    });
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // KHU VỰC 2: HƯƠNG VỊ & NGUYÊN LIỆU ĐẶC TRƯNG
+                if (ingredients.length > 0) {
+                    html += `
+                        <div class="mb-2 pt-1">
+                            <div class="d-flex align-items-center gap-1 text-muted fs-xs fw-bold text-uppercase pb-1 mb-1 border-bottom" style="border-color: #F6DCE2 !important;">
+                                <i class="bi bi-stars text-cake-primary"></i>
+                                <span>Hương vị bánh &amp; Nguyên liệu đặc trưng</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1">
+                    `;
+
+                    ingredients.forEach(ing => {
+                        html += `
+                            <a href="${ing.searchUrl}" class="badge text-decoration-none p-2 rounded-pill d-inline-flex align-items-center gap-1 cake-chip-link">
+                                <i class="bi bi-search text-cake-primary fs-xs"></i>
+                                <span class="fw-semibold">${ing.activeIngredient}</span>
+                                <span class="text-muted fs-xs">(${ing.medicineCount} món)</span>
+                            </a>
+                        `;
+                    });
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // KHU VỰC 3: DANH MỤC BÁNH LIÊN QUAN
+                if (categories.length > 0) {
+                    html += `
+                        <div class="mb-2 pt-1">
+                            <div class="d-flex align-items-center gap-1 text-muted fs-xs fw-bold text-uppercase pb-1 mb-1 border-bottom" style="border-color: #F6DCE2 !important;">
+                                <i class="bi bi-heart-fill text-cake-primary"></i>
+                                <span>Danh mục bánh liên quan</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1">
+                    `;
+
+                    categories.forEach(cat => {
+                        html += `
+                            <a href="${cat.url}" class="badge text-decoration-none p-2 rounded-pill d-inline-flex align-items-center gap-1 cake-chip-link">
+                                <i class="bi bi-tag-fill text-cake-primary fs-xs"></i>
+                                <span class="fw-semibold">${cat.name}</span>
+                                <span class="text-muted fs-xs">(${cat.medicineCount} sản phẩm)</span>
+                            </a>
+                        `;
+                    });
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // BOTTOM BAR: XEM TOÀN BỘ KẾT QUẢ
+                html += `
+                    <div class="pt-2 border-top" style="border-color: #F6DCE2 !important;">
+                        <a href="/Home/Search?q=${encodeURIComponent(query)}" class="d-flex align-items-center justify-content-between p-2 rounded-3 text-decoration-none fw-bold fs-xs cake-search-all-link">
+                            <span>Xem tất cả kết quả cho "<strong>${query}</strong>" (${total} sản phẩm)</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                `;
+
+                searchList.innerHTML = html;
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    if (searchStatus) searchStatus.textContent = '';
+                }
+            }
+        }
+
+        if (searchInput && searchBox && searchList) {
+            searchInput.addEventListener('input', function (e) {
+                const query = e.target.value.trim();
+                clearTimeout(searchDebounceTimer);
+
+                if (query.length < 2) {
+                    closeSearchAutocomplete();
+                    if (searchAbortController) searchAbortController.abort();
+                    return;
+                }
+
+                searchDebounceTimer = setTimeout(function () {
+                    executeSmartSearch(query);
+                }, 300);
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!searchInput.contains(e.target) && !searchBox.contains(e.target) && !e.target.closest('.mw-quick-chips')) {
+                    closeSearchAutocomplete();
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeSearchAutocomplete();
+                }
+            });
+        }
+
+        // 2. MINI CART CLIENT ENGINE
+        const FREE_SHIPPING_LIMIT = 300000;
+
+        async function refreshMiniCart() {
+            try {
+                const response = await fetch('/Home/GetMiniCart');
+                if (!response.ok) return;
+                const cart = await response.json();
+                renderCartUI(cart);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderCartUI(cart) {
+            checkMiniCartInteractions(cart ? cart.items : []);
+            const countBadge = document.getElementById('cartCountBadge');
+            const mobileCountBadge = document.getElementById('mobileCartCountBadge');
+            const drawerCount = document.getElementById('cartDrawerItemCount');
+            const container = document.getElementById('cartItemsContainer');
+            const subtotalText = document.getElementById('cartSubtotalText');
+            const progressFill = document.getElementById('freeshipProgressBar');
+            const progressBadge = document.getElementById('freeshipPercentBadge');
+            const progressMsg = document.getElementById('freeshipMessage');
+
+            const totalItems = cart.totalItems || 0;
+            const selectedItemsCount = cart.selectedItemsCount !== undefined ? cart.selectedItemsCount : totalItems;
+            const subtotal = cart.selectedSubTotal !== undefined ? cart.selectedSubTotal : (cart.subTotal || 0);
+            const originalSubtotal = cart.selectedOriginalSubTotal !== undefined ? cart.selectedOriginalSubTotal : (cart.originalSubTotal || subtotal);
+            const totalDiscount = cart.selectedDiscountAmount !== undefined ? cart.selectedDiscountAmount : (cart.totalDiscountAmount || 0);
+
+            const origRow = document.getElementById('cartOriginalRow');
+            const discRow = document.getElementById('cartDiscountRow');
+            const origSubtotalText = document.getElementById('cartOriginalSubtotalText');
+            const discText = document.getElementById('cartDiscountText');
+
+            if (countBadge) countBadge.textContent = totalItems;
+            if (mobileCountBadge) mobileCountBadge.textContent = totalItems;
+            if (drawerCount) drawerCount.textContent = `${selectedItemsCount}/${totalItems} sản phẩm chọn`;
+            if (subtotalText) subtotalText.textContent = `${Number(subtotal).toLocaleString('vi-VN')} đ`;
+
+            if (totalDiscount > 0) {
+                if (origRow) origRow.style.display = 'flex';
+                if (discRow) discRow.style.display = 'flex';
+                if (origSubtotalText) origSubtotalText.textContent = `${Number(originalSubtotal).toLocaleString('vi-VN')} đ`;
+                if (discText) discText.textContent = `-${Number(totalDiscount).toLocaleString('vi-VN')} đ`;
+            } else {
+                if (origRow) origRow.style.display = 'none';
+                if (discRow) discRow.style.display = 'none';
+            }
+
+            const percent = subtotal <= 0 ? 0 : (subtotal >= FREE_SHIPPING_LIMIT ? 100 : Math.min(100, Math.round((subtotal / FREE_SHIPPING_LIMIT) * 100)));
+            if (progressFill) progressFill.style.width = `${percent}%`;
+            if (progressBadge) progressBadge.textContent = `${percent}%`;
+
+            if (progressMsg) {
+                if (subtotal >= FREE_SHIPPING_LIMIT) {
+                    progressMsg.innerHTML = '<strong class="text-cake-primary">Đơn hàng đủ điều kiện Miễn phí giao hàng!</strong>';
+                } else {
+                    const remaining = FREE_SHIPPING_LIMIT - subtotal;
+                    progressMsg.innerHTML = `Mua thêm <strong class="text-cake-primary">${Number(remaining).toLocaleString('vi-VN')}đ</strong> để được Freeship`;
+                }
+            }
+
+            if (cart.items && cart.items.length > 0) {
+                container.innerHTML = cart.items.map(item => {
+                    const inStock = item.inStock !== false;
+                    const isChecked = inStock && item.isSelected !== false;
+                    const hasDisc = (item.discountPercent && item.discountPercent > 0);
+                    const origPrice = item.originalUnitPrice || item.unitPrice;
+                    const priceHtml = hasDisc
+                        ? `<span class="badge badge-cake px-1 me-1" style="font-size:0.65rem;">-${item.discountPercent}%</span>
+                           <del class="text-muted fs-xs">${Number(origPrice).toLocaleString('vi-VN')}đ</del>
+                           <strong class="text-cake-primary fs-xs ms-1">${Number(item.unitPrice).toLocaleString('vi-VN')}đ</strong>`
+                        : `<span class="text-muted fs-xs">${item.unitName} &bull; ${Number(item.unitPrice).toLocaleString('vi-VN')}đ</span>`;
+
+                    const totalHtml = hasDisc
+                        ? `<div class="text-end">
+                               <span class="fw-bold text-cake-primary fs-xs">${Number(item.lineTotal).toLocaleString('vi-VN')}đ</span>
+                               <div class="text-muted" style="font-size:0.65rem;">Giảm -${Number(item.discountAmount).toLocaleString('vi-VN')}đ</div>
+                           </div>`
+                        : `<span class="fw-bold text-cake-primary fs-xs">${Number(item.lineTotal).toLocaleString('vi-VN')}đ</span>`;
+
+                    const qtyControlHtml = inStock
+                        ? `<div class="input-group input-group-sm" style="width: 88px;">
+                               <button class="btn btn-outline-secondary py-0" style="border-color:#F4DCE2;" type="button" onclick="updateCartItem('${item.medicineId}', '${item.unitId}', ${item.quantity - 1})">-</button>
+                               <input type="text" class="form-control text-center py-0 px-1 bg-white" value="${item.quantity}" readonly style="font-size:0.8rem;border-color:#F4DCE2;" />
+                               <button class="btn btn-outline-secondary py-0" style="border-color:#F4DCE2;" type="button" onclick="updateCartItem('${item.medicineId}', '${item.unitId}', ${item.quantity + 1})">+</button>
+                           </div>`
+                        : `<span class="badge badge-out-of-stock px-2 py-1" style="font-size:0.68rem;">Tạm hết hàng</span>`;
+
+                    return `
+                    <div class="p-2 bg-white border rounded-3 mb-2 d-flex align-items-center gap-2 ${isChecked ? '' : 'cart-row-unselected'} ${inStock ? '' : 'cake-card-out-of-stock'}" style="border-color: ${inStock ? (hasDisc ? '#F2B5C3' : '#F4DCE2') : '#FECACA'} !important;">
+                        <input type="checkbox"
+                               class="cake-cart-check form-check-input m-0 flex-shrink-0"
+                               ${isChecked ? 'checked' : ''}
+                               ${inStock ? '' : 'disabled'}
+                               onchange="toggleMiniCartSelection('${item.medicineId}', '${item.unitId}', this.checked)"
+                               aria-label="Chọn ${item.medicineName}" />
+                        <div class="rounded-3 p-1 border bg-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:44px;height:44px;border-color:#F4DCE2 !important;">
+                            <img src="${item.imageUrl || '/images/medicines/medicine-default.svg'}" alt="${item.medicineName}" style="max-width:100%;max-height:100%;object-fit:contain;" onerror="this.onerror=null; this.src='/images/medicines/medicine-default.svg';" />
+                        </div>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-bold text-dark fs-sm text-truncate">
+                                ${item.medicineName}
+                                ${inStock ? '' : '<span class="badge badge-out-of-stock ms-1" style="font-size:0.62rem;">Hết hàng</span>'}
+                            </div>
+                            <div class="mt-0-5">${priceHtml}</div>
+                            <div class="d-flex align-items-center justify-content-between gap-2 mt-1">
+                                ${qtyControlHtml}
+                                ${totalHtml}
+                            </div>
+                        </div>
+                        <button class="btn btn-link text-cake-primary p-1" title="Xóa" onclick="removeCartItem('${item.medicineId}', '${item.unitId}')">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>
+                `;}).join('');
+            } else {
+                container.innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-cart-x fs-1 opacity-50 d-block mb-3 text-cake-primary"></i>
+                        <p class="mb-1 fw-semibold text-dark">Giỏ hàng của bạn đang trống</p>
+                        <p class="fs-xs text-muted">Hãy chọn những chiếc bánh tươi ngon, ngọt ngào tại Tiệm Bánh Hương Cake.</p>
+                    </div>
+                `;
+            }
+        }
+
+        let cakeAddedToastTimer = null;
+        function showCakeAddedToast() {
+            const toast = document.getElementById('cakeAddedToast');
+            if (!toast) return;
+            toast.classList.add('is-visible');
+            clearTimeout(cakeAddedToastTimer);
+            cakeAddedToastTimer = setTimeout(function () {
+                toast.classList.remove('is-visible');
+            }, 3400);
+        }
+
+        let cakeErrorToastTimer = null;
+        function showCakeErrorToast(message) {
+            const toast = document.getElementById('cakeErrorToast');
+            const msgEl = document.getElementById('cakeErrorToastMsg');
+            if (!toast) {
+                alert(message || 'Sản phẩm hiện đã hết hàng trong kho.');
+                return;
+            }
+            if (msgEl) msgEl.textContent = message || 'Sản phẩm hiện đã hết hàng trong kho.';
+            toast.classList.add('is-visible');
+            clearTimeout(cakeErrorToastTimer);
+            cakeErrorToastTimer = setTimeout(function () {
+                toast.classList.remove('is-visible');
+            }, 4200);
+        }
+
+        async function addToCart(medicineId, unitId, quantity = 1, options = {}) {
+            try {
+                const response = await fetch('/Home/AddToCart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineId, unitId, quantity })
+                });
+                if (!response.ok) {
+                    let data = {};
+                    try { data = await response.json(); } catch(e){}
+                    if (response.status === 401 || data.requireLogin === true) {
+                        const redirectUrl = data.redirectUrl || ('/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search));
+                        if (typeof window.showGuestAuthNotice === 'function') {
+                            window.showGuestAuthNotice(window.location.pathname + window.location.search);
+                            return false;
+                        }
+                        const alertMsg = data.message || 'Bạn cần đăng nhập tài khoản để mua hàng. Bạn có muốn chuyển đến trang Đăng nhập ngay bây giờ không?';
+                        if (confirm(alertMsg)) {
+                            window.location.href = redirectUrl;
+                        }
+                        return false;
+                    }
+                    showCakeErrorToast(data.message || 'Bánh này hiện đã hết hàng trong kho, không thể chọn mua.');
+                    return false;
+                }
+                const cart = await response.json();
+                renderCartUI(cart);
+                if (window.BakeryMotion) {
+                    window.BakeryMotion.bounceBadge(document.getElementById('cartCountBadge'));
+                    window.BakeryMotion.bounceBadge(document.getElementById('mobileCartCountBadge'));
+                }
+                if (options && options.redirectToCart === true) {
+                    window.location.href = '/Home/Cart';
+                    return true;
+                }
+                showCakeAddedToast();
+                return true;
+            } catch (e) {
+                console.error(e);
+                return false;
+            }
+        }
+
+        async function buyNow(btn, medicineId, unitId, quantity = 1) {
+            const origHtml = btn ? btn.innerHTML : null;
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span><span>Đang chuyển...</span>';
+            }
+            const ok = await addToCart(medicineId, unitId, quantity, { redirectToCart: true });
+            if (!ok && btn) {
+                btn.disabled = false;
+                if (origHtml !== null) btn.innerHTML = origHtml;
+            }
+        }
+
+        async function toggleMiniCartSelection(medicineId, unitId, isSelected) {
+            try {
+                const response = await fetch('/Home/ToggleCartSelection', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineId, unitId, isSelected })
+                });
+                if (response.ok) {
+                    const cart = await response.json();
+                    renderCartUI(cart);
+                    if (window.location.pathname.toLowerCase().includes('/home/cart')) {
+                        document.querySelectorAll(`.js-cart-item-check[data-med-id="${medicineId}"][data-unit-id="${unitId}"]`).forEach(el => {
+                            el.checked = isSelected;
+                        });
+                        if (typeof recalcCartSummaryUI === 'function') recalcCartSummaryUI();
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function updateCartItem(medicineId, unitId, newQty) {
+            try {
+                const response = await fetch('/Home/UpdateCartQuantity', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineId, unitId, quantity: newQty })
+                });
+                if (response.ok) {
+                    renderCartUI(await response.json());
+                } else {
+                    let data = {};
+                    try { data = await response.json(); } catch (err) {}
+                    showCakeErrorToast(data.message || 'Không thể cập nhật số lượng do vượt quá tồn kho.');
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function removeCartItem(medicineId, unitId) {
+            try {
+                const response = await fetch('/Home/RemoveFromCart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineId, unitId })
+                });
+                if (response.ok) renderCartUI(await response.json());
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function previewRxImage(input) {
+            const preview = document.getElementById('rxFilePreview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                preview.src = '';
+                preview.classList.add('d-none');
+            }
+        }
+
+        async function handleRxSubmit() {
+            const name = document.getElementById('rxPatientName').value.trim();
+            const phone = document.getElementById('rxPatientPhone').value.trim();
+            const diagnosis = document.getElementById('rxDiagnosis')?.value.trim() || '';
+            const notes = document.getElementById('rxNotes').value.trim();
+            const fileInput = document.getElementById('rxPrescriptionFile');
+            const alertBox = document.getElementById('rxUploadAlert');
+            const submitBtn = document.getElementById('rxSubmitBtn');
+
+            if (!name || !phone) {
+                alert('Vui lòng điền họ tên và số điện thoại liên hệ.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('PatientName', name);
+            formData.append('PatientPhone', phone);
+            formData.append('DoctorDiagnosis', diagnosis);
+            formData.append('HealthNotes', notes);
+
+            if (fileInput.files && fileInput.files[0]) {
+                formData.append('PrescriptionFile', fileInput.files[0]);
+            }
+
+            const tokenInput = document.querySelector('#rxPrescriptionForm input[name="__RequestVerificationToken"]');
+            if (tokenInput) {
+                formData.append('__RequestVerificationToken', tokenInput.value);
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Đang chuyển mẫu bánh đến Bếp trưởng...';
+
+            try {
+                const res = await fetch('/Prescription/Upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alertBox.className = 'alert alert-success rounded-3 small mb-3';
+                    alertBox.innerHTML = `
+                        <div class="fw-bold fs-6 mb-1"><i class="bi bi-check-circle-fill me-1"></i>Gửi Yêu Cầu Đặt Bánh Thành Công!</div>
+                        <div>Mã tiếp nhận: <strong class="font-monospace text-primary">${data.submissionCode}</strong></div>
+                        <div class="mt-2 text-muted">Bếp trưởng Hương Cake đang kiểm tra yêu cầu và liên hệ bạn trong ít phút.</div>
+                        <div class="mt-3">
+                            <a href="/Home/MyOrders" class="btn btn-sm btn-success rounded-pill fw-semibold">
+                                <i class="bi bi-receipt me-1"></i>Xem Tiến Độ Duyệt Mẫu
+                            </a>
+                        </div>
+                    `;
+                    alertBox.classList.remove('d-none');
+                    document.getElementById('rxPrescriptionForm').classList.add('d-none');
+                } else {
+                    alertBox.className = 'alert alert-danger rounded-3 small mb-3';
+                    alertBox.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i>${data.message || 'Lỗi gửi yêu cầu'}`;
+                    alertBox.classList.remove('d-none');
+                }
+            } catch (err) {
+                console.error(err);
+                alertBox.className = 'alert alert-danger rounded-3 small mb-3';
+                alertBox.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i>Lỗi kết nối: ${err}`;
+                alertBox.classList.remove('d-none');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-send-check me-1"></i>Gửi Yêu Cầu Đặt Bánh Ngay';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', refreshMiniCart);
+    
+        async function checkMiniCartInteractions(items) {
+            const alertBox = document.getElementById('miniCartInteractionAlert');
+            if (!alertBox) return;
+
+            if (!items || items.length < 2) {
+                alertBox.className = 'px-3 pt-2 d-none';
+                alertBox.innerHTML = '';
+                return;
+            }
+
+            const medIds = [...new Set(items.map(i => i.medicineId))];
+            try {
+                const res = await fetch('/api/interactions/check', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineIds: medIds })
+                });
+                const data = await res.json();
+                if (data.hasInteractions) {
+                    const isContra = data.hasContraindications;
+                    alertBox.className = 'px-3 pt-2';
+                    alertBox.innerHTML = `
+                        <div class="p-2 rounded-3 small ${isContra ? 'bg-danger text-white' : 'bg-warning-subtle text-dark border border-warning'}">
+                            <div class="fw-bold d-flex align-items-center gap-1">
+                                <i class="bi ${isContra ? 'bi-slash-circle-fill' : 'bi-exclamation-triangle-fill text-warning'}"></i>
+                                <span>${isContra ? 'LƯU Ý: Thành phần có thể gây dị ứng!' : 'Lưu ý: Có thành phần nguyên liệu cần lưu tâm'}</span>
+                            </div>
+                            <div class="fs-xs mt-1 opacity-90">Phát hiện ${data.totalInteractions} cặp lưu ý thành phần. Vui lòng kiểm tra nếu bạn bị dị ứng trứng, sữa hoặc gluten.</div>
+                            <a href="/Home/Cart" class="btn btn-sm ${isContra ? 'btn-light text-danger' : 'btn-warning'} w-100 py-1 mt-2 fw-bold fs-xs">
+                                <i class="bi bi-shield-exclamation me-1"></i>Xem Chi Tiết Thành Phần
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    alertBox.className = 'px-3 pt-2 d-none';
+                    alertBox.innerHTML = '';
+                }
+            } catch (e) {
+                console.error('Error checking interactions:', e);
+            }
+        }
+
+    </script>
+    @if (enableGuestGate)
+    {
+        <script>
+            (function () {
+                const noticeBar = document.getElementById('guestAuthNoticeBar');
+                const loginLink = document.getElementById('guestNoticeLoginLink');
+                const registerLink = document.getElementById('guestNoticeRegisterLink');
+                const closeBtn = document.getElementById('guestNoticeCloseBtn');
+                if (!noticeBar) return;
+
+                let hideTimer = null;
+
+                function updateAuthLinks(returnUrl) {
+                    const targetReturn = returnUrl || (window.location.pathname + window.location.search);
+                    const encoded = encodeURIComponent(targetReturn);
+                    if (loginLink) loginLink.href = '/Account/Login?returnUrl=' + encoded;
+                    if (registerLink) registerLink.href = '/Account/Register?returnUrl=' + encoded;
+                }
+
+                window.showGuestAuthNotice = function (returnUrl) {
+                    updateAuthLinks(returnUrl);
+                    const wasVisible = noticeBar.classList.contains('is-visible');
+                    noticeBar.classList.add('is-visible');
+                    if (wasVisible) {
+                        noticeBar.classList.remove('is-nudged');
+                        void noticeBar.offsetWidth;
+                        noticeBar.classList.add('is-nudged');
+                    }
+                    clearTimeout(hideTimer);
+                    hideTimer = setTimeout(function () {
+                        noticeBar.classList.remove('is-visible');
+                    }, 7000);
+                };
+
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', function () {
+                        noticeBar.classList.remove('is-visible');
+                        clearTimeout(hideTimer);
+                    });
+                }
+
+                function isAllowedForGuest(el) {
+                    if (!el) return true;
+                    if (el.closest('#guestAuthNoticeBar')) return true;
+                    if (el.closest('[data-allow-guest="true"]')) return true;
+                    const anchor = el.closest('a[href]');
+                    if (anchor) {
+                        const href = (anchor.getAttribute('href') || '').trim();
+                        if (/^\/Account\/(Login|Register)/i.test(href)) return true;
+                    }
+                    return false;
+                }
+
+                function requiresAuthAction(el) {
+                    if (!el) return false;
+                    if (el.closest('[data-require-auth="true"]')) return true;
+
+                    if (el.matches('.btn-wishlist-cake, .btn-add-cart-cake, .btn-add-cart-outline, .btn-buy-now-cake, .prod-add-btn')
+                        || el.closest('.btn-wishlist-cake, .btn-add-cart-cake, .btn-add-cart-outline, .btn-buy-now-cake, .prod-add-btn')) {
+                        return true;
+                    }
+
+                    const modalTarget = (el.getAttribute('data-bs-target') || el.getAttribute('href') || '').trim();
+                    if (/^#(rxUploadModal|miniCartDrawer)$/i.test(modalTarget)) {
+                        return true;
+                    }
+
+                    const onclickAttr = (el.getAttribute('onclick') || '').trim();
+                    if (/addToCart|AddToCart|buyNow|BuyNow|handleDetailBuyNow|popHeart|updateCartItem|removeCartItem/i.test(onclickAttr)) {
+                        return true;
+                    }
+
+                    const href = (el.getAttribute('href') || '').trim();
+                    if (href && /^(\/Home\/(Cart|Checkout|CustomOrder|MyOrders|OrderDetail|PaymentQR)|\/Cart\b|\/dat-banh-theo-mau\b|\/Account\/Profile\b|\/Prescription\/)/i.test(href)) {
+                        return true;
+                    }
+
+                    const labelText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                    if (/(đặt bánh|đặt mẫu|gửi mẫu|chọn mua|thêm vào giỏ|mua ngay)/i.test(labelText)
+                        && !/xem|tìm hiểu|cẩm nang|hệ thống|khám phá/i.test(labelText)) {
+                        return true;
+                    }
+
+                    return false;
+                }
+
+                document.addEventListener('click', function (e) {
+                    const interactive = e.target && e.target.closest
+                        ? e.target.closest('button, a, [role="button"], input[type="submit"], input[type="button"], [data-bs-toggle], .btn, .mw-action-btn, .mw-quick-chip, .bento-mini-card')
+                        : null;
+                    if (!interactive) return;
+                    if (isAllowedForGuest(interactive)) return;
+                    if (!requiresAuthAction(interactive)) return;
+
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (typeof e.stopImmediatePropagation === 'function') {
+                        e.stopImmediatePropagation();
+                    }
+
+                    let intendedUrl = window.location.pathname + window.location.search;
+                    const href = (interactive.getAttribute('href') || '').trim();
+                    if (href && href.startsWith('/') && !href.startsWith('//')) {
+                        intendedUrl = href;
+                    }
+                    window.showGuestAuthNotice(intendedUrl);
+                }, true);
+
+                document.addEventListener('submit', function (e) {
+                    const form = e.target;
+                    if (!form || isAllowedForGuest(form)) return;
+                    const formId = (form.getAttribute('id') || '').trim();
+                    const isProtectedForm = formId === 'rxPrescriptionForm'
+                        || formId === 'customOrderPageForm'
+                        || form.hasAttribute('data-require-auth')
+                        || /\/(Prescription|Home\/PlaceOrder)\//i.test(form.getAttribute('action') || '');
+                    if (!isProtectedForm) return;
+
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (typeof e.stopImmediatePropagation === 'function') {
+                        e.stopImmediatePropagation();
+                    }
+                    window.showGuestAuthNotice(window.location.pathname + window.location.search);
+                }, true);
+
+                document.addEventListener('show.bs.modal', function (e) {
+                    if (e.target && e.target.id === 'rxUploadModal') {
+                        e.preventDefault();
+                        window.showGuestAuthNotice(window.location.pathname + window.location.search);
+                    }
+                });
+
+                document.addEventListener('show.bs.offcanvas', function (e) {
+                    if (e.target && e.target.id === 'miniCartDrawer') {
+                        e.preventDefault();
+                        window.showGuestAuthNotice(window.location.pathname + window.location.search);
+                    }
+                });
+            })();
+        </script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

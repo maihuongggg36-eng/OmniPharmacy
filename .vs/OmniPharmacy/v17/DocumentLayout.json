@@ -1,0 +1,401 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\OOP B1\\OmniPharmacy\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.domain\\entities\\systementities.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|solutionrelative:omnipharmacy.domain\\entities\\systementities.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.domain\\entities\\salesentities.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|solutionrelative:omnipharmacy.domain\\entities\\salesentities.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.domain\\entities\\baseentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|solutionrelative:omnipharmacy.domain\\entities\\baseentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.domain\\entities\\pharmacyentities.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|solutionrelative:omnipharmacy.domain\\entities\\pharmacyentities.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C290B78D-D33E-4ACD-A410-7990B13D671F}|OmniPharmacy.Application\\OmniPharmacy.Application.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.application\\interfaces\\ipasswordhasherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C290B78D-D33E-4ACD-A410-7990B13D671F}|OmniPharmacy.Application\\OmniPharmacy.Application.csproj|solutionrelative:omnipharmacy.application\\interfaces\\ipasswordhasherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|solutionrelative:omnipharmacy.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.web\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|solutionrelative:omnipharmacy.web\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.web\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|solutionrelative:omnipharmacy.web\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.web\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|solutionrelative:omnipharmacy.web\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.web\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|solutionrelative:omnipharmacy.web\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.web\\controllers\\batchadmincontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|solutionrelative:omnipharmacy.web\\controllers\\batchadmincontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8EC31CC7-F9FF-4676-8EBB-D655FFC62E96}|OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.infrastructure\\services\\passwordhasherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8EC31CC7-F9FF-4676-8EBB-D655FFC62E96}|OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj|solutionrelative:omnipharmacy.infrastructure\\services\\passwordhasherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8EC31CC7-F9FF-4676-8EBB-D655FFC62E96}|OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.infrastructure\\omnipharmacy.infrastructure.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{8EC31CC7-F9FF-4676-8EBB-D655FFC62E96}|OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj|solutionrelative:omnipharmacy.infrastructure\\omnipharmacy.infrastructure.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8EC31CC7-F9FF-4676-8EBB-D655FFC62E96}|OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.infrastructure\\repositories\\unitofwork.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8EC31CC7-F9FF-4676-8EBB-D655FFC62E96}|OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj|solutionrelative:omnipharmacy.infrastructure\\repositories\\unitofwork.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8EC31CC7-F9FF-4676-8EBB-D655FFC62E96}|OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.infrastructure\\repositories\\repository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8EC31CC7-F9FF-4676-8EBB-D655FFC62E96}|OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj|solutionrelative:omnipharmacy.infrastructure\\repositories\\repository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.domain\\interfaces\\iunitofwork.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|solutionrelative:omnipharmacy.domain\\interfaces\\iunitofwork.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.domain\\enums\\domainenums.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|solutionrelative:omnipharmacy.domain\\enums\\domainenums.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.domain\\interfaces\\irepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|solutionrelative:omnipharmacy.domain\\interfaces\\irepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8EC31CC7-F9FF-4676-8EBB-D655FFC62E96}|OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.infrastructure\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8EC31CC7-F9FF-4676-8EBB-D655FFC62E96}|OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj|solutionrelative:omnipharmacy.infrastructure\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C290B78D-D33E-4ACD-A410-7990B13D671F}|OmniPharmacy.Application\\OmniPharmacy.Application.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.application\\dtos\\authdtos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C290B78D-D33E-4ACD-A410-7990B13D671F}|OmniPharmacy.Application\\OmniPharmacy.Application.csproj|solutionrelative:omnipharmacy.application\\dtos\\authdtos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C290B78D-D33E-4ACD-A410-7990B13D671F}|OmniPharmacy.Application\\OmniPharmacy.Application.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.application\\omnipharmacy.application.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{C290B78D-D33E-4ACD-A410-7990B13D671F}|OmniPharmacy.Application\\OmniPharmacy.Application.csproj|solutionrelative:omnipharmacy.application\\omnipharmacy.application.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.domain\\omnipharmacy.domain.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{3D23348C-2212-419A-BD75-693373A52B23}|OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj|solutionrelative:omnipharmacy.domain\\omnipharmacy.domain.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|d:\\oop b1\\omnipharmacy\\omnipharmacy.web\\appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{AFE59B29-BB50-44F0-8FA8-522E83FF2B2B}|OmniPharmacy.Web\\OmniPharmacy.Web.csproj|solutionrelative:omnipharmacy.web\\appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 7,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "site.css",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\wwwroot\\css\\site.css",
+              "RelativeDocumentMoniker": "OmniPharmacy.Web\\wwwroot\\css\\site.css",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\wwwroot\\css\\site.css",
+              "RelativeToolTip": "OmniPharmacy.Web\\wwwroot\\css\\site.css",
+              "ViewState": "AgIAAJsBAAAAAAAAAAAAAE0AAAATAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-11-25T01:16:38.696Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\Program.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Web\\Program.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\Program.cs",
+              "RelativeToolTip": "OmniPharmacy.Web\\Program.cs",
+              "ViewState": "AgIAAGgAAAAAAAAAAAAhwIAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T08:27:48.198Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\appsettings.json",
+              "RelativeDocumentMoniker": "OmniPharmacy.Web\\appsettings.json",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\appsettings.json",
+              "RelativeToolTip": "OmniPharmacy.Web\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-10-02T07:19:20.95Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "IPasswordHasherService.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Application\\Interfaces\\IPasswordHasherService.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Application\\Interfaces\\IPasswordHasherService.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Application\\Interfaces\\IPasswordHasherService.cs",
+              "RelativeToolTip": "OmniPharmacy.Application\\Interfaces\\IPasswordHasherService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T07:56:34.525Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "PharmacyEntities.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Entities\\PharmacyEntities.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Domain\\Entities\\PharmacyEntities.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Entities\\PharmacyEntities.cs",
+              "RelativeToolTip": "OmniPharmacy.Domain\\Entities\\PharmacyEntities.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAG8AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T07:40:12.433Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "BaseEntity.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Entities\\BaseEntity.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Domain\\Entities\\BaseEntity.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Entities\\BaseEntity.cs",
+              "RelativeToolTip": "OmniPharmacy.Domain\\Entities\\BaseEntity.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T07:35:46.643Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "SalesEntities.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Entities\\SalesEntities.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Domain\\Entities\\SalesEntities.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Entities\\SalesEntities.cs",
+              "RelativeToolTip": "OmniPharmacy.Domain\\Entities\\SalesEntities.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T07:43:13.203Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "SystemEntities.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Entities\\SystemEntities.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Domain\\Entities\\SystemEntities.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Entities\\SystemEntities.cs",
+              "RelativeToolTip": "OmniPharmacy.Domain\\Entities\\SystemEntities.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAGcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T07:37:50.903Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "PasswordHasherService.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Infrastructure\\Services\\PasswordHasherService.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Infrastructure\\Services\\PasswordHasherService.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Infrastructure\\Services\\PasswordHasherService.cs",
+              "RelativeToolTip": "OmniPharmacy.Infrastructure\\Services\\PasswordHasherService.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAAAQwCAAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T08:26:36.922Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "HomeController.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\Controllers\\HomeController.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Web\\Controllers\\HomeController.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\Controllers\\HomeController.cs",
+              "RelativeToolTip": "OmniPharmacy.Web\\Controllers\\HomeController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAsAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T08:31:00.176Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\Views\\Home\\Index.cshtml",
+              "RelativeDocumentMoniker": "OmniPharmacy.Web\\Views\\Home\\Index.cshtml",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\Views\\Home\\Index.cshtml",
+              "RelativeToolTip": "OmniPharmacy.Web\\Views\\Home\\Index.cshtml",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAAAFoBAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-10-02T08:39:44.524Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "BatchAdminController.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\Controllers\\BatchAdminController.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Web\\Controllers\\BatchAdminController.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\Controllers\\BatchAdminController.cs",
+              "RelativeToolTip": "OmniPharmacy.Web\\Controllers\\BatchAdminController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-04T13:38:10.994Z"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{56df62a4-05a3-4e5b-aa1a-99371ccfb997}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "OmniPharmacy.Infrastructure.csproj",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj",
+              "RelativeDocumentMoniker": "OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj",
+              "RelativeToolTip": "OmniPharmacy.Infrastructure\\OmniPharmacy.Infrastructure.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-10-02T08:23:41.228Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "UnitOfWork.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Infrastructure\\Repositories\\UnitOfWork.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Infrastructure\\Repositories\\UnitOfWork.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Infrastructure\\Repositories\\UnitOfWork.cs",
+              "RelativeToolTip": "OmniPharmacy.Infrastructure\\Repositories\\UnitOfWork.cs",
+              "ViewState": "AgIAACoAAAAAAAAAAAAmwGsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T08:22:04.705Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "Repository.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Infrastructure\\Repositories\\Repository.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Infrastructure\\Repositories\\Repository.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Infrastructure\\Repositories\\Repository.cs",
+              "RelativeToolTip": "OmniPharmacy.Infrastructure\\Repositories\\Repository.cs",
+              "ViewState": "AgIAAAwAAAAAAAAAAAA6wCMAAABQAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T08:08:27.854Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "ApplicationDbContext.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Infrastructure\\Data\\ApplicationDbContext.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Infrastructure\\Data\\ApplicationDbContext.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Infrastructure\\Data\\ApplicationDbContext.cs",
+              "RelativeToolTip": "OmniPharmacy.Infrastructure\\Data\\ApplicationDbContext.cs",
+              "ViewState": "AgIAAIIBAAAAAAAAAAAqwOABAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T08:00:44.915Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "AuthDtos.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Application\\DTOs\\AuthDtos.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Application\\DTOs\\AuthDtos.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Application\\DTOs\\AuthDtos.cs",
+              "RelativeToolTip": "OmniPharmacy.Application\\DTOs\\AuthDtos.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAADAAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T07:58:54.929Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "IUnitOfWork.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Interfaces\\IUnitOfWork.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Domain\\Interfaces\\IUnitOfWork.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Interfaces\\IUnitOfWork.cs",
+              "RelativeToolTip": "OmniPharmacy.Domain\\Interfaces\\IUnitOfWork.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T07:51:25.357Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "IRepository.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Interfaces\\IRepository.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Domain\\Interfaces\\IRepository.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Interfaces\\IRepository.cs",
+              "RelativeToolTip": "OmniPharmacy.Domain\\Interfaces\\IRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T07:47:58.08Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "DomainEnums.cs",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Enums\\DomainEnums.cs",
+              "RelativeDocumentMoniker": "OmniPharmacy.Domain\\Enums\\DomainEnums.cs",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\Enums\\DomainEnums.cs",
+              "RelativeToolTip": "OmniPharmacy.Domain\\Enums\\DomainEnums.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-02T07:33:30.752Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "OmniPharmacy.Application.csproj",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Application\\OmniPharmacy.Application.csproj",
+              "RelativeDocumentMoniker": "OmniPharmacy.Application\\OmniPharmacy.Application.csproj",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Application\\OmniPharmacy.Application.csproj",
+              "RelativeToolTip": "OmniPharmacy.Application\\OmniPharmacy.Application.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-10-02T07:55:57.685Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "OmniPharmacy.Domain.csproj",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj",
+              "RelativeDocumentMoniker": "OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj",
+              "RelativeToolTip": "OmniPharmacy.Domain\\OmniPharmacy.Domain.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-10-02T07:32:50.305Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "appsettings.Development.json",
+              "DocumentMoniker": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\appsettings.Development.json",
+              "RelativeDocumentMoniker": "OmniPharmacy.Web\\appsettings.Development.json",
+              "ToolTip": "D:\\OOP B1\\OmniPharmacy\\OmniPharmacy.Web\\appsettings.Development.json",
+              "RelativeToolTip": "OmniPharmacy.Web\\appsettings.Development.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-10-02T07:22:27.591Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <rect width="320" height="240" rx="16" fill="#F0FDF4"/>
+  <rect x="45" y="32" width="230" height="155" rx="12" fill="#FFFFFF" stroke="#86EFAC" stroke-width="2"/>
+  <rect x="45" y="32" width="230" height="38" rx="12" fill="#16A34A"/>
+  <rect x="45" y="55" width="230" height="15" fill="#16A34A"/>
+  <text x="62" y="58" fill="#FFFFFF" font-family="'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="bold">BOGANIC</text>
+  <rect x="190" y="40" width="70" height="22" rx="6" fill="#DCFCE7"/>
+  <text x="195" y="56" fill="#15803D" font-family="Arial, sans-serif" font-size="12" font-weight="bold">Traphaco</text>
+  <text x="62" y="95" fill="#15803D" font-family="Arial, sans-serif" font-size="12" font-weight="bold">Thuá»‘c bá»• gan &bull; Thanh nhiá»‡t giáº£i Ä‘á»™c</text>
+  <text x="62" y="118" fill="#1F2937" font-family="Arial, sans-serif" font-size="11">ActisĂ´ &bull; Rau Ä‘áº¯ng Ä‘áº¥t &bull; BĂ¬m bĂ¬m biáº¿c</text>
+  <text x="62" y="138" fill="#6B7280" font-family="Arial, sans-serif" font-size="11">Há»™p 5 vá»‰ x 20 viĂªn bao Ä‘Æ°á»ng</text>
+  <rect x="45" y="180" width="230" height="7" rx="3" fill="#16A34A"/>
+</svg>

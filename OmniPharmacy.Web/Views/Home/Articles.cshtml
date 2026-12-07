@@ -1,0 +1,87 @@
+@model List<OmniPharmacy.Domain.Entities.Article>
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = "Cẩm Nang & Bí Quyết Chọn Bánh - Hương Cake";
+    string[] fallbackThumbs =
+    {
+        "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=600&q=80"
+    };
+}
+
+<section class="py-4 py-lg-5 cake-flow-section">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3 cake-breadcrumb">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Cẩm Nang &amp; Bí Quyết Chọn Bánh</li>
+            </ol>
+        </nav>
+
+        <div class="cake-flow-card p-4 p-lg-5 mb-4 reveal-on-scroll" style="background: linear-gradient(135deg, #FFF5F7 0%, #FDE8ED 100%);">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <span class="badge badge-cake px-3 py-1-5 mb-2">FROM OUR BAKERY JOURNAL</span>
+                    <h2 class="cake-editorial-title mb-2">Cẩm Nang Làm Bánh &amp; Nghệ Thuật Patisserie</h2>
+                    <p class="small text-muted mb-0">
+                        Khám phá bí quyết chọn size bánh sinh nhật chuẩn đẹp, cách phối hợp hương vị ít ngọt thanh nhẹ và phương pháp bảo quản bánh tươi trọn vẹn.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="/Home/CustomOrder" class="btn btn-cake-primary rounded-pill px-4 py-2 fw-semibold">
+                        <i class="bi bi-cake2 me-1"></i>Đặt Bánh Theo Mẫu Riêng
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="cake-flow-card text-center py-5 px-4">
+                <i class="bi bi-journal-richtext display-4 text-cake-primary opacity-75 d-block mb-3"></i>
+                <h5 class="cake-editorial-title mb-2">Cẩm nang bánh đang được cập nhật</h5>
+                <p class="text-muted small mb-4">Bạn có thể xem trước bộ sưu tập bánh tươi nướng mới mỗi ngày tại thực đơn chính.</p>
+                <a href="/Home/Search" class="btn btn-cake-primary rounded-pill px-4 py-2 fw-semibold">
+                    Khám Phá Menu Bánh
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @{ int idx = 0; }
+                @foreach (var art in Model)
+                {
+                    var imgUrl = string.IsNullOrWhiteSpace(art.ThumbnailUrl)
+                        ? fallbackThumbs[idx % fallbackThumbs.Length]
+                        : art.ThumbnailUrl;
+                    idx++;
+                    <div class="col-12 col-md-6 col-lg-4 reveal-on-scroll reveal-up">
+                        <a href="/suc-khoe/@art.Slug" class="cake-bento-card cake-flow-card d-flex flex-column h-100 text-decoration-none overflow-hidden">
+                            <div style="height: 210px; overflow: hidden;">
+                                <img src="@imgUrl" alt="@art.Title" class="w-100 h-100" style="object-fit: cover;" onerror="this.onerror=null; this.src='@fallbackThumbs[0]';" />
+                            </div>
+                            <div class="p-4 flex-grow-1 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="badge badge-cake">Cẩm Nang Bánh</span>
+                                        <span class="fs-xs text-muted">@(art.PublishedAt?.ToString("dd/MM/yyyy") ?? "")</span>
+                                    </div>
+                                    <h5 class="cake-editorial-title fs-5 mb-2">@art.Title</h5>
+                                    <p class="small text-muted mb-3">
+                                        @(string.IsNullOrWhiteSpace(art.Summary) ? "Khám phá bí quyết chọn hương vị bánh ngọt phù hợp nhất cho bữa tiệc của bạn." : art.Summary)
+                                    </p>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center pt-2 border-top border-cake">
+                                    <span class="fs-xs text-muted">@(art.AuthorName ?? "Bếp Trưởng Hương Cake")</span>
+                                    <span class="small fw-bold text-cake-primary">Đọc tiếp <i class="bi bi-arrow-right ms-1"></i></span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

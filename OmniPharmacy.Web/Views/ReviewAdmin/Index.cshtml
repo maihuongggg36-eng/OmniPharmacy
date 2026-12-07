@@ -1,0 +1,186 @@
+@model List<OmniPharmacy.Application.DTOs.CustomerReviewDto>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Đánh Giá Khách Hàng";
+    var currentRating = ViewBag.CurrentRating as int? ?? 0;
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-star-half text-warning me-2"></i>Quản Trị Đánh Giá &amp; Phản Hồi Của Khách Hàng
+            </h4>
+            <div class="text-muted small">Kiểm duyệt đánh giá chất lượng bánh, trải nghiệm giao nhận và phản hồi tư vấn của Bếp trưởng tiệm bánh.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-warning-subtle text-dark border border-warning-subtle px-3 py-2 rounded-pill fs-6">
+                ⭐ 4.9 / 5.0 (Độ hài lòng 98%)
+            </span>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">TỔNG ĐÁNH GIÁ</div>
+                <div class="fs-3 fw-bold text-dark mt-1">@Model.Count đánh giá</div>
+                <div class="text-muted small mt-1">Khách hàng đã mua bánh</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4">
+                <div class="text-muted small fw-semibold">ĐÁNH GIÁ 5 SAO TUYỆT ĐỐI</div>
+                <div class="fs-3 fw-bold text-warning mt-1">@Model.Count(r => r.Rating == 5) đánh giá</div>
+                <div class="text-warning small mt-1">Tỷ lệ: 75% đánh giá 5★</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-success border-4">
+                <div class="text-muted small fw-semibold">ĐÃ ĐƯỢC BẾP TRƯỞNG PHẢN HỒI</div>
+                <div class="fs-3 fw-bold text-success mt-1">@Model.Count(r => !string.IsNullOrEmpty(r.PharmacistReply)) lượt</div>
+                <div class="text-success small mt-1"><i class="bi bi-chat-heart"></i> Chăm sóc sau bán hàng</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-primary border-4">
+                <div class="text-muted small fw-semibold">ĐÃ PHÊ DUYỆT HIỂN THỊ</div>
+                <div class="fs-3 fw-bold text-primary mt-1">@Model.Count(r => r.IsApproved) / @Model.Count</div>
+                <div class="text-muted small mt-1">Hiển thị trên website</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating filter buttons -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a asp-action="Index" asp-route-ratingFilter="0" class="btn btn-sm @(currentRating == 0 ? "btn-dark" : "btn-outline-secondary")">Tất cả số sao (@Model.Count)</a>
+        <a asp-action="Index" asp-route-ratingFilter="5" class="btn btn-sm @(currentRating == 5 ? "btn-warning text-dark" : "btn-outline-secondary")">⭐⭐⭐⭐⭐ 5 Sao (@Model.Count(r => r.Rating == 5))</a>
+        <a asp-action="Index" asp-route-ratingFilter="4" class="btn btn-sm @(currentRating == 4 ? "btn-warning text-dark" : "btn-outline-secondary")">⭐⭐⭐⭐ 4 Sao (@Model.Count(r => r.Rating == 4))</a>
+    </div>
+
+    <!-- Reviews list -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th style="width: 220px;">Khách Hàng &amp; Món Bánh</th>
+                        <th style="width: 140px;">Số Sao</th>
+                        <th>Nội Dung Đánh Giá &amp; Phản Hồi Bếp Trưởng</th>
+                        <th style="width: 130px;">Thời Gian</th>
+                        <th style="width: 110px;">Trạng Thái</th>
+                        <th class="text-center" style="width: 130px;">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-dark">@r.CustomerName</div>
+                                <div class="text-muted small font-monospace">@r.PhoneNumber</div>
+                                <div class="text-primary small fw-semibold mt-1"><i class="bi bi-cake2 me-1"></i>@r.MedicineName</div>
+                            </td>
+                            <td>
+                                <span class="text-warning fs-6">
+                                    @for (int i = 0; i < r.Rating; i++) { <span>★</span> }
+                                </span>
+                            </td>
+                            <td>
+                                <div class="text-dark mb-2">"@r.Comment"</div>
+                                @if (!string.IsNullOrEmpty(r.PharmacistReply))
+                                {
+                                    <div class="p-2 rounded bg-light border-start border-success border-3 small">
+                                        <div class="fw-bold text-success mb-1">
+                                            <i class="bi bi-reply-fill me-1"></i>Phản hồi từ @(r.RepliedBy ?? "Bếp trưởng tiệm bánh"):
+                                        </div>
+                                        <div class="text-muted">@r.PharmacistReply</div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small italic">Chưa có phản hồi từ bếp trưởng</span>
+                                }
+                            </td>
+                            <td class="font-monospace small text-muted">@r.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (r.IsApproved)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Hiển thị</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary border">Đã ẩn</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex gap-1 justify-content-center">
+                                    <button class="btn btn-sm btn-outline-primary py-1 px-2" title="Trả lời phản hồi" onclick="openReplyModal('@r.Id', '@r.CustomerName', '@r.MedicineName', '@r.Comment')">
+                                        <i class="bi bi-reply"></i>
+                                    </button>
+                                    <form asp-action="ToggleApprove" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button type="submit" class="btn btn-sm @(r.IsApproved ? "btn-outline-warning" : "btn-outline-success") py-1 px-2" title="@(r.IsApproved ? "Ẩn đánh giá" : "Duyệt hiển thị")">
+                                            <i class="bi @(r.IsApproved ? "bi-eye-slash" : "bi-eye")"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Trả Lời Đánh Giá -->
+<div class="modal fade" id="replyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form asp-action="Reply" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="rReviewId" />
+                <div class="modal-header bg-primary text-white py-3">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-chat-left-dots me-2"></i>Bếp Trưởng Phản Hồi Đánh Giá</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="p-3 bg-light rounded-3 mb-3">
+                        <div class="text-muted small fw-semibold">Khách Hàng: <strong class="text-dark" id="rCustomer"></strong> — Bánh: <span class="text-primary" id="rMedicine"></span></div>
+                        <div class="text-dark small mt-1 fst-italic" id="rComment"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Nội Dung Phản Hồi Của Bếp Trưởng / Quản Lý</label>
+                        <textarea name="reply" class="form-control" rows="3" placeholder="Nhập lời cảm ơn hoặc giải đáp thắc mắc về hương vị bánh..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Gửi Phản Hồi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openReplyModal(id, customer, medicine, comment) {
+        document.getElementById('rReviewId').value = id;
+        document.getElementById('rCustomer').innerText = customer;
+        document.getElementById('rMedicine').innerText = medicine;
+        document.getElementById('rComment').innerText = '"' + comment + '"';
+        new bootstrap.Modal(document.getElementById('replyModal')).show();
+    }
+</script>

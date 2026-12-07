@@ -1,0 +1,529 @@
+@model OmniPharmacy.Application.DTOs.OrderDetailViewModel
+@{
+    ViewData["Title"] = "Chi Tiết Đơn Hàng " + Model.OrderCode;
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-3 px-md-4 py-3">
+    <!-- BREADCRUMB & HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none text-muted">Đơn hàng</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.OrderCode</li>
+                </ol>
+            </nav>
+            <div class="d-flex align-items-center gap-3">
+                <h3 class="fw-bold text-dark mb-0">Đơn Hàng @Model.OrderCode</h3>
+                @if (Model.OrderStatus == "COMPLETED")
+                {
+                    <span class="badge bg-success-subtle text-success border border-success px-3 py-1 rounded-pill">
+                        <i class="bi bi-check2-circle me-1"></i>Hoàn tất
+                    </span>
+                }
+                else if (Model.OrderStatus == "CANCELLED")
+                {
+                    <span class="badge bg-danger-subtle text-danger border border-danger px-3 py-1 rounded-pill">
+                        <i class="bi bi-x-circle me-1"></i>Đã hủy
+                    </span>
+                }
+                else if (Model.OrderStatus == "SHIPPING")
+                {
+                    <span class="badge bg-info-subtle text-info border border-info px-3 py-1 rounded-pill">
+                        <i class="bi bi-truck me-1"></i>Đang giao hàng
+                    </span>
+                }
+                else if (Model.OrderStatus == "CUSTOMER_RECEIVED")
+                {
+                    <span class="badge bg-primary text-white px-3 py-1 rounded-pill shadow-sm">
+                        <i class="bi bi-box2-check me-1"></i>Khách đã nhận hàng
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-warning-subtle text-warning border border-warning px-3 py-1 rounded-pill">
+                        <i class="bi bi-clock me-1"></i>Chờ giao Shipper
+                    </span>
+                }
+
+                @if (Model.PaymentStatus == "PAID")
+                {
+                    <span class="badge bg-success px-2 py-1 rounded-pill small">Đã thanh toán</span>
+                }
+                else if (Model.PaymentStatus == "REFUNDED")
+                {
+                    <span class="badge bg-secondary px-2 py-1 rounded-pill small">Đã hoàn tiền</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small">Chưa thanh toán</span>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (Model.OrderStatus == "PENDING" && Model.Channel == "WEB")
+            {
+                var isQrDetail = Model.Transactions.Any(t => t.PaymentMethod is "BANK_TRANSFER" or "QR");
+                if (isQrDetail)
+                {
+                    <button type="button" class="btn btn-success rounded-pill px-3 shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#confirmPaidAndShipDetailsModal">
+                        <i class="bi bi-cash-coin me-1"></i>Đã Nhận Tiền &amp; Giao Shipper
+                    </button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-primary rounded-pill px-3 shadow-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#shipOrderDetailsModal">
+                        <i class="bi bi-truck me-1"></i>Bàn Giao Shipper
+                    </button>
+                }
+            }
+            else if (Model.OrderStatus == "CUSTOMER_RECEIVED")
+            {
+                <button type="button" class="btn btn-success rounded-pill px-3 shadow-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#completeOrderDetailsModal">
+                    <i class="bi bi-cash-stack me-1"></i>Xác Nhận Tiền &amp; Hoàn Tất
+                </button>
+            }
+
+            <a asp-action="Print" asp-route-id="@Model.Id" target="_blank" class="btn btn-outline-primary rounded-pill px-3 shadow-sm">
+                <i class="bi bi-printer me-2"></i>In Hóa Đơn
+            </a>
+
+            @if (Model.OrderStatus != "CANCELLED" && Model.OrderStatus != "COMPLETED")
+            {
+                <button type="button" class="btn btn-outline-danger rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#cancelOrderModal">
+                    <i class="bi bi-x-circle me-2"></i>Hủy Đơn Hàng
+                </button>
+            }
+
+            <a asp-action="Index" class="btn btn-light border rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i>Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- BANNER BÁO CÁO TIẾN ĐỘ CHO NGƯỜI BÁN -->
+    @if (Model.OrderStatus == "PENDING" && Model.Channel == "WEB" && Model.Transactions.Any(t => t.PaymentMethod is "BANK_TRANSFER" or "QR"))
+    {
+        <div class="alert alert-warning rounded-4 shadow-sm border-0 d-flex flex-wrap justify-content-between align-items-center mb-4 p-3 gap-2" style="background-color: #fff9ea !important; border-left: 5px solid #ffc107 !important;">
+            <div>
+                <h6 class="fw-bold text-dark mb-1">
+                    <i class="bi bi-qr-code text-warning me-2"></i>Đơn hàng thanh toán bằng VietQR (@Model.FinalAmount.ToString("N0") đ)
+                </h6>
+                <span class="small text-secondary">Khách hàng đang ở màn hình chuyển khoản. Vui lòng kiểm tra tài khoản ngân hàng và bấm nút xác nhận khi đã nhận được tiền.</span>
+            </div>
+            <button type="button" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#confirmPaidAndShipDetailsModal">
+                <i class="bi bi-cash-coin me-1"></i>Đã Nhận Tiền &amp; Giao Shipper
+            </button>
+        </div>
+    }
+    else if (Model.OrderStatus == "CUSTOMER_RECEIVED")
+    {
+        <div class="alert alert-primary rounded-4 shadow-sm border-0 d-flex flex-wrap justify-content-between align-items-center mb-4 p-3 gap-2" style="background-color: #f1ecff !important; border-left: 5px solid #6f42c1 !important;">
+            <div>
+                <h6 class="fw-bold text-dark mb-1">
+                    <i class="bi bi-bell-fill text-primary me-2"></i>Khách hàng đã bấm xác nhận đã nhận được hàng và thanh toán cho Shipper!
+                </h6>
+                <span class="small text-secondary">Vui lòng kiểm tra lại tiền đối soát từ shipper/tài khoản và bấm xác nhận để hoàn tất quy trình bán và giao hàng.</span>
+            </div>
+            <button type="button" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#completeOrderDetailsModal">
+                <i class="bi bi-check2-circle me-1"></i>Xác Nhận Hoàn Thành Đơn &amp; Nhận Tiền
+            </button>
+        </div>
+    }
+    else if (Model.OrderStatus == "SHIPPING")
+    {
+        <div class="alert alert-info rounded-4 shadow-sm border-0 mb-4 p-3 d-flex align-items-center gap-2">
+            <i class="bi bi-truck fs-4 text-info"></i>
+            <div>
+                <strong class="text-dark">Đơn hàng đang được Shipper vận chuyển giao đến khách.</strong>
+                <div class="small text-secondary">Khi nhận được bánh và thanh toán, khách hàng sẽ bấm nút xác nhận trên tài khoản website. Thông tin xác nhận sẽ lập tức gửi ngược về hệ thống của bạn.</div>
+            </div>
+        </div>
+    }
+
+    <!-- NOTIFICATION ALERTS -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2 fs-5"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show rounded-4 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2 fs-5"></i>@TempData["WarningMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- LEFT: ITEMS TABLE -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden mb-4">
+                <div class="card-header bg-transparent border-0 pt-3 pb-2 px-4 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold text-dark mb-0">Danh Sách Sản Phẩm Đã Mua (@Model.Items.Count)</h5>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-secondary small text-uppercase">
+                            <tr>
+                                <th class="ps-4" style="width: 40px;">#</th>
+                                <th>Tên Bánh &amp; Hương Vị</th>
+                                <th>Lô Bánh &amp; HSD</th>
+                                <th>Đơn Vị</th>
+                                <th class="text-center">Số Lượng</th>
+                                <th class="text-end">Đơn Giá</th>
+                                <th class="text-end pe-4">Thành Tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ int idx = 1; }
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td class="ps-4 text-muted small">@(idx++)</td>
+                                    <td>
+                                        <div class="fw-bold text-dark">
+                                            @item.MedicineName
+                                            @if (item.IsPrescription)
+                                            {
+                                                <span class="badge bg-danger ms-1 small">Bánh Thiết Kế</span>
+                                            }
+                                        </div>
+                                        <div class="small text-muted font-monospace">@item.MedicineCode</div>
+                                        @if (!string.IsNullOrWhiteSpace(item.ActiveIngredient))
+                                        {
+                                            <div class="small text-secondary">Vị bánh: @item.ActiveIngredient</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border font-monospace">@item.BatchNumber</span>
+                                        @if (item.ExpDate != DateTime.MinValue)
+                                        {
+                                            <div class="small text-muted mt-1">HSD: @item.ExpDate.ToString("dd/MM/yyyy")</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary border-opacity-25 rounded-pill px-2 py-1">
+                                            @item.UnitName
+                                        </span>
+                                    </td>
+                                    <td class="text-center fw-bold">
+                                        @item.Quantity.ToString("N0")
+                                    </td>
+                                    <td class="text-end fw-semibold">
+                                        @item.UnitPrice.ToString("N0") đ
+                                    </td>
+                                    <td class="text-end pe-4 fw-bold text-primary fs-6">
+                                        @item.LineTotal.ToString("N0") đ
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAYMENT TRANSACTIONS -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+                <div class="card-header bg-transparent border-0 pt-3 pb-2 px-4">
+                    <h5 class="fw-bold text-dark mb-0">Lịch Sử Giao Dịch Thanh Toán</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light text-secondary small text-uppercase">
+                            <tr>
+                                <th class="ps-4">Phương Thức</th>
+                                <th>Thời Gian</th>
+                                <th>Mã Giao Dịch</th>
+                                <th class="text-end">Số Tiền</th>
+                                <th class="text-center pe-4">Trạng Thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Transactions.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-3 text-muted small">Chưa có giao dịch thanh toán</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var tr in Model.Transactions)
+                                {
+                                    <tr>
+                                        <td class="ps-4 fw-semibold text-dark">
+                                            @if (tr.PaymentMethod == "CASH")
+                                            {
+                                                <span><i class="bi bi-cash-stack text-success me-1"></i>Tiền mặt</span>
+                                            }
+                                            else if (tr.PaymentMethod == "BANK_TRANSFER")
+                                            {
+                                                <span><i class="bi bi-qr-code text-primary me-1"></i>Chuyển khoản</span>
+                                            }
+                                            else
+                                            {
+                                                <span><i class="bi bi-wallet2 text-warning me-1"></i>@tr.PaymentMethod</span>
+                                            }
+                                        </td>
+                                        <td class="small text-muted">@tr.TransactionTime.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                        <td class="small font-monospace">@(tr.TransactionCode ?? "—")</td>
+                                        <td class="text-end fw-bold text-dark">@tr.Amount.ToString("N0") đ</td>
+                                        <td class="text-center pe-4">
+                                            <span class="badge bg-success-subtle text-success px-2 py-1 rounded-pill small">@tr.Status</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: SUMMARY & CUSTOMER INFO -->
+        <div class="col-lg-4">
+            <!-- ORDER FINANCIAL SUMMARY -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-4">
+                <h5 class="fw-bold text-dark mb-3">Tóm Tắt Thanh Toán</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Tổng tiền hàng:</span>
+                    <strong class="text-dark">@Model.TotalMerchandiseAmount.ToString("N0") đ</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Giảm giá / Chiết khấu:</span>
+                    <strong class="text-danger">-@Model.DiscountAmount.ToString("N0") đ</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Phí giao hàng:</span>
+                    <strong class="text-dark">@Model.ShippingFee.ToString("N0") đ</strong>
+                </div>
+
+                <hr class="my-2 border-secondary opacity-25">
+
+                <div class="d-flex justify-content-between align-items-center py-2">
+                    <span class="fw-bold text-dark fs-6">TỔNG THANH TOÁN:</span>
+                    <span class="display-6 fw-bold text-success">@Model.FinalAmount.ToString("N0") đ</span>
+                </div>
+            </div>
+
+            <!-- CUSTOMER & ORDER INFO -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <h5 class="fw-bold text-dark mb-3">Thông Tin Chung</h5>
+                
+                <div class="mb-3">
+                    <label class="small text-muted d-block">Khách hàng</label>
+                    <span class="fw-semibold text-dark fs-6">@Model.CustomerName</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.CustomerPhone))
+                    {
+                        <div class="small text-muted font-monospace"><i class="bi bi-telephone me-1"></i>@Model.CustomerPhone</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.CustomerEmail))
+                    {
+                        <div class="small text-muted"><i class="bi bi-envelope me-1"></i>@Model.CustomerEmail</div>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <label class="small text-muted d-block">Thu ngân / Người lập đơn</label>
+                    <span class="fw-semibold text-dark">@Model.CreatorName</span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="small text-muted d-block">Thời gian tạo đơn</label>
+                    <span class="fw-semibold text-dark">@Model.OrderDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="small text-muted d-block">Kênh bán hàng</label>
+                    <span class="badge bg-light text-dark border">@Model.Channel</span>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ShippingAddress))
+                {
+                    <div class="mb-3">
+                        <label class="small text-muted d-block">Địa chỉ giao hàng</label>
+                        <span class="small text-dark">@Model.ShippingAddress</span>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.Note))
+                {
+                    <div class="mb-0">
+                        <label class="small text-muted d-block">Ghi chú</label>
+                        <div class="bg-light p-2 rounded-3 small text-secondary fst-italic">
+                            @Model.Note
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CANCEL ORDER MODAL -->
+<div class="modal fade" id="cancelOrderModal" tabindex="-1" aria-labelledby="cancelOrderModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="post" asp-action="Cancel" asp-route-id="@Model.Id">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-danger" id="cancelOrderModalLabel">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Xác Nhận Hủy Đơn Hàng
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <p class="text-secondary mb-3">
+                        Bạn có chắc chắn muốn hủy đơn hàng <strong>@Model.OrderCode</strong>?
+                    </p>
+                    <div class="alert alert-warning small rounded-3 mb-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Hệ thống sẽ <strong>tự động hoàn lại số lượng tồn kho</strong> cho các lô bánh liên quan trong đơn hàng này.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Lý do hủy đơn</label>
+                        <textarea name="reason" class="form-control rounded-3" rows="3" placeholder="Nhập lý do hủy đơn (vd: Khách đổi ý, nhập nhầm số lượng...)" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-x-circle me-1"></i>Xác Nhận Hủy
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- CONFIRM PAID AND SHIP MODAL -->
+<div class="modal fade" id="confirmPaidAndShipDetailsModal" tabindex="-1" aria-labelledby="confirmPaidAndShipDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="post" asp-action="ConfirmPaidAndShip" asp-route-id="@Model.Id">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-success" id="confirmPaidAndShipDetailsModalLabel">
+                        <i class="bi bi-cash-coin me-2"></i>Đã Nhận Tiền &amp; Giao Shipper
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <div class="alert alert-success small rounded-3 mb-3">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        Đơn hàng thanh toán qua VietQR. Sau khi bạn xác nhận, <strong>màn hình phía khách hàng sẽ tự động đóng và chuyển sang Hóa đơn điện tử</strong>.
+                    </div>
+                    <p class="text-secondary mb-3">
+                        Xác nhận bạn đã nhận đủ số tiền <strong class="text-success fs-5">@Model.FinalAmount.ToString("N0") đ</strong> và bàn giao cho Shipper?
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Tên Shipper / Đơn vị giao</label>
+                        <input type="text" name="shipperName" class="form-control rounded-3" value="Shipper Giao Bánh Tươi Nội Thành" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Số điện thoại Shipper</label>
+                        <input type="text" name="shipperPhone" class="form-control rounded-3" placeholder="09xxxxxxxx" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Ghi chú đối soát</label>
+                        <textarea name="shippingNote" class="form-control rounded-3" rows="2" placeholder="Ghi chú thêm..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold">
+                        <i class="bi bi-check2-circle me-1"></i>Xác Nhận Đã Nhận Tiền &amp; Giao Shipper
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- SHIP ORDER MODAL -->
+<div class="modal fade" id="shipOrderDetailsModal" tabindex="-1" aria-labelledby="shipOrderDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="post" asp-action="ShipOrder" asp-route-id="@Model.Id">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary" id="shipOrderDetailsModalLabel">
+                        <i class="bi bi-truck me-2"></i>Bàn Giao Cho Shipper
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <p class="text-secondary mb-3">
+                        Bàn giao đơn hàng <strong>@Model.OrderCode</strong> sang cho Shipper giao tận nơi cho khách hàng.
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Tên Shipper / Đơn vị giao</label>
+                        <input type="text" name="shipperName" class="form-control rounded-3" value="Shipper Giao Bánh Tươi Nội Thành" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Số điện thoại Shipper</label>
+                        <input type="text" name="shipperPhone" class="form-control rounded-3" placeholder="09xxxxxxxx" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Ghi chú giao hàng</label>
+                        <textarea name="shippingNote" class="form-control rounded-3" rows="2" placeholder="Ghi chú thêm..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-send-check me-1"></i>Xác Nhận Bàn Giao
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- COMPLETE ORDER MODAL -->
+<div class="modal fade" id="completeOrderDetailsModal" tabindex="-1" aria-labelledby="completeOrderDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="post" asp-action="CompleteOrder" asp-route-id="@Model.Id">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-success" id="completeOrderDetailsModalLabel">
+                        <i class="bi bi-check2-circle me-2"></i>Xác Nhận Hoàn Thành Đơn &amp; Nhận Tiền
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <div class="alert alert-success small rounded-3 mb-3">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        Khách hàng đã bấm xác nhận nhận được đơn hàng và thanh toán tiền cho Shipper.
+                    </div>
+                    <p class="text-secondary mb-3">
+                        Xác nhận hoàn thành đơn hàng <strong>@Model.OrderCode</strong> với tổng số tiền thu về là <strong class="text-success fs-5">@Model.FinalAmount.ToString("N0") đ</strong>?
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Ghi chú đối soát</label>
+                        <input type="text" name="confirmationNote" class="form-control rounded-3" value="Đã đối soát với Shipper và nhận đủ tiền" />
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-cash-stack me-1"></i>Xác Nhận Thu Đủ Tiền &amp; Hoàn Tất
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,44 @@
+[
+  {
+    "ContainingType": "OmniPharmacy.Web.Controllers.DrugInteractionApiController",
+    "Method": "CheckInteractions",
+    "RelativePath": "api/interactions/check",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "OmniPharmacy.Application.DTOs.DrugInteractionCheckRequestDto",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "OmniPharmacy.Web.Controllers.DrugInteractionApiController",
+    "Method": "CheckCurrentCart",
+    "RelativePath": "api/interactions/current-cart",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "OmniPharmacy.Web.Controllers.SearchApiController",
+    "Method": "Suggest",
+    "RelativePath": "api/search/suggest",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "keyword",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  }
+]

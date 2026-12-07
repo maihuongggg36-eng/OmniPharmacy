@@ -1,0 +1,2182 @@
+@model List<OmniPharmacy.Application.DTOs.BannerDto>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản Lý & Thiết Kế Banner";
+    bool canEdit = ViewBag.CanEdit is bool canE && canE;
+    bool canCreate = ViewBag.CanCreate is bool canC && canC;
+    bool canDelete = ViewBag.CanDelete is bool canD && canD;
+    bool canManageRbac = ViewBag.CanManageRbac is bool canR && canR;
+    var uploadedImages = ViewBag.UploadedImages as List<string> ?? new List<string>();
+}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+    /* Frame Styles */
+    .frame-modern-rounded {
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07) !important;
+    }
+    .frame-card-shadow {
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16), 0 4px 10px rgba(0, 0, 0, 0.06) !important;
+    }
+    .frame-glassmorphism {
+        backdrop-filter: blur(14px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12) !important;
+    }
+    .frame-neon-glow {
+        box-shadow: 0 0 22px rgba(232, 122, 144, 0.45), inset 0 0 12px rgba(232, 122, 144, 0.15) !important;
+    }
+    .frame-border-double {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08) !important;
+    }
+    .frame-dashed-stamp {
+        box-shadow: 0 8px 20px rgba(232, 122, 144, 0.12) !important;
+    }
+    .frame-pastel-arch {
+        box-shadow: 0 14px 32px rgba(232, 122, 144, 0.18) !important;
+    }
+    .frame-minimal-flat {
+        box-shadow: none !important;
+    }
+
+    /* Background Theme Presets */
+    .bg-pastel-pink { background: linear-gradient(135deg, #FDE8ED 0%, #FBD6E0 100%) !important; }
+    .bg-pastel-rose { background: linear-gradient(135deg, #E87A90 0%, #D6687E 100%) !important; }
+    .bg-pastel-blush { background: linear-gradient(135deg, #FDEEE9 0%, #FAD6CD 100%) !important; }
+    .bg-cream-vanilla { background: #FFF9F7 !important; }
+    .bg-gradient-mint { background: linear-gradient(110deg, #E3F1EA 0%, #D5EAE0 100%) !important; }
+    .bg-clean-white { background: #FFFFFF !important; }
+    .bg-gradient-emerald { background: linear-gradient(135deg, #0E6946 0%, #064E3B 100%) !important; }
+    .bg-gradient-ocean { background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important; }
+    .bg-gradient-purple { background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%) !important; }
+    .bg-gradient-orange { background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%) !important; }
+    .bg-gradient-red { background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%) !important; }
+    .bg-gradient-gold { background: linear-gradient(135deg, #D97706 0%, #B45309 100%) !important; }
+    .bg-dark-luxury { background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important; }
+
+    /* Visual Selection Cards */
+    .style-option-card {
+        cursor: pointer;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 0.6rem 0.8rem;
+        transition: all 0.2s ease;
+        background: #FFFFFF;
+    }
+    .style-option-card:hover {
+        border-color: #E87A90;
+        background: #FFF0F3;
+    }
+    .style-option-card.selected {
+        border-color: #D6687E;
+        background: #FDE8ED;
+        box-shadow: 0 0 0 3px rgba(232, 122, 144, 0.2);
+    }
+
+    .live-preview-container {
+        transition: all 0.25s ease;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .banner-admin-card {
+        border-radius: 16px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .banner-admin-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    .color-swatch-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid rgba(0, 0, 0, 0.16);
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        padding: 0;
+        display: inline-block;
+    }
+    .color-swatch-btn:hover {
+        transform: scale(1.18);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .gallery-thumb-card {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 2px solid #E2E8F0;
+        cursor: pointer;
+        background: #FFF9F7;
+        transition: all 0.2s ease;
+    }
+    .gallery-thumb-card:hover, .gallery-thumb-card.active-thumb {
+        border-color: #E87A90;
+        box-shadow: 0 4px 12px rgba(232, 122, 144, 0.25);
+    }
+    .gallery-thumb-card img {
+        width: 100%;
+        height: 78px;
+        object-fit: cover;
+        display: block;
+    }
+    .gallery-delete-btn {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        z-index: 3;
+    }
+
+    /* Interactive Mouse Zoom, Pan & Resize Stage in Live Preview */
+    .banner-img-stage {
+        position: relative;
+        overflow: hidden;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+    }
+    .banner-img-stage.is-dragging {
+        cursor: grabbing !important;
+    }
+    .banner-img-stage img {
+        user-select: none;
+        -webkit-user-drag: none;
+    }
+    .banner-img-toolbar {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 7;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(8px);
+        border: 1px solid #F2BAC7;
+        border-radius: 9999px;
+        padding: 3px 6px;
+        box-shadow: 0 4px 12px rgba(59, 45, 44, 0.14);
+        pointer-events: auto;
+    }
+    .banner-img-toolbar button {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: none;
+        background: #FFF0F3;
+        color: #C4536C;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .banner-img-toolbar button:hover {
+        background: #E87A90;
+        color: #FFFFFF;
+    }
+    .banner-img-resize-handle {
+        position: absolute;
+        left: 50%;
+        bottom: 5px;
+        transform: translateX(-50%);
+        z-index: 7;
+        width: 54px;
+        height: 8px;
+        border-radius: 9999px;
+        background: rgba(232, 122, 144, 0.85);
+        border: 1px solid #FFFFFF;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+        cursor: ns-resize;
+        pointer-events: auto;
+        opacity: 0.82;
+        transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .banner-img-resize-handle:hover {
+        opacity: 1;
+        transform: translateX(-50%) scaleX(1.12);
+    }
+</style>
+
+<!-- ========================================================================= -->
+<!-- HEADER & ACTIONS (PASTEL PINK & WHITE DESIGN STUDIO)                      -->
+<!-- ========================================================================= -->
+<div class="card border-0 rounded-4 bg-white card-pink-border mb-4">
+    <div class="card-body p-3 p-lg-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px; background: linear-gradient(135deg, #FDE8ED 0%, #FAD4DC 100%); border: 1.5px solid #F2BAC7; color: #D65772;">
+                <i class="bi bi-palette2 fs-4"></i>
+            </div>
+            <div>
+                <h4 class="fw-bold mb-1" style="color: #3B2D2C;">
+                    Quản Lý &amp; Thiết Kế Banner Trang Web
+                </h4>
+                <p class="small mb-0" style="color: #846B6D;">
+                    Lựa chọn bố cục banner tiệm bánh, thêm/sửa/xóa ảnh, đổi font chữ, cỡ chữ, khung viền và màu hồng phấn – trắng theo ý thích.
+                </p>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @if (canManageRbac)
+            {
+                <a asp-controller="RbacAdmin" asp-action="Index" class="btn btn-cake-outline rounded-pill px-3">
+                    <i class="bi bi-shield-check me-1"></i>Phân Quyền (RBAC)
+                </a>
+            }
+            <a asp-controller="Home" asp-action="Index" target="_blank" class="btn btn-light border rounded-pill px-3" style="border-color: #F2D2DA !important; color: #5C494A;">
+                <i class="bi bi-box-arrow-up-right me-1" style="color: #E87A90;"></i>Xem Trang Chủ
+            </a>
+            @if (canCreate)
+            {
+                <button type="button" class="btn btn-cake-pink rounded-pill px-4 shadow-sm" onclick="openCreateBannerModal()">
+                    <i class="bi bi-plus-circle me-1"></i>Thêm Banner Mới
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- BỘ LỌC NHANH THEO VỊ TRÍ HIỂN THỊ TRÊN TRANG CHỦ                          -->
+<!-- ========================================================================= -->
+<div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+    <span class="small fw-bold me-1" style="color: #5C494A;"><i class="bi bi-funnel me-1" style="color: #E87A90;"></i>Khu vực trang chủ:</span>
+    <button type="button" class="btn btn-sm btn-cake-pink rounded-pill px-3 banner-filter-btn active" onclick="filterAdminBanners('ALL', this)">Tất cả (@(Model?.Count ?? 0))</button>
+    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 banner-filter-btn" style="border-color: #F2D2DA !important; color: #5C494A;" onclick="filterAdminBanners('HOME_HERO', this)">Hero Đầu Trang</button>
+    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 banner-filter-btn" style="border-color: #F2D2DA !important; color: #5C494A;" onclick="filterAdminBanners('HOME_PROMO_GROUP', this)">Khuyến Mãi &amp; Đặt Mẫu</button>
+    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 banner-filter-btn" style="border-color: #F2D2DA !important; color: #5C494A;" onclick="filterAdminBanners('HOME_BENTO', this)">Bộ Sưu Tập Bento</button>
+    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 banner-filter-btn" style="border-color: #F2D2DA !important; color: #5C494A;" onclick="filterAdminBanners('HOME_STORY', this)">Câu Chuyện Thương Hiệu</button>
+    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 banner-filter-btn" style="border-color: #F2D2DA !important; color: #5C494A;" onclick="filterAdminBanners('HOME_NEWSLETTER', this)">Ưu Đãi Cuối Trang</button>
+    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 banner-filter-btn" style="border-color: #F2D2DA !important; color: #5C494A;" onclick="filterAdminBanners('HOME_FOLLOW_US', this)">Follow Us (4 Ảnh)</button>
+</div>
+
+<!-- ========================================================================= -->
+<!-- DANH SÁCH BANNER ĐANG QUẢN LÝ                                             -->
+<!-- ========================================================================= -->
+<div class="row g-4 mb-4" id="bannerCardsGrid">
+    @if (Model == null || !Model.Any())
+    {
+        <div class="col-12">
+            <div class="card border-0 rounded-4 bg-white card-pink-border text-center py-5">
+                <div class="card-body">
+                    <i class="bi bi-image display-4 d-block mb-3" style="color: #E87A90;"></i>
+                    <h5 class="fw-bold" style="color: #3B2D2C;">Chưa có banner nào trong hệ thống</h5>
+                    <p class="text-muted small mb-3">Bấm nút bên dưới để tạo banner đầu tiên.</p>
+                    @if (canCreate)
+                    {
+                        <button type="button" class="btn btn-cake-pink rounded-pill px-4" onclick="openCreateBannerModal()">
+                            <i class="bi bi-plus-circle me-1"></i>Tạo Banner Đầu Tiên
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var b in Model)
+        {
+            var isHero = b.Position == "HOME_HERO" || b.Position == "HERO_HOME";
+            var normalizedPos = isHero ? "HOME_HERO" : b.Position;
+            var posBadgeStyle = isHero
+                ? "background: #E87A90; color: #FFFFFF; border: 1px solid #D6687E;"
+                : b.Position == "HOME_PROMO"
+                    ? "background: #FDE8ED; color: #C4536C; border: 1px solid #F5BAC7;"
+                    : b.Position == "HOME_BENTO"
+                        ? "background: #FFF0F3; color: #9F3E56; border: 1px solid #F4B9C6;"
+                        : b.Position == "HOME_STORY"
+                            ? "background: #FFF7F5; color: #7E4E4B; border: 1px solid #EAC7BE;"
+                            : b.Position == "HOME_NEWSLETTER"
+                                ? "background: #FDE8ED; color: #B8425E; border: 1px solid #E87A90;"
+                                : b.Position == "HOME_FOLLOW_US"
+                                    ? "background: #FFF0F6; color: #C4536C; border: 1px solid #F2BAC7;"
+                                    : "background: #FFFFFF; color: #C4536C; border: 1.5px solid #F0B6C2;";
+            var posLabel = isHero ? "Banner Chính (Hero Bánh)"
+                : b.Position == "HOME_PROMO" ? "Banner Khuyến Mãi"
+                : b.Position == "HOME_BENTO" ? "Thẻ Bento Trang Chủ"
+                : b.Position == "HOME_STORY" ? "Banner Câu Chuyện Thương Hiệu"
+                : b.Position == "HOME_NEWSLETTER" ? "Banner Ưu Đãi Cuối Trang"
+                : b.Position == "HOME_FOLLOW_US" ? "Follow Us (4 Ảnh Cuối Trang)"
+                : "Banner Đặt Bánh Theo Mẫu";
+
+            var bgVal = string.IsNullOrWhiteSpace(b.BgColor) ? "pastel-pink" : b.BgColor;
+            var isCustomBg = bgVal.StartsWith("#") || bgVal.StartsWith("rgb") || bgVal.StartsWith("linear");
+            var bgClass = isCustomBg ? "" : "bg-" + bgVal;
+            var customBgStyle = isCustomBg ? $"background: {bgVal} !important;" : "";
+
+            var frameClass = "frame-" + (string.IsNullOrWhiteSpace(b.FrameStyle) ? "modern-rounded" : b.FrameStyle);
+            var bRadius = b.BorderRadius >= 0 ? b.BorderRadius : 22;
+            var bWidth = b.BorderWidth >= 0 ? b.BorderWidth : 1;
+            var bStyle = string.IsNullOrWhiteSpace(b.BorderStyle) ? "solid" : b.BorderStyle;
+            var bColor = string.IsNullOrWhiteSpace(b.BorderColor) ? "#F4E3DF" : b.BorderColor;
+            var borderCss = bStyle == "none" || bWidth == 0 ? "border: none;" : $"border: {bWidth}px {bStyle} {bColor};";
+
+            var fontCss = $"font-family: '{(string.IsNullOrWhiteSpace(b.FontFamily) ? "Playfair Display" : b.FontFamily)}', sans-serif;";
+            var textAlign = string.IsNullOrWhiteSpace(b.TextAlign) ? "left" : b.TextAlign;
+
+            var textColor = string.IsNullOrWhiteSpace(b.TextColor) ? "#3B2D2C" : b.TextColor;
+            var subColor = string.IsNullOrWhiteSpace(b.SubtitleColor) ? "#E87A90" : b.SubtitleColor;
+            var descColor = string.IsNullOrWhiteSpace(b.DescriptionColor) ? "#7A6967" : b.DescriptionColor;
+            var btnBg = string.IsNullOrWhiteSpace(b.ButtonBgColor) ? "#E87A90" : b.ButtonBgColor;
+            var btnText = string.IsNullOrWhiteSpace(b.ButtonTextColor) ? "#FFFFFF" : b.ButtonTextColor;
+
+            var imgHeight = b.ImageHeight > 0 ? b.ImageHeight : 180;
+            var imgFit = string.IsNullOrWhiteSpace(b.ImageFit) ? "cover" : b.ImageFit;
+            var hasImage = !string.IsNullOrWhiteSpace(b.ImageUrl);
+            var isBgCover = hasImage && (b.ImagePosition == "background" || b.LayoutType == "full_overlay");
+            var isImageLeft = hasImage && b.ImagePosition == "left";
+            var isPanorama = b.LayoutType == "panorama_medical";
+
+            var imgShapeCss = (b.ImageShape ?? "rounded") switch
+            {
+                "arch" => "border-radius: 160px 160px 18px 18px;",
+                "circle" => "border-radius: 50%;",
+                "pill" => "border-radius: 999px;",
+                "square" => "border-radius: 0px;",
+                _ => "border-radius: 14px;"
+            };
+
+            var scaledTitleSize = Math.Clamp((int)Math.Round((b.TitleFontSize > 0 ? b.TitleFontSize : 36) * 0.48), 14, 26);
+            var imgZoomPct = b.ImageZoom > 0 ? Math.Clamp(b.ImageZoom, 40, 350) : 100;
+            var imgZoomScale = (imgZoomPct / 100.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            var imgOffX = Math.Clamp(b.ImageOffsetX, -100, 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            var imgOffY = Math.Clamp(b.ImageOffsetY, -100, 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            var cardImgTransform = $"translate({imgOffX}%, {imgOffY}%) scale({imgZoomScale})";
+
+            <div class="col-12 col-lg-6 banner-card-col" id="banner-card-@b.Id" data-position="@normalizedPos">
+                <div class="card border-0 rounded-4 h-100 overflow-hidden bg-white card-pink-border banner-admin-card">
+                    <!-- KHUNG MÔ PHỎNG HIỂN THỊ THỰC TẾ -->
+                    <div class="p-4 position-relative @bgClass @frameClass m-2 overflow-hidden"
+                         style="min-height: 245px; border-radius: @(bRadius)px !important; @borderCss @fontCss @customBgStyle">
+                        @if (isBgCover)
+                        {
+                            <img src="@b.ImageUrl" alt="@b.Title"
+                                 style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: @imgFit; transform: @cardImgTransform; transform-origin: center center; z-index: 0; pointer-events: none;"
+                                 onerror="this.style.display='none';" />
+                            <div style="position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0.50), rgba(0,0,0,0.52)); z-index: 1; pointer-events: none;"></div>
+                        }
+
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1 position-relative" style="z-index: 2;">
+                            <div class="d-flex gap-1 align-items-center flex-wrap">
+                                <span class="badge rounded-pill px-2-5 py-1 fw-semibold" style="font-size: 0.7rem; @posBadgeStyle">@posLabel</span>
+                                <span class="badge bg-white rounded-pill px-2-5 py-1 fw-semibold" style="font-size: 0.68rem; color: #5C494A; border: 1px solid #F3D5DD;">
+                                    @(isPanorama ? "Đại Banner Hương Cake" : b.LayoutType == "full_overlay" ? "Tràn Nền" : "Hai Cột Hiện Đại")
+                                </span>
+                            </div>
+                            <span class="badge rounded-pill px-2-5 py-1 fw-semibold" id="badge-status-@b.Id"
+                                  style="@(b.IsActive ? "background: #FFFFFF; color: #C4536C; border: 1px solid #F2BAC7;" : "background: #F8FAFC; color: #94A3B8; border: 1px solid #E2E8F0;") font-size: 0.7rem;">
+                                @(b.IsActive ? "Đang hiển thị" : "Đang ẩn")
+                            </span>
+                        </div>
+
+                        <div class="row align-items-center g-3 pb-4 position-relative @(isImageLeft ? "flex-row-reverse" : "")" style="z-index: 2;">
+                            <div class="@(hasImage && !isBgCover ? "col-7" : "col-12")" style="text-align: @textAlign;">
+                                @if (!string.IsNullOrWhiteSpace(b.BadgeText))
+                                {
+                                    <span class="badge rounded-pill px-2 py-1 mb-2 fw-bold" style="font-size: 0.66rem; background-color: @btnBg; color: @btnText;">
+                                        @b.BadgeText
+                                    </span>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(b.Subtitle))
+                                {
+                                    <div class="fw-bold text-uppercase mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em; color: @subColor;">
+                                        @b.Subtitle
+                                    </div>
+                                }
+
+                                <h5 class="fw-bold mb-2" style="line-height: 1.25; font-size: @(scaledTitleSize)px; color: @textColor;">
+                                    @b.Title
+                                </h5>
+
+                                @if (!string.IsNullOrWhiteSpace(b.Description))
+                                {
+                                    <p class="small mb-3" style="font-size: 0.76rem; color: @descColor; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                        @b.Description
+                                    </p>
+                                }
+
+                                <div class="d-flex align-items-center gap-2 @(textAlign == "center" ? "justify-content-center" : textAlign == "right" ? "justify-content-end" : "")">
+                                    <span class="btn btn-sm fw-bold rounded-pill px-3 py-1" style="font-size: 0.74rem; background-color: @btnBg; color: @btnText; border: none;">
+                                        @(string.IsNullOrWhiteSpace(b.ButtonText) ? "Xem Chi Tiết" : b.ButtonText) &rarr;
+                                    </span>
+                                </div>
+                            </div>
+
+                            @if (hasImage && !isBgCover)
+                            {
+                                <div class="col-5 text-center">
+                                    <div class="mx-auto overflow-hidden shadow-xs bg-white bg-opacity-50 d-flex align-items-center justify-content-center"
+                                         style="height: @(Math.Min(imgHeight, 145))px; width: @(b.ImageWidth > 0 ? b.ImageWidth : 100)%; border: 2px solid rgba(255,255,255,0.75); @imgShapeCss">
+                                        <img src="@b.ImageUrl" alt="@b.Title"
+                                             style="height: 100%; width: 100%; object-fit: @imgFit; @imgShapeCss transform: @cardImgTransform; transform-origin: center center;"
+                                             onerror="this.style.display='none';" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- THÔNG SỐ CHI TIẾT (PASTEL PINK & WHITE BAR) -->
+                        <div class="position-absolute bottom-0 start-0 end-0 px-3 py-1 d-flex flex-wrap gap-2 align-items-center"
+                             style="font-size: 0.65rem; background: rgba(255, 255, 255, 0.90); color: #7C5A62; border-top: 1px solid rgba(232, 122, 144, 0.22); backdrop-filter: blur(6px); z-index: 3;">
+                            <span class="badge rounded-pill fw-semibold" style="background: #FFF0F3; color: #B04961; border: 1px solid #F6D0D9;"><i class="bi bi-fonts me-1"></i>@b.FontFamily (@(b.TitleFontSize)px)</span>
+                            <span class="badge rounded-pill fw-semibold" style="background: #FFFFFF; color: #7C5A62; border: 1px solid #F2D7DF;"><i class="bi bi-bounding-box me-1"></i>Bo @(bRadius)px / Viền @(bWidth)px</span>
+                            <span class="badge rounded-pill fw-semibold" style="background: #FFFFFF; color: #7C5A62; border: 1px solid #F2D7DF;"><i class="bi bi-arrows-fullscreen me-1"></i>@(b.BannerHeight)px (@b.BannerWidth)</span>
+                            <span class="badge rounded-pill fw-semibold" style="background: #FFF0F3; color: #B04961; border: 1px solid #F6D0D9;"><i class="bi bi-image me-1"></i>@(hasImage ? $"{imgHeight}px ({b.ImageWidth}% • {imgZoomPct}%)" : "Không ảnh")</span>
+                        </div>
+                    </div>
+
+                    <!-- THANH ĐIỀU KHIỂN (WHITE & PASTEL PINK BUTTONS) -->
+                    <div class="card-body p-3 bg-white d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-top: 1px solid #F8DFE5;">
+                        <div class="small" style="color: #846B6D;">
+                            <i class="bi bi-sort-numeric-down me-1" style="color: #E87A90;"></i>Thứ tự: <strong style="color: #3B2D2C;">@b.DisplayOrder</strong>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (canEdit)
+                            {
+                                <button type="button" class="btn btn-sm btn-light border rounded-pill px-3" style="border-color: #F2D2DA !important; color: #5C494A;" onclick="toggleBannerStatus('@b.Id')" title="Bật / Tắt hiển thị">
+                                    <i class="bi @(b.IsActive ? "bi-eye-slash" : "bi-eye") me-1" style="color: #E87A90;"></i>@(b.IsActive ? "Ẩn" : "Hiện")
+                                </button>
+                                <button type="button" class="btn btn-sm btn-cake-pink rounded-pill px-3" onclick="openEditBannerModal('@b.Id')">
+                                    <i class="bi bi-pencil-square me-1"></i>Sửa Thiết Kế &amp; Bố Cục
+                                </button>
+                            }
+                            @if (canDelete)
+                            {
+                                <button type="button" class="btn btn-sm btn-cake-outline rounded-pill px-2" onclick="deleteBanner('@b.Id', @Json.Serialize(b.Title))" title="Xóa banner">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL STUDIO THIẾT KẾ & CHỈNH SỬA BANNER TOÀN DIỆN + LIVE PREVIEW         -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="editBannerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" style="max-width: 1240px;">
+        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+            <div class="modal-header px-4 py-3" style="background: linear-gradient(135deg, #FFF5F7 0%, #FDE8ED 100%); border-bottom: 1px solid #F5D5DD;">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle text-white p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: linear-gradient(135deg, #F0859B 0%, #E87A90 100%);">
+                        <i class="bi bi-palette-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="bannerModalTitle" style="color: #3B2D2C;">Studio Thiết Kế &amp; Chỉnh Sửa Banner</h5>
+                        <div class="small" style="color: #846B6D;">Tùy chỉnh trọn vẹn hình ảnh, font chữ, cỡ chữ, màu chữ, màu nền, khung viền và kích thước trực quan theo thời gian thực.</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <input type="hidden" id="bannerEditId" />
+                <div class="row g-4">
+                    <!-- CỘT TRÁI: 6 TAB CHỈNH SỬA -->
+                    <div class="col-lg-6">
+                        <ul class="nav nav-pills nav-fill p-1 rounded-3 mb-3 flex-wrap" id="bannerTabs" role="tablist" style="background: #FFF5F7; border: 1px solid #F5D5DD;">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active py-2 small fw-semibold" id="tab-layout-link" data-bs-toggle="pill" data-bs-target="#tab-layout" type="button" role="tab">
+                                    <i class="bi bi-grid-1x2 me-1"></i>1. Bố cục &amp; Cỡ
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-2 small fw-semibold" id="tab-content-link" data-bs-toggle="pill" data-bs-target="#tab-content" type="button" role="tab">
+                                    <i class="bi bi-file-text me-1"></i>2. Nội dung
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-2 small fw-semibold" id="tab-image-link" data-bs-toggle="pill" data-bs-target="#tab-image" type="button" role="tab">
+                                    <i class="bi bi-image me-1"></i>3. Hình ảnh
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-2 small fw-semibold" id="tab-font-link" data-bs-toggle="pill" data-bs-target="#tab-font" type="button" role="tab">
+                                    <i class="bi bi-fonts me-1"></i>4. Font &amp; Cỡ chữ
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-2 small fw-semibold" id="tab-frame-link" data-bs-toggle="pill" data-bs-target="#tab-frame" type="button" role="tab">
+                                    <i class="bi bi-palette me-1"></i>5. Khung &amp; Nền
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-2 small fw-semibold" id="tab-position-link" data-bs-toggle="pill" data-bs-target="#tab-position" type="button" role="tab">
+                                    <i class="bi bi-sliders me-1"></i>6. Vị trí
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content pt-1">
+                            <!-- TAB 1: BỐ CỤC & KÍCH THƯỚC KHUNG BANNER -->
+                            <div class="tab-pane fade show active" id="tab-layout" role="tabpanel">
+                                <label class="form-label fw-bold small text-dark mb-2">
+                                    <i class="bi bi-grid-1x2 text-primary me-1"></i>Chọn Mẫu Bố Cục (Layout):
+                                </label>
+                                <input type="hidden" id="bannerLayoutTypeInput" value="split_modern" />
+
+                                <div class="d-flex flex-column gap-2 mb-3">
+                                    <div class="style-option-card layout-card selected p-2-5" id="layoutCardSplit" onclick="selectLayout('split_modern', this)">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-layout-split text-success fs-4"></i>
+                                            <div class="flex-grow-1">
+                                                <strong class="small text-dark">Hai Cột Chia Đôi Hiện Đại</strong>
+                                                <div class="text-muted" style="font-size: 0.72rem;">Chữ + nút bên một phía, hình ảnh bánh (vòm / tròn / bo góc) bên còn lại.</div>
+                                            </div>
+                                            <i class="bi bi-check-circle-fill text-success fs-5 layout-check"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="style-option-card layout-card p-2-5" id="layoutCardPanorama" onclick="selectLayout('panorama_medical', this)">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-cake2 text-warning fs-4"></i>
+                                            <div class="flex-grow-1">
+                                                <strong class="small text-dark">Đại Banner Tiệm Bánh Toàn Cảnh</strong>
+                                                <div class="text-muted" style="font-size: 0.72rem;">Kèm 4 thẻ ruy băng cam kết (Bánh mới, Ít ngọt, Bơ Pháp, Tận nơi) và nút Hotline.</div>
+                                            </div>
+                                            <i class="bi bi-circle text-muted fs-5 layout-check"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="style-option-card layout-card p-2-5" id="layoutCardFull" onclick="selectLayout('full_overlay', this)">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-image-fill text-primary fs-4"></i>
+                                            <div class="flex-grow-1">
+                                                <strong class="small text-dark">Tràn Nền Toàn Khung (Full Overlay)</strong>
+                                                <div class="text-muted" style="font-size: 0.72rem;">Ảnh phủ trọn vẹn chiều ngang banner kết hợp lớp phủ chữ nổi bật.</div>
+                                            </div>
+                                            <i class="bi bi-circle text-muted fs-5 layout-check"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- KÍCH THƯỚC KHUNG BANNER -->
+                                <div class="p-3 rounded-3 border bg-light">
+                                    <label class="form-label fw-bold small text-dark mb-2">
+                                        <i class="bi bi-arrows-fullscreen text-danger me-1"></i>Kích Thước Tổng Thể Banner Trên Trang Chủ:
+                                    </label>
+
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="small fw-semibold">Chiều cao khung Banner:</span>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <input type="number" id="bannerHeightNumber" class="form-control form-control-sm text-center font-monospace" style="width: 72px;" min="180" max="680" value="380" oninput="setBannerHeight(this.value)" />
+                                                <span class="small text-muted">px</span>
+                                            </div>
+                                        </div>
+                                        <input type="range" class="form-range mb-2" id="bannerHeightSlider" min="180" max="680" step="10" value="380" oninput="setBannerHeight(this.value)" />
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-0" onclick="setBannerHeight(240)">240px (Gọn)</button>
+                                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-0" onclick="setBannerHeight(320)">320px (Vừa)</button>
+                                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-0" onclick="setBannerHeight(400)">400px (Chuẩn Hero)</button>
+                                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-0" onclick="setBannerHeight(500)">500px (Lớn)</button>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="small fw-semibold d-block mb-1">Chiều rộng khung hiển thị (Container Width):</label>
+                                        <input type="hidden" id="bannerWidthInput" value="100%" />
+                                        <div class="btn-group btn-group-sm w-100" role="group">
+                                            <button type="button" class="btn btn-outline-dark banner-width-btn active" onclick="setBannerWidth('100%', this)">100% (Toàn khung)</button>
+                                            <button type="button" class="btn btn-outline-dark banner-width-btn" onclick="setBannerWidth('90%', this)">90% (Thoáng)</button>
+                                            <button type="button" class="btn btn-outline-dark banner-width-btn" onclick="setBannerWidth('80%', this)">80% (Vừa)</button>
+                                            <button type="button" class="btn btn-outline-dark banner-width-btn" onclick="setBannerWidth('70%', this)">70% (Gọn giữa)</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB 2: NỘI DUNG CHỮ -->
+                            <div class="tab-pane fade" id="tab-content" role="tabpanel">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold small">Tiêu đề chính của Banner <span class="text-danger">*</span></label>
+                                    <input type="text" id="bannerTitleInput" class="form-control" placeholder="vd: Hương Vị Ngọt Ngào — Nướng Mới Mỗi Ngày" oninput="updateLivePreview()" required />
+                                </div>
+
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold small">Chữ nhãn nổi bật (Badge)</label>
+                                        <input type="text" id="bannerBadgeInput" class="form-control" placeholder="vd: ƯU ĐÃI 20% HÔM NAY" oninput="updateLivePreview()" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold small">Dòng phụ đề (Subtitle)</label>
+                                        <input type="text" id="bannerSubtitleInput" class="form-control" placeholder="vd: TIỆM BÁNH HƯƠNG CAKE PATISSERIE" oninput="updateLivePreview()" />
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold small">Đoạn văn bản mô tả</label>
+                                    <textarea id="bannerDescInput" class="form-control" rows="3" placeholder="vd: Bánh tươi nướng mới mỗi ngày từ 100% bơ sữa nhập khẩu Pháp & New Zealand..." oninput="updateLivePreview()"></textarea>
+                                </div>
+
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold small">Chữ trên nút bấm (Button)</label>
+                                        <input type="text" id="bannerButtonInput" class="form-control" placeholder="vd: Khám Phá Menu Bánh" oninput="updateLivePreview()" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold small">Đường dẫn khi click (URL)</label>
+                                        <input type="text" id="bannerTargetUrlInput" class="form-control font-monospace" placeholder="vd: #bestSellingSection" oninput="updateLivePreview()" />
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <span class="small text-muted me-1">Điền nhanh URL:</span>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="document.getElementById('bannerTargetUrlInput').value='/Home/Search';">Toàn Bộ Menu (/Home/Search)</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="document.getElementById('bannerTargetUrlInput').value='/danh-muc/banh-kem-sinh-nhat';">Bánh Kem Sinh Nhật</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="document.getElementById('bannerTargetUrlInput').value='/danh-muc/banh-mi-pastry';">Bánh Mì &amp; Pastry</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="document.getElementById('bannerTargetUrlInput').value='/Home/CustomOrder';">Đặt Bánh Theo Mẫu</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="document.getElementById('bannerTargetUrlInput').value='/trang/gioi-thieu-huong-cake';">Giới Thiệu</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="document.getElementById('bannerTargetUrlInput').value='/Home/Articles';">Cẩm Nang Bánh</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="document.getElementById('bannerTargetUrlInput').value='/Home/MyOrders';">Đơn Hàng Của Tôi</button>
+                                </div>
+                            </div>
+
+                            <!-- TAB 3: QUẢN LÝ HÌNH ẢNH (THÊM, SỬA, XÓA ẢNH, CỠ & KHUNG ẢNH) -->
+                            <div class="tab-pane fade" id="tab-image" role="tabpanel">
+                                <!-- THÊM ẢNH TỪ MÁY TÍNH -->
+                                <div class="p-3 bg-light rounded-3 border mb-3">
+                                    <label class="form-label fw-bold small text-dark d-flex align-items-center gap-1 mb-2">
+                                        <i class="bi bi-cloud-arrow-up-fill text-primary"></i>
+                                        <span>Thêm ảnh mới từ máy tính (PNG, JPG, WEBP, SVG, GIF)</span>
+                                    </label>
+                                    <div class="input-group input-group-sm mb-1">
+                                        <input type="file" id="bannerImageFileInput" class="form-control" accept="image/*" onchange="uploadBannerImage(this)" />
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.72rem;">
+                                        <span>Tối đa 10MB. Ảnh tải lên sẽ lưu vào thư viện và áp dụng ngay.</span>
+                                        <span id="uploadStatusBadge"></span>
+                                    </div>
+                                </div>
+
+                                <!-- SỬA / XÓA ĐƯỜNG DẪN ẢNH CỦA BANNER -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label class="form-label fw-semibold small mb-0">Đường dẫn ảnh đang dùng (Sửa URL hoặc Xóa ảnh)</label>
+                                        <button type="button" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-0 fw-semibold" onclick="clearBannerImage()">
+                                            <i class="bi bi-trash me-1"></i>Xóa ảnh khỏi banner này
+                                        </button>
+                                    </div>
+                                    <input type="text" id="bannerImageUrlInput" class="form-control form-control-sm font-monospace" placeholder="Để trống nếu muốn banner chỉ hiển thị chữ..." oninput="onManualImageUrlInput()" />
+                                </div>
+
+                                <!-- THƯ VIỆN ẢNH BANNER (CHỌN NHANH / XÓA FILE ĐÃ UPLOAD) -->
+                                <div class="p-2-5 rounded-3 border bg-white mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="small fw-bold text-dark"><i class="bi bi-images text-danger me-1"></i>Thư viện ảnh (Bấm để chọn • Bấm thùng rác để xóa file)</span>
+                                    </div>
+                                    <div class="row g-2" id="bannerGalleryContainer" style="max-height: 185px; overflow-y: auto;">
+                                        <!-- Rendered via JS -->
+                                    </div>
+                                </div>
+
+                                <!-- KÍCH THƯỚC & KHUNG HÌNH ẢNH -->
+                                <div class="p-3 rounded-3 border bg-light">
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-6">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <label class="small fw-bold mb-0">Chiều cao ảnh:</label>
+                                                <span class="badge bg-danger" id="imageHeightValue">240px</span>
+                                            </div>
+                                            <input type="range" class="form-range" id="imageHeightSlider" min="80" max="460" step="10" value="240" oninput="setImageHeight(this.value)" />
+                                            <input type="hidden" id="bannerImageHeightInput" value="240" />
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <label class="small fw-bold mb-0">Độ rộng ảnh (%):</label>
+                                                <span class="badge bg-primary" id="imageWidthValue">100%</span>
+                                            </div>
+                                            <input type="range" class="form-range" id="imageWidthSlider" min="30" max="100" step="5" value="100" oninput="setImageWidth(this.value)" />
+                                            <input type="hidden" id="bannerImageWidthInput" value="100" />
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex flex-wrap gap-1 mb-2">
+                                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 size-preset-btn" onclick="setImageHeight(140)">140px</button>
+                                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 size-preset-btn" onclick="setImageHeight(200)">200px</button>
+                                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 size-preset-btn" onclick="setImageHeight(260)">260px</button>
+                                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 size-preset-btn" onclick="setImageHeight(320)">320px</button>
+                                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 size-preset-btn" onclick="setImageHeight(400)">400px</button>
+                                    </div>
+
+                                    <!-- ZOOM & DI CHUYỂN VỊ TRÍ ẢNH BẰNG CHUỘT / THANH KÉO -->
+                                    <div class="mb-2 pt-2 border-top">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label class="small fw-bold mb-0"><i class="bi bi-zoom-in text-danger me-1"></i>Phóng to / Thu nhỏ ảnh (Zoom):</label>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="badge bg-danger" id="imageZoomValue">100%</span>
+                                                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="resetBannerImageTransform()" title="Đặt lại căn giữa 100%">
+                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <input type="range" class="form-range mb-1" id="imageZoomSlider" min="40" max="350" step="5" value="100" oninput="setImageZoom(this.value)" />
+                                        <div class="d-flex flex-wrap gap-1 mb-2">
+                                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 zoom-preset-btn" onclick="setImageZoom(75)">75%</button>
+                                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 zoom-preset-btn" onclick="setImageZoom(100)">100%</button>
+                                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 zoom-preset-btn" onclick="setImageZoom(125)">125%</button>
+                                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 zoom-preset-btn" onclick="setImageZoom(150)">150%</button>
+                                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 zoom-preset-btn" onclick="setImageZoom(200)">200%</button>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <label class="small fw-semibold mb-0">Dịch trái / phải:</label>
+                                                    <span class="badge bg-secondary" id="imageOffsetXValue">0%</span>
+                                                </div>
+                                                <input type="range" class="form-range" id="imageOffsetXSlider" min="-100" max="100" step="1" value="0" oninput="setImageOffset(this.value, null)" />
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <label class="small fw-semibold mb-0">Dịch lên / xuống:</label>
+                                                    <span class="badge bg-secondary" id="imageOffsetYValue">0%</span>
+                                                </div>
+                                                <input type="range" class="form-range" id="imageOffsetYSlider" min="-100" max="100" step="1" value="0" oninput="setImageOffset(null, this.value)" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- KHUNG HÌNH ẢNH -->
+                                    <div class="mb-2 pt-2 border-top">
+                                        <label class="small fw-bold d-block mb-1"><i class="bi bi-bounding-box-circles text-danger me-1"></i>Khung hình ảnh (Image Frame):</label>
+                                        <input type="hidden" id="bannerImageShapeInput" value="rounded" />
+                                        <div class="btn-group btn-group-sm w-100 flex-wrap">
+                                            <button type="button" class="btn btn-outline-dark img-shape-btn active" onclick="setImageShape('rounded', this)">Bo góc</button>
+                                            <button type="button" class="btn btn-outline-dark img-shape-btn" onclick="setImageShape('arch', this)">Vòm Pastel</button>
+                                            <button type="button" class="btn btn-outline-dark img-shape-btn" onclick="setImageShape('circle', this)">Hình tròn</button>
+                                            <button type="button" class="btn btn-outline-dark img-shape-btn" onclick="setImageShape('pill', this)">Con nhộng</button>
+                                            <button type="button" class="btn btn-outline-dark img-shape-btn" onclick="setImageShape('square', this)">Vuông</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-2 pt-2 border-top">
+                                        <div class="col-6">
+                                            <label class="small fw-semibold d-block mb-1">Vừa khung (Object Fit):</label>
+                                            <input type="hidden" id="bannerImageFitInput" value="cover" />
+                                            <div class="btn-group btn-group-sm w-100">
+                                                <button type="button" class="btn btn-outline-dark fit-btn" id="btnFitContain" onclick="setImageFit('contain')">Chứa vừa</button>
+                                                <button type="button" class="btn btn-dark active fit-btn" id="btnFitCover" onclick="setImageFit('cover')">Lấp đầy</button>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="small fw-semibold d-block mb-1">Vị trí đặt ảnh:</label>
+                                            <input type="hidden" id="bannerImagePositionInput" value="side" />
+                                            <div class="btn-group btn-group-sm w-100">
+                                                <button type="button" class="btn btn-outline-primary pos-btn" id="btnPosLeft" onclick="setImagePosition('left')">Trái</button>
+                                                <button type="button" class="btn btn-primary active pos-btn" id="btnPosSide" onclick="setImagePosition('side')">Phải</button>
+                                                <button type="button" class="btn btn-outline-primary pos-btn" id="btnPosBg" onclick="setImagePosition('background')">Nền</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB 4: FONT CHỮ, CỠ CHỮ, CANH LỀ & MÀU CHỮ -->
+                            <div class="tab-pane fade" id="tab-font" role="tabpanel">
+                                <label class="form-label fw-bold small text-dark mb-2">
+                                    <i class="bi bi-fonts text-primary me-1"></i>Đổi Font chữ cho Banner:
+                                </label>
+                                <input type="hidden" id="bannerFontInput" value="Playfair Display" />
+
+                                <select id="bannerFontSelect" class="form-select form-select-sm mb-3 fw-semibold" onchange="selectFontByName(this.value)">
+                                    <option value="Playfair Display" style="font-family: 'Playfair Display', serif;">Playfair Display (Nghệ thuật cao cấp - Serif)</option>
+                                    <option value="Plus Jakarta Sans" style="font-family: 'Plus Jakarta Sans', sans-serif;">Plus Jakarta Sans (Hiện đại thanh lịch)</option>
+                                    <option value="Be Vietnam Pro" style="font-family: 'Be Vietnam Pro', sans-serif;">Be Vietnam Pro (Chuẩn tiếng Việt hiện đại)</option>
+                                    <option value="Montserrat" style="font-family: 'Montserrat', sans-serif;">Montserrat (Nét đậm phong cách thương hiệu)</option>
+                                    <option value="Inter" style="font-family: 'Inter', sans-serif;">Inter (Tối giản, sắc nét)</option>
+                                    <option value="Nunito" style="font-family: 'Nunito', sans-serif;">Nunito (Mềm mại, dễ thương)</option>
+                                    <option value="Merriweather" style="font-family: 'Merriweather', serif;">Merriweather (Cổ điển, trang nhã)</option>
+                                    <option value="Lora" style="font-family: 'Lora', serif;">Lora (Thơ mộng, tiệm bánh Âu)</option>
+                                    <option value="Roboto" style="font-family: 'Roboto', sans-serif;">Roboto (Rõ ràng, cân đối)</option>
+                                </select>
+
+                                <!-- CỠ CHỮ & CANH LỀ -->
+                                <div class="p-3 bg-light rounded-3 border mb-3">
+                                    <h6 class="fw-bold small text-dark mb-2"><i class="bi bi-type text-primary me-1"></i>Tùy Chỉnh Cỡ Chữ (px) &amp; Canh Lề:</h6>
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-12">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <label class="small fw-semibold">Cỡ chữ Tiêu đề chính:</label>
+                                                <div class="d-flex align-items-center gap-1">
+                                                    <input type="number" id="titleFontSizeNumber" class="form-control form-control-sm text-center font-monospace" style="width: 68px;" min="16" max="72" value="40" oninput="setFontSize('title', this.value)" />
+                                                    <span class="small text-muted">px</span>
+                                                </div>
+                                            </div>
+                                            <input type="range" class="form-range" id="titleFontSizeSlider" min="16" max="72" step="1" value="40" oninput="setFontSize('title', this.value)" />
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <label class="small fw-semibold">Cỡ chữ Phụ đề:</label>
+                                                <span class="badge bg-secondary" id="subFontSizeLabel">14px</span>
+                                            </div>
+                                            <input type="range" class="form-range" id="subFontSizeSlider" min="10" max="32" step="1" value="14" oninput="setFontSize('sub', this.value)" />
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <label class="small fw-semibold">Cỡ chữ Mô tả:</label>
+                                                <span class="badge bg-secondary" id="descFontSizeLabel">14px</span>
+                                            </div>
+                                            <input type="range" class="form-range" id="descFontSizeSlider" min="10" max="24" step="1" value="14" oninput="setFontSize('desc', this.value)" />
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                        <span class="small fw-semibold">Canh lề chữ:</span>
+                                        <input type="hidden" id="bannerTextAlignInput" value="left" />
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-dark align-btn active" onclick="setTextAlign('left', this)"><i class="bi bi-text-left me-1"></i>Trái</button>
+                                            <button type="button" class="btn btn-outline-dark align-btn" onclick="setTextAlign('center', this)"><i class="bi bi-text-center me-1"></i>Giữa</button>
+                                            <button type="button" class="btn btn-outline-dark align-btn" onclick="setTextAlign('right', this)"><i class="bi bi-text-right me-1"></i>Phải</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- TÙY CHỈNH MÀU CHỮ & NÚT BẤM -->
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-palette-fill text-danger me-1"></i>Tùy Chỉnh Màu Chữ &amp; Nút Bấm:</h6>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label class="small fw-semibold d-block mb-1">Màu Tiêu đề chính:</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="color" id="bannerTextColorPicker" class="form-control form-control-color" value="#3B2D2C" oninput="setTextColor(this.value)" />
+                                                <input type="text" id="bannerTextColorInput" class="form-control font-monospace" value="#3B2D2C" oninput="setTextColor(this.value)" />
+                                            </div>
+                                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                                <button type="button" class="color-swatch-btn" style="background:#3B2D2C;" onclick="setTextColor('#3B2D2C')" title="Nâu Socola"></button>
+                                                <button type="button" class="color-swatch-btn" style="background:#FFFFFF;" onclick="setTextColor('#FFFFFF')" title="Trắng"></button>
+                                                <button type="button" class="color-swatch-btn" style="background:#D6687E;" onclick="setTextColor('#D6687E')" title="Hồng Đậm"></button>
+                                                <button type="button" class="color-swatch-btn" style="background:#1F3D2F;" onclick="setTextColor('#1F3D2F')" title="Xanh Rừng"></button>
+                                                <button type="button" class="color-swatch-btn" style="background:#FBBF24;" onclick="setTextColor('#FBBF24')" title="Vàng Kim"></button>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="small fw-semibold d-block mb-1">Màu Phụ đề:</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="color" id="bannerSubColorPicker" class="form-control form-control-color" value="#E87A90" oninput="setSubtitleColor(this.value)" />
+                                                <input type="text" id="bannerSubtitleColorInput" class="form-control font-monospace" value="#E87A90" oninput="setSubtitleColor(this.value)" />
+                                            </div>
+                                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                                <button type="button" class="color-swatch-btn" style="background:#E87A90;" onclick="setSubtitleColor('#E87A90')" title="Hồng Pastel"></button>
+                                                <button type="button" class="color-swatch-btn" style="background:#FDE68A;" onclick="setSubtitleColor('#FDE68A')" title="Vàng Nhạt"></button>
+                                                <button type="button" class="color-swatch-btn" style="background:#2C5743;" onclick="setSubtitleColor('#2C5743')" title="Bạc Hà Đậm"></button>
+                                                <button type="button" class="color-swatch-btn" style="background:#FFFFFF;" onclick="setSubtitleColor('#FFFFFF')" title="Trắng"></button>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="small fw-semibold d-block mb-1">Màu Đoạn Mô Tả:</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="color" id="bannerDescColorPicker" class="form-control form-control-color" value="#7A6967" oninput="setDescColor(this.value)" />
+                                                <input type="text" id="bannerDescColorInput" class="form-control font-monospace" value="#7A6967" oninput="setDescColor(this.value)" />
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="small fw-semibold d-block mb-1">Màu Nền &amp; Chữ Nút:</label>
+                                            <div class="d-flex gap-1 align-items-center">
+                                                <input type="color" id="bannerBtnBgPicker" class="form-control form-control-color form-control-sm" value="#E87A90" oninput="setButtonColors(this.value, null)" title="Màu nền nút" />
+                                                <input type="color" id="bannerBtnTextPicker" class="form-control form-control-color form-control-sm" value="#FFFFFF" oninput="setButtonColors(null, this.value)" title="Màu chữ nút" />
+                                                <span class="small text-muted font-monospace" id="btnColorPreviewLabel">#E87A90</span>
+                                            </div>
+                                            <input type="hidden" id="bannerBtnBgInput" value="#E87A90" />
+                                            <input type="hidden" id="bannerBtnTextInput" value="#FFFFFF" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB 5: KHUNG VIỀN & MÀU NỀN -->
+                            <div class="tab-pane fade" id="tab-frame" role="tabpanel">
+                                <label class="form-label fw-bold small text-dark mb-2">
+                                    <i class="bi bi-bounding-box text-primary me-1"></i>Kiểu Hiệu Ứng Khung:
+                                </label>
+                                <input type="hidden" id="bannerFrameInput" value="modern-rounded" />
+
+                                <div class="row g-2 mb-3">
+                                    <div class="col-4">
+                                        <div class="style-option-card frame-card selected text-center py-2" onclick="selectFrame('modern-rounded', this)">
+                                            <div class="fw-bold small" style="font-size:0.74rem;">Bo Góc Mềm</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card frame-card text-center py-2" onclick="selectFrame('card-shadow', this)">
+                                            <div class="fw-bold small" style="font-size:0.74rem;">Thẻ Nổi 3D</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card frame-card text-center py-2" onclick="selectFrame('glassmorphism', this)">
+                                            <div class="fw-bold small" style="font-size:0.74rem;">Kính Mờ</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card frame-card text-center py-2" onclick="selectFrame('neon-glow', this)">
+                                            <div class="fw-bold small" style="font-size:0.74rem;">Phát Sáng</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card frame-card text-center py-2" onclick="selectFrame('border-double', this)">
+                                            <div class="fw-bold small" style="font-size:0.74rem;">Viền Kép</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card frame-card text-center py-2" onclick="selectFrame('dashed-stamp', this)">
+                                            <div class="fw-bold small" style="font-size:0.74rem;">Viền Nét Đứt</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- TÙY CHỈNH BO GÓC & ĐỘ DÀY / MÀU VIỀN KHUNG -->
+                                <div class="p-3 bg-light rounded-3 border mb-3">
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-6">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <label class="small fw-semibold">Bo góc khung:</label>
+                                                <span class="badge bg-dark" id="borderRadiusVal">22px</span>
+                                            </div>
+                                            <input type="range" class="form-range" id="borderRadiusSlider" min="0" max="60" step="2" value="22" oninput="setBorderProps({ radius: this.value })" />
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <label class="small fw-semibold">Độ dày viền:</label>
+                                                <span class="badge bg-dark" id="borderWidthVal">1px</span>
+                                            </div>
+                                            <input type="range" class="form-range" id="borderWidthSlider" min="0" max="10" step="1" value="1" oninput="setBorderProps({ width: this.value })" />
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 align-items-center">
+                                        <div class="col-6">
+                                            <label class="small fw-semibold d-block mb-1">Kiểu nét viền:</label>
+                                            <select id="borderStyleSelect" class="form-select form-select-sm" onchange="setBorderProps({ style: this.value })">
+                                                <option value="solid">Nét liền (Solid)</option>
+                                                <option value="dashed">Nét đứt (Dashed)</option>
+                                                <option value="dotted">Nét chấm (Dotted)</option>
+                                                <option value="double">Viền kép (Double)</option>
+                                                <option value="none">Không viền (None)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="small fw-semibold d-block mb-1">Màu viền khung:</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="color" id="borderColorPicker" class="form-control form-control-color" value="#F4E3DF" oninput="setBorderProps({ color: this.value })" />
+                                                <input type="text" id="borderColorInput" class="form-control font-monospace" value="#F4E3DF" oninput="setBorderProps({ color: this.value })" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- MÀU NỀN BANNER -->
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label fw-bold small text-dark mb-0">
+                                        <i class="bi bi-palette text-danger me-1"></i>Tông Màu Nền (Chọn mẫu hoặc tự chọn):
+                                    </label>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <input type="color" id="customBgColorPicker" class="form-control form-control-color border-0 p-0" style="width: 26px; height: 26px; cursor: pointer;" value="#FDE8ED" oninput="setCustomBg(this.value)" title="Chọn màu nền tự do" />
+                                        <input type="text" id="customBgHexInput" class="form-control form-control-sm font-monospace" style="width: 82px;" placeholder="#FDE8ED" oninput="if(this.value.startsWith('#') || this.value.startsWith('linear')) setCustomBg(this.value);" />
+                                    </div>
+                                </div>
+                                <input type="hidden" id="bannerBgInput" value="pastel-pink" />
+
+                                <div class="row g-2">
+                                    <div class="col-4">
+                                        <div class="style-option-card bg-card selected" onclick="selectBg('pastel-pink', this)">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="rounded-circle d-inline-block" style="width:14px;height:14px;background:#FDE8ED;border:1px solid #E87A90;"></span>
+                                                <span class="fw-bold small" style="font-size:0.71rem;">Hồng Pastel</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card bg-card" onclick="selectBg('pastel-rose', this)">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="rounded-circle d-inline-block" style="width:14px;height:14px;background:#E87A90;"></span>
+                                                <span class="fw-bold small" style="font-size:0.71rem;">Hồng Dâu Đậm</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card bg-card" onclick="selectBg('pastel-blush', this)">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="rounded-circle d-inline-block" style="width:14px;height:14px;background:#FDEEE9;border:1px solid #FAD6CD;"></span>
+                                                <span class="fw-bold small" style="font-size:0.71rem;">Đào Pastel</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card bg-card" onclick="selectBg('cream-vanilla', this)">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="rounded-circle d-inline-block" style="width:14px;height:14px;background:#FFF9F7;border:1px solid #E2D6D2;"></span>
+                                                <span class="fw-bold small" style="font-size:0.71rem;">Kem Vani</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card bg-card" onclick="selectBg('gradient-mint', this)">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="rounded-circle d-inline-block" style="width:14px;height:14px;background:#D5EAE0;border:1px solid #B6D7C6;"></span>
+                                                <span class="fw-bold small" style="font-size:0.71rem;">Bạc Hà Mát</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card bg-card" onclick="selectBg('clean-white', this)">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="rounded-circle d-inline-block" style="width:14px;height:14px;background:#FFFFFF;border:1px solid #CBD5E1;"></span>
+                                                <span class="fw-bold small" style="font-size:0.71rem;">Trắng Sạch</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card bg-card" onclick="selectBg('gradient-emerald', this)">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="rounded-circle d-inline-block" style="width:14px;height:14px;background:#0E6946;"></span>
+                                                <span class="fw-bold small" style="font-size:0.71rem;">Xanh Ngọc Bích</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card bg-card" onclick="selectBg('gradient-ocean', this)">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="rounded-circle d-inline-block" style="width:14px;height:14px;background:#0284C7;"></span>
+                                                <span class="fw-bold small" style="font-size:0.71rem;">Xanh Biển</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="style-option-card bg-card" onclick="selectBg('dark-luxury', this)">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="rounded-circle d-inline-block" style="width:14px;height:14px;background:#0F172A;"></span>
+                                                <span class="fw-bold small" style="font-size:0.71rem;">Đen Sang Trọng</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB 6: VỊ TRÍ & HIỂN THỊ -->
+                            <div class="tab-pane fade" id="tab-position" role="tabpanel">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold small">Vị trí xuất hiện trên trang chủ</label>
+                                    <select id="bannerPositionSelect" class="form-select" onchange="updateLivePreview()">
+                                        <option value="HOME_HERO">Banner Chính Đầu Trang (Hero Banner)</option>
+                                        <option value="HOME_PROMO">Banner Khuyến Mãi Giữa Trang (Promo Banner)</option>
+                                        <option value="HOME_RX">Banner Đặt Bánh Theo Mẫu (Pre-order Banner)</option>
+                                        <option value="HOME_BENTO">Thẻ Bộ Sưu Tập Bento Trang Chủ (Bento Showcase)</option>
+                                        <option value="HOME_STORY">Banner Câu Chuyện Thương Hiệu (Our Story)</option>
+                                        <option value="HOME_NEWSLETTER">Banner Ưu Đãi Đăng Ký Cuối Trang (Newsletter)</option>
+                                        <option value="HOME_FOLLOW_US">Banner Follow Us Cuối Trang (4 ảnh lưới)</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold small">Thứ tự ưu tiên (1 = hiển thị trước nhất)</label>
+                                    <input type="number" id="bannerOrderInput" class="form-control" value="1" min="1" max="99" />
+                                </div>
+
+                                <div class="form-check form-switch p-3 bg-light rounded-3 border">
+                                    <input class="form-check-input ms-0 me-3" type="checkbox" role="switch" id="bannerIsActiveCheck" checked style="width: 2.5em; height: 1.3em;">
+                                    <label class="form-check-label fw-semibold" for="bannerIsActiveCheck">
+                                        Bật hiển thị ngay trên trang web
+                                        <small class="d-block text-muted fw-normal">Nếu tắt, banner sẽ ở trạng thái ẩn và không hiện ra ngoài trang chủ</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CỘT PHẢI: MÔ PHỎNG TRỰC TIẾP (LIVE PREVIEW - PASTEL PINK & WHITE) -->
+                    <div class="col-lg-6">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0 d-flex align-items-center gap-2" style="color: #3B2D2C;">
+                                <i class="bi bi-display" style="color: #E87A90;"></i>
+                                <span>Xem Trước Trực Tiếp (Live Preview)</span>
+                            </h6>
+                            <span class="badge rounded-pill px-2-5 py-1 small" style="background: #FDE8ED; color: #C4536C; border: 1px solid #F5BAC7;">
+                                <i class="bi bi-broadcast me-1"></i>Đồng bộ tức thì với Trang Chủ
+                            </span>
+                        </div>
+
+                        <div id="livePreviewWrapper" class="p-3 rounded-4 mb-2 d-flex justify-content-center align-items-center" style="min-height: 360px; background: #FFF9FA; border: 1.5px dashed #F3BAC7;">
+                            <div id="livePreviewBox" class="live-preview-container p-4 position-relative overflow-hidden w-100">
+                                <!-- Live rendered via updateLivePreview() -->
+                            </div>
+                        </div>
+                        <div class="text-center text-muted mb-3" style="font-size: 0.74rem;">
+                            <i class="bi bi-mouse text-danger me-1"></i>
+                            <strong>Mẹo chỉnh bằng chuột trên ảnh xem trước:</strong> Kéo ảnh lên/xuống/trái/phải để chọn góc đẹp &bull; Lăn con lăn chuột để phóng to/thu nhỏ &bull; Kéo thanh hồng dưới đáy ảnh để chỉnh cao thấp &bull; Nhấp đúp để căn giữa lại.
+                        </div>
+
+                        <div class="card rounded-3 p-3" style="background: #FFF5F7; border: 1px solid #F5D5DD;">
+                            <div class="small fw-bold mb-1" style="color: #3B2D2C;"><i class="bi bi-sliders me-1" style="color: #E87A90;"></i>Thông số thiết kế đang áp dụng:</div>
+                            <div class="d-flex flex-wrap gap-2 text-muted small" style="font-size: 0.75rem;">
+                                <span>Font: <strong class="text-dark" id="displayFontTag">Playfair Display</strong> (<strong id="displayFontSizeTag">40px</strong>)</span> •
+                                <span>Màu chữ: <strong class="text-dark" id="displayTextColorTag">#3B2D2C</strong></span> •
+                                <span>Khung: <strong class="text-dark" id="displayFrameTag">Bo 22px</strong></span> •
+                                <span>Cỡ Banner: <strong class="text-dark" id="displayBannerSizeTag">380px / 100%</strong></span> •
+                                <span>Ảnh: <strong class="text-dark" id="displayImgSizeTag">240px / 100%</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer px-4 py-3 justify-content-between" style="background: #FFFFFF; border-top: 1px solid #F5D5DD;">
+                <button type="button" class="btn btn-light border rounded-pill px-4" style="border-color: #F2D2DA !important;" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-cake-pink rounded-pill px-4 shadow-sm" onclick="submitSaveBanner()">
+                    <i class="bi bi-check2-circle me-1"></i>Lưu &amp; Xuất Bản Banner
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+<script>
+    const antiForgeryToken = () => document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+    const setSafeText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+    };
+
+    const builtInBakeryGallery = [
+        { url: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=800&q=80', label: 'Bánh Kem Dâu Tây Tầng' },
+        { url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80', label: 'Bánh Kem Socola Cao Cấp' },
+        { url: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=700&q=80', label: 'Bánh Kem Hoa Tươi' },
+        { url: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=700&q=80', label: 'Croissant Bơ Pháp' }
+    ];
+
+    let uploadedGallery = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(uploadedImages));
+
+    let state = {
+        layoutType: 'split_modern',
+        fontFamily: 'Playfair Display',
+        titleFontSize: 40,
+        subtitleFontSize: 14,
+        descriptionFontSize: 14,
+        textAlign: 'left',
+        frameStyle: 'modern-rounded',
+        borderRadius: 22,
+        borderWidth: 1,
+        borderStyle: 'solid',
+        borderColor: '#F4E3DF',
+        bgColor: 'pastel-pink',
+        bannerHeight: 380,
+        bannerWidth: '100%',
+        imageHeight: 240,
+        imageWidth: 100,
+        imageFit: 'cover',
+        imageShape: 'rounded',
+        imageZoom: 100,
+        imageOffsetX: 0,
+        imageOffsetY: 0,
+        imagePosition: 'side',
+        textColor: '#3B2D2C',
+        subtitleColor: '#E87A90',
+        descriptionColor: '#7A6967',
+        buttonBgColor: '#E87A90',
+        buttonTextColor: '#FFFFFF',
+        removeImage: false
+    };
+
+    const bgMap = {
+        'pastel-pink': 'linear-gradient(135deg, #FDE8ED 0%, #FBD6E0 100%)',
+        'pastel-rose': 'linear-gradient(135deg, #E87A90 0%, #D6687E 100%)',
+        'pastel-blush': 'linear-gradient(135deg, #FDEEE9 0%, #FAD6CD 100%)',
+        'cream-vanilla': '#FFF9F7',
+        'gradient-mint': 'linear-gradient(110deg, #E3F1EA 0%, #D5EAE0 100%)',
+        'clean-white': '#FFFFFF',
+        'gradient-emerald': 'linear-gradient(135deg, #0E6946 0%, #064E3B 100%)',
+        'gradient-ocean': 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+        'gradient-purple': 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+        'gradient-orange': 'linear-gradient(135deg, #EA580C 0%, #C2410C 100%)',
+        'gradient-red': 'linear-gradient(135deg, #DC2626 0%, #991B1B 100%)',
+        'gradient-gold': 'linear-gradient(135deg, #D97706 0%, #B45309 100%)',
+        'dark-luxury': 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)'
+    };
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderImageGallery() {
+        const container = document.getElementById('bannerGalleryContainer');
+        if (!container) return;
+
+        const currentUrl = (document.getElementById('bannerImageUrlInput').value || '').trim();
+        let html = '';
+
+        // Uploaded files (deletable!)
+        (uploadedGallery || []).forEach(url => {
+            const isActive = url === currentUrl;
+            html += `
+                <div class="col-4 col-sm-3">
+                    <div class="gallery-thumb-card ${isActive ? 'active-thumb' : ''}" onclick="setPresetImage('${escapeHtml(url)}')">
+                        <button type="button" class="btn btn-danger gallery-delete-btn" onclick="event.stopPropagation(); deleteUploadedBannerImage('${escapeHtml(url)}')" title="Xóa vĩnh viễn ảnh này khỏi thư mục">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                        <img src="${escapeHtml(url)}" alt="Ảnh đã tải lên" onerror="this.style.opacity='0.3';" />
+                        <div class="px-1 py-0-5 text-truncate bg-white" style="font-size: 0.62rem;">Ảnh đã tải lên</div>
+                    </div>
+                </div>`;
+        });
+
+        // Built-in Bakery presets
+        builtInBakeryGallery.forEach(item => {
+            const isActive = item.url === currentUrl;
+            html += `
+                <div class="col-4 col-sm-3">
+                    <div class="gallery-thumb-card ${isActive ? 'active-thumb' : ''}" onclick="setPresetImage('${escapeHtml(item.url)}')">
+                        <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.label)}" />
+                        <div class="px-1 py-0-5 text-truncate bg-white" style="font-size: 0.62rem;">${escapeHtml(item.label)}</div>
+                    </div>
+                </div>`;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function selectLayout(layoutType, element) {
+        state.layoutType = layoutType;
+        document.getElementById('bannerLayoutTypeInput').value = layoutType;
+        document.querySelectorAll('.layout-card').forEach(c => {
+            c.classList.remove('selected');
+            const icon = c.querySelector('.layout-check');
+            if (icon) icon.className = 'bi bi-circle text-muted fs-5 layout-check';
+        });
+
+        const targetEl = element || document.getElementById(
+            layoutType === 'panorama_medical' ? 'layoutCardPanorama' : (layoutType === 'full_overlay' ? 'layoutCardFull' : 'layoutCardSplit')
+        );
+        if (targetEl) {
+            targetEl.classList.add('selected');
+            const icon = targetEl.querySelector('.layout-check');
+            if (icon) icon.className = 'bi bi-check-circle-fill text-success fs-5 layout-check';
+        }
+
+        if (layoutType === 'full_overlay') {
+            setImagePosition('background');
+        } else if (state.imagePosition === 'background') {
+            setImagePosition('side');
+        }
+
+        updateLivePreview();
+    }
+
+    function setBannerHeight(val) {
+        const num = Math.max(180, Math.min(680, parseInt(val) || 380));
+        state.bannerHeight = num;
+        document.getElementById('bannerHeightSlider').value = num;
+        document.getElementById('bannerHeightNumber').value = num;
+        updateLivePreview();
+    }
+
+    function setBannerWidth(val, btn) {
+        state.bannerWidth = val || '100%';
+        document.getElementById('bannerWidthInput').value = state.bannerWidth;
+        document.querySelectorAll('.banner-width-btn').forEach(b => {
+            const match = (b.textContent || '').includes(state.bannerWidth);
+            b.classList.toggle('active', match);
+            b.classList.toggle('btn-dark', match);
+            b.classList.toggle('btn-outline-dark', !match);
+        });
+        updateLivePreview();
+    }
+
+    function selectFontByName(fontName) {
+        state.fontFamily = fontName || 'Playfair Display';
+        document.getElementById('bannerFontInput').value = state.fontFamily;
+        const sel = document.getElementById('bannerFontSelect');
+        if (sel) sel.value = state.fontFamily;
+        setSafeText('displayFontTag', state.fontFamily);
+        updateLivePreview();
+    }
+
+    function setFontSize(type, val) {
+        if (type === 'title') {
+            const num = Math.max(16, Math.min(72, parseInt(val) || 40));
+            state.titleFontSize = num;
+            document.getElementById('titleFontSizeSlider').value = num;
+            document.getElementById('titleFontSizeNumber').value = num;
+            setSafeText('displayFontSizeTag', `${num}px`);
+        } else if (type === 'sub') {
+            const num = Math.max(10, Math.min(32, parseInt(val) || 14));
+            state.subtitleFontSize = num;
+            document.getElementById('subFontSizeSlider').value = num;
+            setSafeText('subFontSizeLabel', `${num}px`);
+        } else if (type === 'desc') {
+            const num = Math.max(10, Math.min(24, parseInt(val) || 14));
+            state.descriptionFontSize = num;
+            document.getElementById('descFontSizeSlider').value = num;
+            setSafeText('descFontSizeLabel', `${num}px`);
+        }
+        updateLivePreview();
+    }
+
+    function setTextAlign(align, btn) {
+        state.textAlign = align || 'left';
+        document.getElementById('bannerTextAlignInput').value = state.textAlign;
+        document.querySelectorAll('.align-btn').forEach(b => {
+            const active = (b.getAttribute('onclick') || '').includes(`'${state.textAlign}'`);
+            b.classList.toggle('active', active);
+            b.classList.toggle('btn-dark', active);
+            b.classList.toggle('btn-outline-dark', !active);
+        });
+        updateLivePreview();
+    }
+
+    function setTextColor(hex) {
+        if (!hex) return;
+        state.textColor = hex;
+        document.getElementById('bannerTextColorInput').value = hex;
+        if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+            document.getElementById('bannerTextColorPicker').value = hex;
+        }
+        setSafeText('displayTextColorTag', hex);
+        updateLivePreview();
+    }
+
+    function setSubtitleColor(hex) {
+        if (!hex) return;
+        state.subtitleColor = hex;
+        document.getElementById('bannerSubtitleColorInput').value = hex;
+        if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+            document.getElementById('bannerSubColorPicker').value = hex;
+        }
+        updateLivePreview();
+    }
+
+    function setDescColor(hex) {
+        if (!hex) return;
+        state.descriptionColor = hex;
+        document.getElementById('bannerDescColorInput').value = hex;
+        if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+            document.getElementById('bannerDescColorPicker').value = hex;
+        }
+        updateLivePreview();
+    }
+
+    function setButtonColors(bgHex, txtHex) {
+        if (bgHex) {
+            state.buttonBgColor = bgHex;
+            document.getElementById('bannerBtnBgInput').value = bgHex;
+            document.getElementById('bannerBtnBgPicker').value = bgHex;
+            setSafeText('btnColorPreviewLabel', bgHex);
+        }
+        if (txtHex) {
+            state.buttonTextColor = txtHex;
+            document.getElementById('bannerBtnTextInput').value = txtHex;
+            document.getElementById('bannerBtnTextPicker').value = txtHex;
+        }
+        updateLivePreview();
+    }
+
+    function selectFrame(frameStyle, element) {
+        state.frameStyle = frameStyle;
+        document.getElementById('bannerFrameInput').value = frameStyle;
+        document.querySelectorAll('.frame-card').forEach(c => {
+            const active = (c.getAttribute('onclick') || '').includes(`'${frameStyle}'`);
+            c.classList.toggle('selected', active);
+        });
+        if (frameStyle === 'border-double') setBorderProps({ width: 4, style: 'double' });
+        else if (frameStyle === 'dashed-stamp') setBorderProps({ width: 2, style: 'dashed' });
+        else if (frameStyle === 'minimal-flat') setBorderProps({ radius: 6, width: 1, style: 'solid' });
+        updateLivePreview();
+    }
+
+    function setBorderProps(props) {
+        if (props.radius !== undefined) {
+            state.borderRadius = Math.max(0, Math.min(60, parseInt(props.radius) || 0));
+            document.getElementById('borderRadiusSlider').value = state.borderRadius;
+            setSafeText('borderRadiusVal', `${state.borderRadius}px`);
+        }
+        if (props.width !== undefined) {
+            state.borderWidth = Math.max(0, Math.min(10, parseInt(props.width) || 0));
+            document.getElementById('borderWidthSlider').value = state.borderWidth;
+            setSafeText('borderWidthVal', `${state.borderWidth}px`);
+        }
+        if (props.style !== undefined) {
+            state.borderStyle = props.style;
+            document.getElementById('borderStyleSelect').value = props.style;
+        }
+        if (props.color !== undefined) {
+            state.borderColor = props.color;
+            document.getElementById('borderColorInput').value = props.color;
+            if (/^#[0-9A-Fa-f]{6}$/.test(props.color)) {
+                document.getElementById('borderColorPicker').value = props.color;
+            }
+        }
+        setSafeText('displayFrameTag', `Bo ${state.borderRadius}px / Viền ${state.borderWidth}px`);
+        updateLivePreview();
+    }
+
+    function selectBg(bgTheme, element) {
+        state.bgColor = bgTheme;
+        document.getElementById('bannerBgInput').value = bgTheme;
+        document.getElementById('customBgHexInput').value = '';
+        document.querySelectorAll('.bg-card').forEach(c => {
+            const active = (c.getAttribute('onclick') || '').includes(`'${bgTheme}'`);
+            c.classList.toggle('selected', active);
+        });
+
+        const isLight = ['pastel-pink', 'pastel-blush', 'cream-vanilla', 'gradient-mint', 'clean-white'].includes(bgTheme);
+        if (isLight) {
+            if (state.textColor.toUpperCase() === '#FFFFFF') setTextColor('#3B2D2C');
+            if (state.subtitleColor.toUpperCase() === '#FDE68A') setSubtitleColor('#E87A90');
+            if (state.descriptionColor.toUpperCase() === '#F1F5F9') setDescColor('#7A6967');
+        } else {
+            if (state.textColor.toUpperCase() === '#3B2D2C') setTextColor('#FFFFFF');
+            if (state.subtitleColor.toUpperCase() === '#E87A90') setSubtitleColor('#FDE68A');
+            if (state.descriptionColor.toUpperCase() === '#7A6967') setDescColor('#F1F5F9');
+        }
+
+        updateLivePreview();
+    }
+
+    function setCustomBg(colorHex) {
+        if (!colorHex) return;
+        state.bgColor = colorHex;
+        document.getElementById('bannerBgInput').value = colorHex;
+        document.getElementById('customBgHexInput').value = colorHex;
+        if (/^#[0-9A-Fa-f]{6}$/.test(colorHex)) {
+            document.getElementById('customBgColorPicker').value = colorHex;
+        }
+        document.querySelectorAll('.bg-card').forEach(c => c.classList.remove('selected'));
+        updateLivePreview();
+    }
+
+    function setImageHeight(height) {
+        state.imageHeight = Math.max(80, Math.min(460, parseInt(height) || 220));
+        document.getElementById('imageHeightSlider').value = state.imageHeight;
+        document.getElementById('bannerImageHeightInput').value = state.imageHeight;
+        setSafeText('imageHeightValue', `${state.imageHeight}px`);
+        document.querySelectorAll('.size-preset-btn').forEach(btn => {
+            const match = btn.textContent.trim() === `${state.imageHeight}px`;
+            btn.classList.toggle('btn-danger', match);
+            btn.classList.toggle('text-white', match);
+            btn.classList.toggle('btn-outline-secondary', !match);
+        });
+        updateLivePreview();
+    }
+
+    function setImageWidth(width) {
+        state.imageWidth = Math.max(30, Math.min(100, parseInt(width) || 100));
+        document.getElementById('imageWidthSlider').value = state.imageWidth;
+        document.getElementById('bannerImageWidthInput').value = state.imageWidth;
+        setSafeText('imageWidthValue', `${state.imageWidth}%`);
+        updateLivePreview();
+    }
+
+    function setImageShape(shape, btn) {
+        state.imageShape = shape || 'rounded';
+        document.getElementById('bannerImageShapeInput').value = state.imageShape;
+        document.querySelectorAll('.img-shape-btn').forEach(b => {
+            const active = (b.getAttribute('onclick') || '').includes(`'${state.imageShape}'`);
+            b.classList.toggle('active', active);
+            b.classList.toggle('btn-dark', active);
+            b.classList.toggle('btn-outline-dark', !active);
+        });
+        updateLivePreview();
+    }
+
+    function setImageFit(fitMode) {
+        state.imageFit = fitMode || 'cover';
+        document.getElementById('bannerImageFitInput').value = state.imageFit;
+        const btnContain = document.getElementById('btnFitContain');
+        const btnCover = document.getElementById('btnFitCover');
+        btnContain.classList.toggle('active', state.imageFit === 'contain');
+        btnContain.classList.toggle('btn-dark', state.imageFit === 'contain');
+        btnContain.classList.toggle('btn-outline-dark', state.imageFit !== 'contain');
+        btnCover.classList.toggle('active', state.imageFit === 'cover');
+        btnCover.classList.toggle('btn-dark', state.imageFit === 'cover');
+        btnCover.classList.toggle('btn-outline-dark', state.imageFit !== 'cover');
+        updateLivePreview();
+    }
+
+    function applyPreviewImageTransform() {
+        const imgEl = document.getElementById('livePreviewBannerImg');
+        const scale = (state.imageZoom / 100).toFixed(2);
+        if (imgEl) {
+            imgEl.style.transform = `translate(${state.imageOffsetX}%, ${state.imageOffsetY}%) scale(${scale})`;
+        }
+
+        const zoomSlider = document.getElementById('imageZoomSlider');
+        const offXSlider = document.getElementById('imageOffsetXSlider');
+        const offYSlider = document.getElementById('imageOffsetYSlider');
+        if (zoomSlider) zoomSlider.value = state.imageZoom;
+        if (offXSlider) offXSlider.value = Math.round(state.imageOffsetX);
+        if (offYSlider) offYSlider.value = Math.round(state.imageOffsetY);
+
+        setSafeText('imageZoomValue', `${state.imageZoom}%`);
+        setSafeText('previewImgZoomBadge', `${state.imageZoom}%`);
+        setSafeText('imageOffsetXValue', `${Math.round(state.imageOffsetX)}%`);
+        setSafeText('imageOffsetYValue', `${Math.round(state.imageOffsetY)}%`);
+
+        document.querySelectorAll('.zoom-preset-btn').forEach(btn => {
+            const match = btn.textContent.trim() === `${state.imageZoom}%`;
+            btn.classList.toggle('btn-danger', match);
+            btn.classList.toggle('text-white', match);
+            btn.classList.toggle('btn-outline-secondary', !match);
+        });
+
+        const hasImg = (document.getElementById('bannerImageUrlInput')?.value.trim().length > 0) && !state.removeImage;
+        setSafeText('displayImgSizeTag', hasImg ? `${state.imageHeight}px / ${state.imageWidth}% • Zoom ${state.imageZoom}% (${state.imageShape})` : 'Không có ảnh');
+    }
+
+    function setImageZoom(val) {
+        state.imageZoom = Math.max(40, Math.min(350, Math.round(parseFloat(val) || 100)));
+        applyPreviewImageTransform();
+    }
+
+    function adjustBannerImageZoom(delta) {
+        setImageZoom(state.imageZoom + delta);
+    }
+
+    function setImageOffset(x, y) {
+        if (x !== null && x !== undefined) {
+            state.imageOffsetX = Math.max(-100, Math.min(100, Math.round((parseFloat(x) || 0) * 10) / 10));
+        }
+        if (y !== null && y !== undefined) {
+            state.imageOffsetY = Math.max(-100, Math.min(100, Math.round((parseFloat(y) || 0) * 10) / 10));
+        }
+        applyPreviewImageTransform();
+    }
+
+    function resetBannerImageTransform() {
+        state.imageZoom = 100;
+        state.imageOffsetX = 0;
+        state.imageOffsetY = 0;
+        applyPreviewImageTransform();
+    }
+
+    function toggleBannerImageFit() {
+        setImageFit(state.imageFit === 'cover' ? 'contain' : 'cover');
+    }
+
+    function setImagePosition(pos) {
+        state.imagePosition = pos || 'side';
+        document.getElementById('bannerImagePositionInput').value = state.imagePosition;
+        const buttons = [
+            { id: 'btnPosLeft', key: 'left' },
+            { id: 'btnPosSide', key: 'side' },
+            { id: 'btnPosBg', key: 'background' }
+        ];
+        buttons.forEach(item => {
+            const el = document.getElementById(item.id);
+            if (!el) return;
+            const active = state.imagePosition === item.key;
+            el.classList.toggle('active', active);
+            el.classList.toggle('btn-primary', active);
+            el.classList.toggle('btn-outline-primary', !active);
+        });
+        updateLivePreview();
+    }
+
+    function setPresetImage(url) {
+        state.removeImage = false;
+        document.getElementById('bannerImageUrlInput').value = url;
+        resetBannerImageTransform();
+        renderImageGallery();
+        updateLivePreview();
+    }
+
+    function onManualImageUrlInput() {
+        const val = document.getElementById('bannerImageUrlInput').value.trim();
+        state.removeImage = val.length === 0;
+        renderImageGallery();
+        updateLivePreview();
+    }
+
+    function clearBannerImage() {
+        state.removeImage = true;
+        document.getElementById('bannerImageUrlInput').value = '';
+        const fileInp = document.getElementById('bannerImageFileInput');
+        if (fileInp) fileInp.value = '';
+        resetBannerImageTransform();
+        renderImageGallery();
+        updateLivePreview();
+    }
+
+    async function uploadBannerImage(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+
+        const badge = document.getElementById('uploadStatusBadge');
+        if (badge) badge.innerHTML = '<span class="text-primary"><i class="bi bi-hourglass-split me-1"></i>Đang tải lên...</span>';
+
+        const formData = new FormData();
+        formData.append('imageFile', file);
+
+        try {
+            const res = await fetch('/BannerAdmin/UploadImage', {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': antiForgeryToken() },
+                body: formData
+            });
+
+            const json = await res.json();
+            if (!json.success) {
+                if (badge) badge.innerHTML = `<span class="text-danger">${escapeHtml(json.message)}</span>`;
+                alert(json.message);
+                return;
+            }
+
+            state.removeImage = false;
+            document.getElementById('bannerImageUrlInput').value = json.imageUrl;
+            if (!uploadedGallery.includes(json.imageUrl)) {
+                uploadedGallery.unshift(json.imageUrl);
+            }
+            resetBannerImageTransform();
+            if (badge) badge.innerHTML = '<span class="text-success"><i class="bi bi-check-circle me-1"></i>Đã tải ảnh lên!</span>';
+            renderImageGallery();
+            updateLivePreview();
+        } catch (e) {
+            if (badge) badge.innerHTML = '<span class="text-danger">Lỗi kết nối tải ảnh!</span>';
+        }
+    }
+
+    async function deleteUploadedBannerImage(imageUrl) {
+        if (!confirm('Xác nhận xóa vĩnh viễn file ảnh này khỏi máy chủ? (Các banner đang dùng ảnh này cũng sẽ gỡ ảnh.)')) return;
+
+        try {
+            const res = await fetch('/BannerAdmin/DeleteImage', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': antiForgeryToken()
+                },
+                body: JSON.stringify(imageUrl)
+            });
+            const json = await res.json();
+            if (!json.success) {
+                alert(json.message);
+                return;
+            }
+            uploadedGallery = uploadedGallery.filter(u => u !== imageUrl);
+            if (document.getElementById('bannerImageUrlInput').value.trim() === imageUrl) {
+                clearBannerImage();
+            } else {
+                renderImageGallery();
+            }
+        } catch (e) {
+            alert('Lỗi kết nối khi xóa ảnh.');
+        }
+    }
+
+    function updateLivePreview() {
+        const title = document.getElementById('bannerTitleInput').value.trim() || 'Hương Vị Ngọt Ngào — Nướng Mới Mỗi Ngày';
+        const badge = document.getElementById('bannerBadgeInput').value.trim();
+        const subtitle = document.getElementById('bannerSubtitleInput').value.trim();
+        const desc = document.getElementById('bannerDescInput').value.trim();
+        const btnText = document.getElementById('bannerButtonInput').value.trim() || 'Khám Phá Menu';
+        const imgUrl = document.getElementById('bannerImageUrlInput').value.trim();
+
+        const box = document.getElementById('livePreviewBox');
+        if (!box) return;
+
+        const hasImg = imgUrl.length > 0 && !state.removeImage;
+        const isBgImg = hasImg && (state.imagePosition === 'background' || state.layoutType === 'full_overlay');
+
+        let backgroundCss = '';
+        if (state.bgColor.startsWith('#') || state.bgColor.startsWith('rgb') || state.bgColor.startsWith('linear')) {
+            backgroundCss = state.bgColor;
+        } else {
+            backgroundCss = bgMap[state.bgColor] || bgMap['pastel-pink'];
+        }
+
+        const borderCss = state.borderStyle === 'none' || state.borderWidth === 0
+            ? 'none'
+            : `${state.borderWidth}px ${state.borderStyle} ${state.borderColor}`;
+
+        // Scale down slightly in preview modal so user sees relative proportions comfortably
+        const previewBannerMinH = Math.max(200, Math.round(state.bannerHeight * 0.78));
+        const previewTitleSize = Math.max(14, Math.round(state.titleFontSize * 0.72));
+        const previewSubSize = Math.max(10, Math.round(state.subtitleFontSize * 0.85));
+        const previewDescSize = Math.max(10, Math.round(state.descriptionFontSize * 0.85));
+        const previewImgH = Math.max(80, Math.round(state.imageHeight * 0.78));
+
+        const shapeMap = {
+            'arch': '180px 180px 20px 20px',
+            'circle': '50%',
+            'pill': '999px',
+            'square': '0px',
+            'rounded': '16px'
+        };
+        const imgRadiusCss = shapeMap[state.imageShape] || '16px';
+        const imgScaleStr = (state.imageZoom / 100).toFixed(2);
+        const imgTransformCss = `translate(${state.imageOffsetX}%, ${state.imageOffsetY}%) scale(${imgScaleStr})`;
+
+        box.className = `live-preview-container p-4 frame-${state.frameStyle} position-relative overflow-hidden ${isBgImg ? 'banner-img-stage' : ''}`;
+        if (isBgImg) {
+            box.setAttribute('data-banner-img-stage', 'bg');
+        } else {
+            box.removeAttribute('data-banner-img-stage');
+        }
+        box.style.width = state.bannerWidth;
+        box.style.minHeight = `${previewBannerMinH}px`;
+        box.style.borderRadius = `${state.borderRadius}px`;
+        box.style.border = borderCss;
+        box.style.background = backgroundCss;
+        box.style.fontFamily = `'${state.fontFamily}', sans-serif`;
+
+        const textColClass = (hasImg && !isBgImg) ? 'col-7' : 'col-12';
+        const rowAlignClass = (hasImg && !isBgImg && state.imagePosition === 'left') ? 'flex-row-reverse' : '';
+        const btnJustify = state.textAlign === 'center' ? 'justify-content-center' : (state.textAlign === 'right' ? 'justify-content-end' : '');
+
+        const ribbonHtml = state.layoutType === 'panorama_medical'
+            ? `<div class="d-flex flex-wrap gap-1 mb-2 ${btnJustify}">
+                   <span class="badge bg-warning text-dark">Bánh tươi mới</span>
+                   <span class="badge bg-warning text-dark">Ít ngọt thanh</span>
+                   <span class="badge bg-warning text-dark">Bơ Pháp xịn</span>
+                   <span class="badge bg-warning text-dark">Giao tận nơi</span>
+               </div>`
+            : '';
+
+        const toolbarHtml = `
+            <div class="banner-img-toolbar" onclick="event.stopPropagation()">
+                <button type="button" onclick="adjustBannerImageZoom(-10)" title="Thu nhỏ"><i class="bi bi-dash"></i></button>
+                <span class="fw-bold px-1" id="previewImgZoomBadge" style="font-size: 0.7rem; color: #3B2D2C; min-width: 34px; text-align: center;">${state.imageZoom}%</span>
+                <button type="button" onclick="adjustBannerImageZoom(10)" title="Phóng to"><i class="bi bi-plus"></i></button>
+                <button type="button" onclick="toggleBannerImageFit()" title="Đổi Lấp đầy / Chứa vừa"><i class="bi ${state.imageFit === 'cover' ? 'bi-aspect-ratio' : 'bi-arrows-fullscreen'}"></i></button>
+                <button type="button" onclick="resetBannerImageTransform()" title="Căn giữa &amp; Đặt lại 100%"><i class="bi bi-arrow-counterclockwise"></i></button>
+            </div>`;
+
+        const bgLayerHtml = isBgImg
+            ? `<img id="livePreviewBannerImg" src="${escapeHtml(imgUrl)}" alt="Banner Background" draggable="false"
+                    style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: ${state.imageFit}; transform: ${imgTransformCss}; transform-origin: center center; z-index: 0; pointer-events: none;" />
+               <div style="position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0.48), rgba(0,0,0,0.52)); z-index: 1; pointer-events: none;"></div>
+               ${toolbarHtml}`
+            : '';
+
+        const imgBlockHtml = (hasImg && !isBgImg)
+            ? `<div class="col-5 text-center">
+                   <div class="banner-img-stage mx-auto shadow-sm d-flex align-items-center justify-content-center"
+                        data-banner-img-stage="side"
+                        style="height: ${previewImgH}px; width: ${state.imageWidth}%; border-radius: ${imgRadiusCss}; background: rgba(255,255,255,0.28);">
+                       <img id="livePreviewBannerImg" src="${escapeHtml(imgUrl)}" alt="Banner Preview" draggable="false"
+                            style="height: 100%; width: 100%; object-fit: ${state.imageFit}; border-radius: ${imgRadiusCss}; transform: ${imgTransformCss}; transform-origin: center center; pointer-events: none;" />
+                       ${toolbarHtml}
+                       <div class="banner-img-resize-handle" data-banner-resize-handle="true" title="Kéo lên/xuống để chỉnh chiều cao ảnh"></div>
+                   </div>
+               </div>`
+            : '';
+
+        box.innerHTML = `
+            ${bgLayerHtml}
+            <div class="row align-items-center g-3 position-relative ${rowAlignClass}" style="z-index: 3;">
+                <div class="${textColClass}" style="text-align: ${state.textAlign}; ${isBgImg ? 'pointer-events: none;' : ''}">
+                    ${badge ? `<span class="badge rounded-pill px-2 py-1 mb-2 fw-bold" style="font-size: 0.7rem; background: ${state.buttonBgColor}; color: ${state.buttonTextColor};">${escapeHtml(badge)}</span>` : ''}
+                    ${subtitle ? `<div class="fw-bold text-uppercase mb-1" style="font-size: ${previewSubSize}px; color: ${state.subtitleColor}; letter-spacing: 0.05em;">${escapeHtml(subtitle)}</div>` : ''}
+                    <h4 class="fw-bold mb-2" style="font-size: ${previewTitleSize}px; line-height: 1.2; color: ${state.textColor};">${escapeHtml(title)}</h4>
+                    ${desc ? `<p class="mb-3" style="font-size: ${previewDescSize}px; line-height: 1.45; color: ${state.descriptionColor};">${escapeHtml(desc)}</p>` : ''}
+                    ${ribbonHtml}
+                    <div class="d-flex flex-wrap gap-2 ${btnJustify}">
+                        <span class="btn btn-sm fw-bold rounded-pill px-3 py-1-5 shadow-xs" style="background: ${state.buttonBgColor}; color: ${state.buttonTextColor}; border: none;">
+                            ${escapeHtml(btnText)} &rarr;
+                        </span>
+                    </div>
+                </div>
+                ${imgBlockHtml}
+            </div>`;
+
+        setSafeText('displayBannerSizeTag', `${state.bannerHeight}px / ${state.bannerWidth}`);
+        applyPreviewImageTransform();
+    }
+
+    function openCreateBannerModal() {
+        document.getElementById('bannerEditId').value = '';
+        setSafeText('bannerModalTitle', 'Thêm Banner Quảng Cáo Mới');
+        document.getElementById('bannerTitleInput').value = 'Hương Vị Ngọt Ngào — Nướng Mới Mỗi Ngày ♡';
+        document.getElementById('bannerBadgeInput').value = 'ƯU ĐÃI 20% BÁNH TƯƠI';
+        document.getElementById('bannerSubtitleInput').value = 'TIỆM BÁNH HƯƠNG CAKE PATISSERIE';
+        document.getElementById('bannerDescInput').value = 'Bánh tươi nướng mới mỗi ngày từ bơ lạt Pháp và kem sữa New Zealand hảo hạng.';
+        document.getElementById('bannerButtonInput').value = 'Khám Phá Menu';
+        document.getElementById('bannerTargetUrlInput').value = '#bestSellingSection';
+        document.getElementById('bannerImageUrlInput').value = builtInBakeryGallery[0].url;
+        document.getElementById('bannerPositionSelect').value = 'HOME_HERO';
+        document.getElementById('bannerOrderInput').value = '1';
+        document.getElementById('bannerIsActiveCheck').checked = true;
+        setSafeText('uploadStatusBadge', '');
+
+        state.removeImage = false;
+        selectLayout('split_modern');
+        setBannerHeight(400);
+        setBannerWidth('100%');
+        selectFontByName('Playfair Display');
+        setFontSize('title', 42);
+        setFontSize('sub', 14);
+        setFontSize('desc', 15);
+        setTextAlign('left');
+        selectFrame('modern-rounded');
+        setBorderProps({ radius: 24, width: 1, style: 'solid', color: '#F4E3DF' });
+        selectBg('pastel-pink');
+        setTextColor('#3B2D2C');
+        setSubtitleColor('#E87A90');
+        setDescColor('#7A6967');
+        setButtonColors('#E87A90', '#FFFFFF');
+        setImageHeight(280);
+        setImageWidth(100);
+        setImageShape('arch');
+        setImageFit('cover');
+        setImagePosition('side');
+        state.imageZoom = 100;
+        state.imageOffsetX = 0;
+        state.imageOffsetY = 0;
+
+        renderImageGallery();
+        new bootstrap.Tab(document.getElementById('tab-layout-link')).show();
+        updateLivePreview();
+        new bootstrap.Modal(document.getElementById('editBannerModal')).show();
+    }
+
+    async function openEditBannerModal(id) {
+        try {
+            const res = await fetch(`/BannerAdmin/Get/${id}`);
+            if (!res.ok) throw new Error('Không tải được thông tin banner');
+            const json = await res.json();
+            const b = json.data;
+
+            document.getElementById('bannerEditId').value = b.id;
+            setSafeText('bannerModalTitle', 'Studio Thiết Kế & Chỉnh Sửa Banner');
+            document.getElementById('bannerTitleInput').value = b.title || '';
+            document.getElementById('bannerBadgeInput').value = b.badgeText || '';
+            document.getElementById('bannerSubtitleInput').value = b.subtitle || '';
+            document.getElementById('bannerDescInput').value = b.description || '';
+            document.getElementById('bannerButtonInput').value = b.buttonText || '';
+            document.getElementById('bannerTargetUrlInput').value = b.targetUrl || '';
+            document.getElementById('bannerImageUrlInput').value = b.imageUrl || '';
+            document.getElementById('bannerPositionSelect').value = b.position || 'HOME_HERO';
+            document.getElementById('bannerOrderInput').value = b.displayOrder || 1;
+            document.getElementById('bannerIsActiveCheck').checked = b.isActive;
+            setSafeText('uploadStatusBadge', '');
+
+            state.removeImage = !b.imageUrl;
+
+            selectLayout(b.layoutType || 'split_modern');
+            setBannerHeight(b.bannerHeight || 380);
+            setBannerWidth(b.bannerWidth || '100%');
+            selectFontByName(b.fontFamily || 'Playfair Display');
+            setFontSize('title', b.titleFontSize || 38);
+            setFontSize('sub', b.subtitleFontSize || 14);
+            setFontSize('desc', b.descriptionFontSize || 14);
+            setTextAlign(b.textAlign || 'left');
+
+            selectFrame(b.frameStyle || 'modern-rounded');
+            setBorderProps({
+                radius: b.borderRadius ?? 22,
+                width: b.borderWidth ?? 1,
+                style: b.borderStyle || 'solid',
+                color: b.borderColor || '#F4E3DF'
+            });
+
+            const bg = b.bgColor || 'pastel-pink';
+            if (bg.startsWith('#') || bg.startsWith('rgb') || bg.startsWith('linear')) {
+                setCustomBg(bg);
+            } else {
+                selectBg(bg);
+            }
+
+            setTextColor(b.textColor || '#3B2D2C');
+            setSubtitleColor(b.subtitleColor || '#E87A90');
+            setDescColor(b.descriptionColor || '#7A6967');
+            setButtonColors(b.buttonBgColor || '#E87A90', b.buttonTextColor || '#FFFFFF');
+
+            setImageHeight(b.imageHeight || 220);
+            setImageWidth(b.imageWidth || 100);
+            setImageShape(b.imageShape || 'rounded');
+            setImageFit(b.imageFit || 'cover');
+            setImagePosition(b.imagePosition || 'side');
+            state.imageZoom = b.imageZoom || 100;
+            state.imageOffsetX = b.imageOffsetX || 0;
+            state.imageOffsetY = b.imageOffsetY || 0;
+
+            renderImageGallery();
+            new bootstrap.Tab(document.getElementById('tab-layout-link')).show();
+            updateLivePreview();
+            new bootstrap.Modal(document.getElementById('editBannerModal')).show();
+        } catch (e) {
+            alert('Lỗi khi tải thông tin banner: ' + e.message);
+        }
+    }
+
+    async function submitSaveBanner() {
+        const title = document.getElementById('bannerTitleInput').value.trim();
+        if (!title) {
+            alert('Tiêu đề banner không được để trống.');
+            new bootstrap.Tab(document.getElementById('tab-content-link')).show();
+            document.getElementById('bannerTitleInput').focus();
+            return;
+        }
+
+        const id = document.getElementById('bannerEditId').value;
+        const imgUrlVal = document.getElementById('bannerImageUrlInput').value.trim();
+        const payload = {
+            id: id || '00000000-0000-0000-0000-000000000000',
+            title: title,
+            badgeText: document.getElementById('bannerBadgeInput').value.trim(),
+            subtitle: document.getElementById('bannerSubtitleInput').value.trim(),
+            description: document.getElementById('bannerDescInput').value.trim(),
+            buttonText: document.getElementById('bannerButtonInput').value.trim(),
+            targetUrl: document.getElementById('bannerTargetUrlInput').value.trim(),
+            imageUrl: imgUrlVal,
+            removeImage: state.removeImage || imgUrlVal.length === 0,
+            position: document.getElementById('bannerPositionSelect').value,
+            displayOrder: parseInt(document.getElementById('bannerOrderInput').value) || 1,
+            isActive: document.getElementById('bannerIsActiveCheck').checked,
+            layoutType: state.layoutType,
+            fontFamily: state.fontFamily,
+            titleFontSize: state.titleFontSize,
+            subtitleFontSize: state.subtitleFontSize,
+            descriptionFontSize: state.descriptionFontSize,
+            textAlign: state.textAlign,
+            frameStyle: state.frameStyle,
+            borderRadius: state.borderRadius,
+            borderWidth: state.borderWidth,
+            borderStyle: state.borderStyle,
+            borderColor: state.borderColor,
+            bgColor: state.bgColor,
+            bannerHeight: state.bannerHeight,
+            bannerWidth: state.bannerWidth,
+            textColor: state.textColor,
+            subtitleColor: state.subtitleColor,
+            descriptionColor: state.descriptionColor,
+            buttonBgColor: state.buttonBgColor,
+            buttonTextColor: state.buttonTextColor,
+            imageHeight: state.imageHeight,
+            imageWidth: state.imageWidth,
+            imageShape: state.imageShape,
+            imageFit: state.imageFit,
+            imageZoom: state.imageZoom,
+            imageOffsetX: state.imageOffsetX,
+            imageOffsetY: state.imageOffsetY,
+            imagePosition: (state.layoutType === 'full_overlay') ? 'background' : state.imagePosition
+        };
+
+        try {
+            const res = await fetch('/BannerAdmin/Save', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': antiForgeryToken()
+                },
+                body: JSON.stringify(payload)
+            });
+            const result = await res.json();
+            if (!result.success) {
+                alert(result.message);
+                return;
+            }
+
+            bootstrap.Modal.getInstance(document.getElementById('editBannerModal'))?.hide();
+            alert(result.message);
+            window.location.reload();
+        } catch (e) {
+            alert('Lỗi kết nối khi lưu banner.');
+        }
+    }
+
+    async function toggleBannerStatus(id) {
+        try {
+            const res = await fetch('/BannerAdmin/ToggleStatus', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': antiForgeryToken()
+                },
+                body: JSON.stringify(id)
+            });
+            const result = await res.json();
+            if (!result.success) {
+                alert(result.message);
+                return;
+            }
+            window.location.reload();
+        } catch (e) {
+            alert('Lỗi kết nối khi đổi trạng thái banner.');
+        }
+    }
+
+    async function deleteBanner(id, title) {
+        if (!confirm(`Xác nhận xóa vĩnh viễn banner "${title}"?`)) return;
+
+        try {
+            const res = await fetch('/BannerAdmin/Delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': antiForgeryToken()
+                },
+                body: JSON.stringify(id)
+            });
+            const result = await res.json();
+            if (!result.success) {
+                alert(result.message);
+                return;
+            }
+            window.location.reload();
+        } catch (e) {
+            alert('Lỗi kết nối khi xóa banner.');
+        }
+    }
+
+    function filterAdminBanners(pos, btn) {
+        document.querySelectorAll('.banner-filter-btn').forEach(b => {
+            b.classList.remove('btn-cake-pink', 'active');
+            b.classList.add('btn-light', 'border');
+            b.style.borderColor = '#F2D2DA';
+            b.style.color = '#5C494A';
+        });
+        if (btn) {
+            btn.classList.remove('btn-light', 'border');
+            btn.classList.add('btn-cake-pink', 'active');
+            btn.style.color = '';
+        }
+
+        document.querySelectorAll('.banner-card-col').forEach(card => {
+            const cardPos = (card.getAttribute('data-position') || '').toUpperCase();
+            let visible = false;
+            if (pos === 'ALL') visible = true;
+            else if (pos === 'HOME_PROMO_GROUP') visible = (cardPos === 'HOME_PROMO' || cardPos === 'HOME_RX');
+            else visible = (cardPos === pos);
+            card.classList.toggle('d-none', !visible);
+        });
+    }
+
+    function bindPreviewBannerMouseControls() {
+        const previewBox = document.getElementById('livePreviewBox');
+        if (!previewBox || previewBox.dataset.mouseBound === '1') return;
+        previewBox.dataset.mouseBound = '1';
+
+        const dragState = {
+            mode: null, // 'pan' | 'resize'
+            stageEl: null,
+            startX: 0,
+            startY: 0,
+            startOffX: 0,
+            startOffY: 0,
+            startImgH: 220,
+            pointerId: null
+        };
+
+        previewBox.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+            const resizeHandle = e.target.closest('[data-banner-resize-handle]');
+            if (resizeHandle) {
+                e.preventDefault();
+                e.stopPropagation();
+                dragState.mode = 'resize';
+                dragState.stageEl = resizeHandle.closest('[data-banner-img-stage]');
+                dragState.startY = e.clientY;
+                dragState.startImgH = state.imageHeight || 220;
+                dragState.pointerId = e.pointerId;
+                try { resizeHandle.setPointerCapture(e.pointerId); } catch (_) { }
+                return;
+            }
+
+            if (e.target.closest('.banner-img-toolbar') || e.target.closest('button, a, input, select')) return;
+
+            const stage = e.target.closest('[data-banner-img-stage]');
+            if (!stage) return;
+
+            dragState.mode = 'pan';
+            dragState.stageEl = stage;
+            dragState.startX = e.clientX;
+            dragState.startY = e.clientY;
+            dragState.startOffX = state.imageOffsetX || 0;
+            dragState.startOffY = state.imageOffsetY || 0;
+            dragState.pointerId = e.pointerId;
+            stage.classList.add('is-dragging');
+            try { stage.setPointerCapture(e.pointerId); } catch (_) { }
+        });
+
+        window.addEventListener('pointermove', function (e) {
+            if (!dragState.mode) return;
+            if (dragState.mode === 'resize') {
+                const dy = (e.clientY - dragState.startY) / 0.78;
+                const nextH = Math.max(80, Math.min(460, Math.round(dragState.startImgH + dy)));
+                state.imageHeight = nextH;
+                const slider = document.getElementById('imageHeightSlider');
+                const hidden = document.getElementById('bannerImageHeightInput');
+                if (slider) slider.value = nextH;
+                if (hidden) hidden.value = nextH;
+                setSafeText('imageHeightValue', `${nextH}px`);
+                if (dragState.stageEl) {
+                    dragState.stageEl.style.height = `${Math.max(80, Math.round(nextH * 0.78))}px`;
+                }
+                applyPreviewImageTransform();
+                return;
+            }
+
+            if (dragState.mode === 'pan' && dragState.stageEl) {
+                const rect = dragState.stageEl.getBoundingClientRect();
+                const dx = e.clientX - dragState.startX;
+                const dy = e.clientY - dragState.startY;
+                const pctX = (dx / Math.max(120, rect.width)) * 100;
+                const pctY = (dy / Math.max(120, rect.height)) * 100;
+                setImageOffset(dragState.startOffX + pctX, dragState.startOffY + pctY);
+            }
+        });
+
+        function endPreviewDrag(e) {
+            if (!dragState.mode) return;
+            if (dragState.stageEl) {
+                dragState.stageEl.classList.remove('is-dragging');
+            }
+            dragState.mode = null;
+            dragState.stageEl = null;
+            dragState.pointerId = null;
+        }
+
+        window.addEventListener('pointerup', endPreviewDrag);
+        window.addEventListener('pointercancel', endPreviewDrag);
+
+        previewBox.addEventListener('wheel', function (e) {
+            const stage = e.target.closest('[data-banner-img-stage]');
+            if (!stage) return;
+            e.preventDefault();
+            const step = e.deltaY < 0 ? 8 : -8;
+            adjustBannerImageZoom(step);
+        }, { passive: false });
+
+        previewBox.addEventListener('dblclick', function (e) {
+            if (e.target.closest('.banner-img-toolbar') || e.target.closest('button')) return;
+            const stage = e.target.closest('[data-banner-img-stage]');
+            if (!stage) return;
+            resetBannerImageTransform();
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        bindPreviewBannerMouseControls();
+        const params = new URLSearchParams(window.location.search);
+        const editId = params.get('editId');
+        if (editId) {
+            openEditBannerModal(editId);
+        }
+    });
+</script>
+}

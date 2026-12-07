@@ -1,0 +1,514 @@
+@model OmniPharmacy.Domain.Entities.Order
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = "Xem Hóa Đơn #" + Model.OrderCode;
+    var paymentMethod = Model.Transactions.FirstOrDefault()?.PaymentMethod ?? "COD";
+    var isQr = paymentMethod is "BANK_TRANSFER" or "QR";
+
+    // Tính trạng thái timeline (1: Đặt, 2: Chuẩn bị, 3: Đang giao, 4: Đã nhận / Hoàn tất)
+    int currentStep = 1;
+    if (Model.OrderStatus == "PENDING") currentStep = 2;
+    else if (Model.OrderStatus == "SHIPPING") currentStep = 3;
+    else if (Model.OrderStatus is "CUSTOMER_RECEIVED" or "COMPLETED") currentStep = 4;
+}
+
+<section class="py-4 py-lg-5 cake-flow-section">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3 d-print-none cake-breadcrumb">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/Home/MyOrders">Hóa đơn của tôi</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Xem hóa đơn #@Model.OrderCode</li>
+            </ol>
+        </nav>
+
+        <!-- TIÊU ĐỀ HÓA ĐƠN VÀ THAO TÁC XEM -->
+        <div class="cake-flow-card d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 p-4 reveal-on-scroll">
+            <div>
+                <div class="d-inline-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge badge-cake px-3 py-1 fw-bold">
+                        <i class="bi bi-receipt-cutoff me-1"></i>Hóa Đơn Bán Lẻ Điện Tử
+                    </span>
+                    @if (Model.PaymentStatus == "PAID")
+                    {
+                        <span class="badge cake-status-completed px-3 py-1 fw-bold">
+                            <i class="bi bi-check-circle-fill me-1"></i>ĐÃ THANH TOÁN (VIETQR)
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge cake-status-pending px-3 py-1 fw-bold">
+                            <i class="bi bi-clock-history me-1"></i>CHỜ THANH TOÁN (@(isQr ? "VIETQR" : "COD"))
+                        </span>
+                    }
+                </div>
+                <h3 class="cake-editorial-title mb-1">
+                    <i class="bi bi-receipt text-cake-primary me-2"></i>Xem Hóa Đơn #@Model.OrderCode
+                </h3>
+                <div class="text-muted small">
+                    <i class="bi bi-calendar3 text-cake-primary me-1"></i>Ngày lập: <strong>@Model.OrderDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong>
+                    <span class="mx-2">•</span>
+                    <i class="bi bi-cake2 text-cake-primary me-1"></i>Tiệm Bánh Hương Cake
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-cake-primary rounded-pill px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#viewInvoiceModal">
+                    <i class="bi bi-receipt me-1"></i>Xem Hóa Đơn
+                </button>
+                <a href="/Home/MyOrders" class="btn btn-outline-cake rounded-pill px-3 py-2 fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i>Hóa đơn của tôi
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["ClientSuccessMessage"] != null)
+        {
+            <div class="cake-notice-soft alert alert-dismissible fade show shadow-sm mb-4 p-3 px-4" role="alert">
+                <i class="bi bi-check-circle-fill text-cake-primary me-2 fs-5"></i>
+                <span class="fw-semibold">@TempData["ClientSuccessMessage"]</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ClientErrorMessage"] != null)
+        {
+            <div class="cake-notice-warn alert alert-dismissible fade show shadow-sm mb-4 p-3 px-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill text-cake-primary me-2 fs-5"></i>
+                <span class="fw-semibold">@TempData["ClientErrorMessage"]</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ClientWarningMessage"] != null)
+        {
+            <div class="cake-notice-soft alert alert-dismissible fade show shadow-sm mb-4 p-3 px-4" role="alert">
+                <i class="bi bi-exclamation-circle-fill text-cake-primary me-2 fs-5"></i>
+                <span class="fw-semibold">@TempData["ClientWarningMessage"]</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- GỌI HÀNH ĐỘNG NỔI BẬT KHI SHIPPER ĐANG GIAO HÀNG -->
+        @if (Model.OrderStatus == "SHIPPING")
+        {
+            <div class="cake-flow-card p-4 mb-4 d-print-none reveal-on-scroll" style="background: linear-gradient(135deg, #FFF0F3 0%, #FDE8ED 100%); border-left: 6px solid #E87A90 !important;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h5 class="cake-editorial-title fs-5 mb-1">
+                            <i class="bi bi-truck text-cake-primary me-2"></i>Shipper đang giao bánh đến tận nơi cho bạn!
+                        </h5>
+                        <p class="text-secondary small mb-0">Khi Shipper giao bánh đến nơi, bạn vui lòng nhận hộp bánh, thanh toán (nếu là đơn COD) và bấm nút xác nhận dưới đây để hoàn tất quy trình.</p>
+                    </div>
+                    <form asp-controller="Home" asp-action="ConfirmReceived" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="orderId" value="@Model.Id" />
+                        <button type="submit"
+                                class="btn btn-cake-primary btn-lg fw-bold rounded-pill px-4"
+                                onclick="return confirm('Bạn xác nhận ĐÃ NHẬN ĐƯỢC ĐẦY ĐỦ BÁNH từ Shipper và đã thanh toán tiền (nếu là đơn COD)?')">
+                            <i class="bi bi-box2-check-fill me-2"></i>Đã Nhận Được Bánh &amp; Thanh Toán
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+        else if (Model.OrderStatus == "CUSTOMER_RECEIVED")
+        {
+            <div class="cake-notice-soft shadow-sm p-3 px-4 mb-4 d-flex align-items-center gap-3 d-print-none reveal-on-scroll">
+                <i class="bi bi-check-circle-fill text-cake-primary fs-3 flex-shrink-0"></i>
+                <div>
+                    <h6 class="fw-bold mb-1" style="color: var(--cake-espresso);">Bạn đã bấm xác nhận nhận được hàng thành công!</h6>
+                    <div class="small text-secondary">Thông tin đã được chuyển về cho Bếp Bánh Hương Cake để hoàn tất đơn và ghi nhận đối soát thanh toán.</div>
+                </div>
+            </div>
+        }
+        else if (Model.OrderStatus == "COMPLETED")
+        {
+            <div class="cake-notice-soft shadow-sm p-3 px-4 mb-4 d-flex align-items-center gap-3 d-print-none reveal-on-scroll">
+                <i class="bi bi-patch-check-fill text-cake-primary fs-3 flex-shrink-0"></i>
+                <div>
+                    <h6 class="fw-bold mb-1" style="color: var(--cake-espresso);">Đơn hàng đã hoàn thành thành công!</h6>
+                    <div class="small text-secondary">Tiệm Bánh Hương Cake xin chân thành cảm ơn quý khách. Chúc bạn và gia đình luôn có những phút giây ngọt ngào trọn vẹn!</div>
+                </div>
+            </div>
+        }
+
+        <!-- TIMELINE TIẾN ĐỘ ĐƠN HÀNG (4 BƯỚC) -->
+        <div class="cake-flow-card p-4 mb-4 d-print-none reveal-on-scroll">
+            <h5 class="cake-editorial-title fs-5 mb-4">
+                <i class="bi bi-diagram-3 text-cake-primary me-2"></i>Tiến Độ Đơn Hàng
+            </h5>
+            <div class="row g-2 text-center position-relative">
+                <div class="col-3">
+                    <div class="cake-timeline-circle @(currentStep >= 1 ? "is-done" : "") mb-2">
+                        <i class="bi bi-bag-check fs-5"></i>
+                    </div>
+                    <div class="small fw-bold" style="color: var(--cake-espresso);">Đặt Hàng</div>
+                    <span class="small text-muted d-none d-sm-block">@Model.OrderDate.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                </div>
+                <div class="col-3">
+                    <div class="cake-timeline-circle @(currentStep >= 2 ? "is-done" : "") mb-2">
+                        <i class="bi bi-cake2 fs-5"></i>
+                    </div>
+                    <div class="small fw-bold" style="color: var(--cake-espresso);">Làm Bánh Tươi</div>
+                    <span class="small text-muted d-none d-sm-block">Bếp bánh chuẩn bị</span>
+                </div>
+                <div class="col-3">
+                    <div class="cake-timeline-circle @(currentStep >= 3 ? "is-done" : "") mb-2">
+                        <i class="bi bi-truck fs-5"></i>
+                    </div>
+                    <div class="small fw-bold" style="color: var(--cake-espresso);">Đang Giao Hàng</div>
+                    <span class="small text-muted d-none d-sm-block">Shipper giao tận nơi</span>
+                </div>
+                <div class="col-3">
+                    <div class="cake-timeline-circle @(currentStep >= 4 ? "is-done" : "") mb-2">
+                        <i class="bi bi-check2-circle fs-5"></i>
+                    </div>
+                    <div class="small fw-bold" style="color: var(--cake-espresso);">Hoàn Tất</div>
+                    <span class="small text-muted d-none d-sm-block">Nhận hàng &amp; Thanh toán</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 align-items-start">
+            <!-- CỘT TRÁI: DANH SÁCH BÁNH -->
+            <div class="col-lg-8">
+                <div class="cake-flow-card overflow-hidden reveal-on-scroll">
+                    <div class="card-header bg-white border-bottom border-cake py-3 px-4">
+                        <h5 class="cake-editorial-title fs-5 mb-0">
+                            <i class="bi bi-list-check text-cake-primary me-2"></i>Danh Sách Bánh Trong Đơn (@Model.Items.Count sản phẩm)
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Desktop Table (>= 768px) -->
+                        <div class="table-responsive d-none d-md-block">
+                            <table class="table align-middle mb-0">
+                                <thead class="small text-uppercase" style="background-color: var(--cake-pink-subtle); color: var(--cake-espresso-muted);">
+                                    <tr>
+                                        <th class="ps-4 py-3 border-0">Tên Bánh &amp; Quy Cách</th>
+                                        <th class="text-center py-3 border-0">Số Lượng</th>
+                                        <th class="text-end py-3 border-0">Đơn Giá</th>
+                                        <th class="text-end pe-4 py-3 border-0">Thành Tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        var hasItemDisc = (item.DiscountAmount > 0);
+                                        var isBdayGift = (item.LineTotal == 0m && item.DiscountAmount > 0m);
+                                        <tr class="border-top border-cake">
+                                            <td class="ps-4 py-3">
+                                                <div class="fw-bold" style="color: var(--cake-espresso);">
+                                                    @(item.Medicine?.Name ?? "Bánh")
+                                                    @if (isBdayGift)
+                                                    {
+                                                        <span class="badge badge-cake-solid ms-1 small"><i class="bi bi-gift-fill me-1"></i>Quà Sinh Nhật 0đ</span>
+                                                    }
+                                                    else if (item.Medicine?.IsPrescription == true)
+                                                    {
+                                                        <span class="badge badge-cake ms-1 small">Bánh Thiết Kế</span>
+                                                    }
+                                                    @if (hasItemDisc && !isBdayGift)
+                                                    {
+                                                        <span class="badge badge-cake-outline ms-1 small">
+                                                            <i class="bi bi-tag-fill me-1"></i>Ưu đãi
+                                                        </span>
+                                                    }
+                                                </div>
+                                                <div class="small text-muted">Đơn vị: @(item.Unit?.UnitName ?? "Hộp/Cái")</div>
+                                            </td>
+                                            <td class="text-center fw-semibold">@item.Quantity</td>
+                                            <td class="text-end">
+                                                @if (isBdayGift)
+                                                {
+                                                    <div class="fw-bold text-cake-primary">0 đ</div>
+                                                    <del class="text-muted small">@item.UnitPrice.ToString("N0") đ</del>
+                                                }
+                                                else if (hasItemDisc)
+                                                {
+                                                    <div class="fw-bold text-cake-primary">@((item.LineTotal / item.Quantity).ToString("N0")) đ</div>
+                                                    <del class="text-muted small">@item.UnitPrice.ToString("N0") đ</del>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">@item.UnitPrice.ToString("N0") đ</span>
+                                                }
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                <div class="fw-bold text-cake-primary">@item.LineTotal.ToString("N0") đ</div>
+                                                @if (hasItemDisc)
+                                                {
+                                                    <div class="text-cake-primary small" style="font-size:0.75rem;">Tiết kiệm -@item.DiscountAmount.ToString("N0") đ</div>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mobile Stacked Item Cards (< 768px) -->
+                        <div class="d-md-none p-3 d-flex flex-column gap-3">
+                            @foreach (var item in Model.Items)
+                            {
+                                var hasItemDisc = (item.DiscountAmount > 0);
+                                var isBdayGift = (item.LineTotal == 0m && item.DiscountAmount > 0m);
+                                <div class="p-3 rounded-4 border border-cake" style="background-color: var(--cake-pink-canvas);">
+                                    <div class="fw-bold mb-1" style="color: var(--cake-espresso);">
+                                        @(item.Medicine?.Name ?? "Bánh")
+                                        @if (isBdayGift)
+                                        {
+                                            <span class="badge badge-cake-solid ms-1" style="font-size:0.65rem;"><i class="bi bi-gift-fill me-1"></i>Quà Sinh Nhật 0đ</span>
+                                        }
+                                        else if (item.Medicine?.IsPrescription == true)
+                                        {
+                                            <span class="badge badge-cake ms-1" style="font-size:0.65rem;">Bánh Thiết Kế</span>
+                                        }
+                                        @if (hasItemDisc && !isBdayGift)
+                                        {
+                                            <span class="badge badge-cake-outline ms-1" style="font-size:0.65rem;">Ưu đãi</span>
+                                        }
+                                    </div>
+                                    <div class="small text-muted mb-2">Đơn vị: @(item.Unit?.UnitName ?? "Hộp/Cái")</div>
+                                    <div class="d-flex justify-content-between align-items-end pt-2 border-top border-cake">
+                                        <div class="small text-muted">
+                                            SL: <strong style="color: var(--cake-espresso);">@item.Quantity</strong> &times;
+                                            @if (hasItemDisc)
+                                            {
+                                                <strong class="text-cake-primary">@((item.LineTotal / item.Quantity).ToString("N0")) đ</strong>
+                                                <del class="fs-xs ms-1">@item.UnitPrice.ToString("N0") đ</del>
+                                            }
+                                            else
+                                            {
+                                                <span>@item.UnitPrice.ToString("N0") đ</span>
+                                            }
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="fw-extrabold text-cake-primary">@item.LineTotal.ToString("N0") đ</div>
+                                            @if (hasItemDisc)
+                                            {
+                                                <div class="text-cake-primary" style="font-size:0.72rem;">Tiết kiệm -@item.DiscountAmount.ToString("N0") đ</div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: THÔNG TIN GIAO NHẬN & THANH TOÁN -->
+            <div class="col-lg-4">
+                <!-- THÔNG TIN GIAO HÀNG -->
+                <div class="cake-flow-card p-4 mb-4 reveal-on-scroll">
+                    <h5 class="cake-editorial-title fs-5 mb-3">
+                        <i class="bi bi-geo-alt text-cake-primary me-2"></i>Địa Chỉ Nhận Hàng
+                    </h5>
+                    <div class="small mb-2">
+                        <span class="text-muted d-block">Địa chỉ nhận bánh:</span>
+                        <strong style="color: var(--cake-espresso);">@Model.ShippingAddress</strong>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Note))
+                    {
+                        <div class="small mt-2 p-3 rounded-4 border border-cake text-secondary" style="background-color: var(--cake-pink-canvas);">
+                            <strong style="color: var(--cake-espresso);">Ghi chú:</strong> @Model.Note
+                        </div>
+                    }
+                </div>
+
+                <!-- TỔNG KẾT THANH TOÁN -->
+                <div class="cake-flow-card p-4 reveal-on-scroll">
+                    <h5 class="cake-editorial-title fs-5 mb-3">
+                        <i class="bi bi-receipt text-cake-primary me-2"></i>Thanh Toán
+                    </h5>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Tiền bánh:</span>
+                        <span class="fw-semibold" style="color: var(--cake-espresso);">@Model.TotalMerchandiseAmount.ToString("N0") đ</span>
+                    </div>
+                    @if (Model.DiscountAmount > 0)
+                    {
+                        <div class="d-flex justify-content-between small mb-2 text-cake-primary fw-semibold">
+                            <span><i class="bi bi-tag-fill me-1"></i>Ưu đãi giảm giá:</span>
+                            <span>-@Model.DiscountAmount.ToString("N0") đ</span>
+                        </div>
+                    }
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Phí giao hàng:</span>
+                        <span class="fw-semibold text-cake-primary">@(Model.ShippingFee == 0 ? "Miễn phí" : $"{Model.ShippingFee:N0} đ")</span>
+                    </div>
+                    <hr class="my-2 border-cake">
+                    <div class="d-flex justify-content-between align-items-baseline mb-3">
+                        <strong style="color: var(--cake-espresso);">Tổng thanh toán:</strong>
+                        <span class="fs-4 fw-extrabold text-cake-primary">@Model.FinalAmount.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="p-3 rounded-4 border border-cake small mb-3" style="background-color: var(--cake-pink-canvas);">
+                        <div class="mb-2 d-flex flex-wrap align-items-center gap-1">
+                            <strong>Phương thức:</strong>
+                            @if (isQr)
+                            {
+                                <span class="badge badge-cake ms-1">Chuyển khoản VietQR</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-cake-outline ms-1">COD (Khi nhận hàng)</span>
+                            }
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-1">
+                            <strong>Trạng thái:</strong>
+                            @if (Model.PaymentStatus == "PAID")
+                            {
+                                <span class="badge cake-status-completed ms-1">Đã thanh toán</span>
+                            }
+                            else
+                            {
+                                <span class="badge cake-status-pending ms-1">Chưa thanh toán</span>
+                            }
+                        </div>
+                    </div>
+
+                    @if (isQr && Model.PaymentStatus != "PAID" && Model.OrderStatus != "CANCELLED")
+                    {
+                        <a href="/Home/PaymentQR?orderId=@Model.Id" class="btn btn-cake-primary w-100 rounded-pill py-2 fw-semibold mb-2">
+                            <i class="bi bi-qr-code-scan me-1"></i>Mở Mã QR Thanh Toán
+                        </a>
+                    }
+
+                    <a href="/Home/MyOrders" class="btn btn-outline-cake w-100 rounded-pill py-2 fw-semibold">
+                        <i class="bi bi-arrow-left me-1"></i>Quay Lại Danh Sách Đơn
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MODAL XEM HÓA ĐƠN BÁN LẺ ĐIỆN TỬ (CHỈ DÀNH ĐỂ XEM, KHÔNG IN) -->
+<div class="modal fade" id="viewInvoiceModal" tabindex="-1" aria-labelledby="viewInvoiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border border-cake shadow-lg overflow-hidden">
+            <div class="modal-header border-bottom border-cake pb-3" style="background-color: var(--cake-pink-canvas);">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge badge-cake px-3 py-1 fw-bold" id="viewInvoiceModalLabel">
+                        <i class="bi bi-receipt-cutoff me-1"></i>Hóa Đơn Bán Lẻ Điện Tử
+                    </span>
+                    <span class="small text-muted font-monospace">#@Model.OrderCode</span>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body p-4 p-md-5 bg-white">
+                <!-- Header hóa đơn -->
+                <div class="text-center pb-4 border-bottom border-cake mb-4">
+                    <div class="d-inline-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-cake2 fs-4 text-cake-primary"></i>
+                        <h4 class="cake-editorial-title text-cake-primary mb-0">TIỆM BÁNH TƯƠI CAO CẤP HƯƠNG CAKE</h4>
+                    </div>
+                    <div class="text-secondary small">Hương Cake Bakery &amp; Patisserie - Bánh tươi nướng mới mỗi ngày</div>
+                    <div class="text-muted small">Hotline: 1900 8989 | Website: HuongCake.vn</div>
+                </div>
+
+                <!-- Thông tin khách hàng & hóa đơn -->
+                <div class="row g-3 mb-4 small">
+                    <div class="col-sm-6">
+                        <div class="text-muted">Mã tra cứu hóa đơn:</div>
+                        <div class="fw-bold font-monospace fs-6" style="color: var(--cake-espresso);">@Model.OrderCode</div>
+                        <div class="text-muted mt-2">Ngày lập:</div>
+                        <div class="fw-semibold" style="color: var(--cake-espresso);">@Model.OrderDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        <div class="text-muted">Trạng thái thanh toán:</div>
+                        @if (Model.PaymentStatus == "PAID")
+                        {
+                            <span class="badge cake-status-completed px-3 py-1 fw-bold">
+                                <i class="bi bi-check-circle-fill me-1"></i>ĐÃ THANH TOÁN (VIETQR)
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge cake-status-pending px-3 py-1 fw-bold">
+                                <i class="bi bi-clock-history me-1"></i>CHỜ THANH TOÁN (@(isQr ? "VIETQR" : "COD"))
+                            </span>
+                        }
+                        <div class="text-muted mt-2">Địa chỉ nhận bánh:</div>
+                        <div class="fw-semibold" style="color: var(--cake-espresso);">@Model.ShippingAddress</div>
+                    </div>
+                </div>
+
+                <!-- Bảng danh sách bánh -->
+                <div class="table-responsive mb-4 rounded-4 border border-cake overflow-hidden">
+                    <table class="table align-middle mb-0">
+                        <thead class="small text-uppercase" style="background-color: var(--cake-pink-subtle); color: var(--cake-espresso-muted);">
+                            <tr>
+                                <th class="text-center border-0 py-2" style="width: 50px;">STT</th>
+                                <th class="border-0 py-2">Tên Bánh &amp; Quy Cách</th>
+                                <th class="text-center border-0 py-2" style="width: 90px;">Số Lượng</th>
+                                <th class="text-end border-0 py-2" style="width: 120px;">Đơn Giá</th>
+                                <th class="text-end border-0 py-2" style="width: 130px;">Thành Tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ int stt = 1; }
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr class="border-top border-cake">
+                                    <td class="text-center text-muted">@(stt++)</td>
+                                    <td>
+                                        <div class="fw-bold" style="color: var(--cake-espresso);">@(item.Medicine?.Name ?? "Bánh")</div>
+                                        <div class="small text-muted">Đơn vị: @(item.Unit?.UnitName ?? "Hộp/Cái")</div>
+                                    </td>
+                                    <td class="text-center fw-semibold">@item.Quantity</td>
+                                    <td class="text-end text-muted">@item.UnitPrice.ToString("N0") đ</td>
+                                    <td class="text-end fw-bold text-cake-primary">@item.LineTotal.ToString("N0") đ</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot style="background-color: var(--cake-pink-canvas);">
+                            <tr class="border-top border-cake">
+                                <td colspan="4" class="text-end fw-semibold">Tiền bánh:</td>
+                                <td class="text-end fw-semibold">@Model.TotalMerchandiseAmount.ToString("N0") đ</td>
+                            </tr>
+                            @if (Model.DiscountAmount > 0)
+                            {
+                                <tr class="text-cake-primary fw-semibold">
+                                    <td colspan="4" class="text-end"><i class="bi bi-tag-fill me-1"></i>Ưu đãi giảm giá:</td>
+                                    <td class="text-end">-@Model.DiscountAmount.ToString("N0") đ</td>
+                                </tr>
+                            }
+                            <tr>
+                                <td colspan="4" class="text-end fw-semibold">Phí vận chuyển:</td>
+                                <td class="text-end fw-semibold text-cake-primary">@(Model.ShippingFee == 0 ? "Miễn phí" : $"{Model.ShippingFee:N0} đ")</td>
+                            </tr>
+                            <tr class="fs-6 border-top border-cake">
+                                <td colspan="4" class="text-end fw-extrabold" style="color: var(--cake-espresso);">TỔNG THANH TOÁN:</td>
+                                <td class="text-end fw-extrabold text-cake-primary">@Model.FinalAmount.ToString("N0") đ</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Ghi chú hóa đơn điện tử -->
+                <div class="p-3 cake-notice-soft text-center small text-secondary">
+                    <i class="bi bi-shield-check text-cake-primary me-1"></i>
+                    Hóa đơn bán lẻ điện tử lưu trữ trên hệ thống Tiệm Bánh Hương Cake. Khách hàng xem tra cứu trực tuyến thuận tiện 24/7.
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0 bg-white">
+                <button type="button" class="btn btn-outline-cake rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Khách hàng chỉ có quyền xem hóa đơn trực tuyến, không hỗ trợ in trực tiếp
+        window.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) {
+                e.preventDefault();
+                const modalEl = document.getElementById('viewInvoiceModal');
+                if (modalEl) {
+                    new bootstrap.Modal(modalEl).show();
+                }
+            }
+        });
+    </script>
+}

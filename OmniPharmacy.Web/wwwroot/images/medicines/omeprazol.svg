@@ -1,0 +1,25 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <defs>
+    <filter id="omepShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#4F46E5" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+  <rect width="320" height="240" rx="16" fill="#EEF2FF"/>
+  <g filter="url(#omepShadow)">
+    <rect x="45" y="32" width="230" height="155" rx="12" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2"/>
+    <rect x="45" y="32" width="230" height="38" rx="12" fill="#4F46E5"/>
+    <rect x="45" y="55" width="230" height="15" fill="#4F46E5"/>
+    <text x="62" y="58" fill="#FFFFFF" font-family="'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="bold">Omeprazol</text>
+    <rect x="200" y="40" width="55" height="22" rx="6" fill="#F43F5E"/>
+    <text x="210" y="56" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="13" font-weight="bold">20 mg</text>
+    <text x="62" y="95" fill="#4338CA" font-family="Arial, sans-serif" font-size="12" font-weight="bold">ViĂªn nang bao tan trong ruá»™t</text>
+    <text x="62" y="115" fill="#6B7280" font-family="Arial, sans-serif" font-size="11">Giáº£m tiáº¿t acid dáº¡ dĂ y &bull; TrĂ o ngÆ°á»£c</text>
+    <text x="62" y="135" fill="#1F2937" font-family="Arial, sans-serif" font-size="11">Há»™p 3 vá»‰ x 10 viĂªn nang &bull; Pharimex</text>
+    <g transform="translate(195, 120)">
+      <rect x="0" y="0" width="50" height="22" rx="11" fill="#F43F5E"/>
+      <rect x="25" y="0" width="25" height="22" rx="11" fill="#4F46E5"/>
+      <line x1="25" y1="0" x2="25" y2="22" stroke="#FFFFFF" stroke-width="1.5"/>
+    </g>
+    <rect x="45" y="180" width="230" height="7" rx="3" fill="#4F46E5"/>
+  </g>
+</svg>

@@ -1,0 +1,493 @@
+@model OmniPharmacy.Application.DTOs.FefoMatrixSummaryDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản Trị Lô & Giám Sát FEFO";
+    var searchTerm = ViewBag.SearchTerm as string;
+    var currentStatus = ViewBag.CurrentStatus as string;
+    var currentSeverity = ViewBag.CurrentSeverity as string;
+}
+
+<div class="container-fluid px-4 py-3">
+    <!-- Breadcrumb & Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1 fs-sm">
+                    <li class="breadcrumb-item"><a asp-controller="Account" asp-action="Workspace" class="text-decoration-none">Quản Trị</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="Warehouse" asp-action="Inventory" class="text-decoration-none">Kho Bánh &amp; Nguyên Liệu</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Bảng Điều Khiển Lô FEFO</li>
+                </ol>
+            </nav>
+            <h4 class="fw-extrabold text-slate-900 mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-clock-history text-success"></i>
+                <span>QUẢN TRỊ KHO THEO LÔ & HẠN DÙNG (FEFO CONTROL MATRIX)</span>
+            </h4>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-clockwise me-1"></i>Làm Mới
+            </a>
+            <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i>In Báo Cáo Kho Bánh
+            </button>
+        </div>
+    </div>
+
+    <!-- Thông báo nếu có -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-2xs mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-2xs mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- 1. TỔNG QUAN HẠN DÙNG & TỒN KHẢ DỤNG TOÀN KHO (SUMMARY CARDS) -->
+    <div class="row g-3 mb-4">
+        <!-- ĐỎ: Cận hạn < 3 tháng -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 rounded-4 p-3 shadow-sm bg-white border-start border-4 border-danger h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-danger fw-bold fs-xs text-uppercase">CẬN HẠN &lt; 3 THÁNG</span>
+                    <span class="badge bg-danger rounded-pill">ĐỎ - CẤP</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                    <h3 class="fw-extrabold text-danger mb-0">@Model.CriticalNearExpiryCount</h3>
+                    <span class="text-muted fs-xs">lô bánh / nguyên liệu</span>
+                </div>
+                <p class="text-muted fs-xs mt-2 mb-0">Cần xả hàng, giảm giá hoặc ưu tiên xuất trước theo FEFO.</p>
+                <div class="mt-2 pt-2 border-top">
+                    <a asp-action="Index" asp-route-severity="CRITICAL" class="text-danger fw-bold fs-xs text-decoration-none">
+                        Xem chi tiết lô cận hạn &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- VÀNG: Cận hạn 3 - 6 tháng -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 rounded-4 p-3 shadow-sm bg-white border-start border-4 border-warning h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-warning-emphasis fw-bold fs-xs text-uppercase">CẬN HẠN 3 - 6 THÁNG</span>
+                    <span class="badge bg-warning text-dark rounded-pill">VÀNG - THEO DÕI</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                    <h3 class="fw-extrabold text-warning-emphasis mb-0">@Model.WarningMediumExpiryCount</h3>
+                    <span class="text-muted fs-xs">lô bánh / nguyên liệu</span>
+                </div>
+                <p class="text-muted fs-xs mt-2 mb-0">Đang trong ngưỡng theo dõi luân chuyển kho hàng tháng.</p>
+                <div class="mt-2 pt-2 border-top">
+                    <a asp-action="Index" asp-route-severity="WARNING" class="text-warning-emphasis fw-bold fs-xs text-decoration-none">
+                        Xem danh sách theo dõi &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- XANH: An toàn > 6 tháng -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 rounded-4 p-3 shadow-sm bg-white border-start border-4 border-success h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-success fw-bold fs-xs text-uppercase">AN TOÀN &gt; 6 THÁNG</span>
+                    <span class="badge bg-success rounded-pill">XANH - AN TOÀN</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                    <h3 class="fw-extrabold text-success mb-0">@Model.SafeCount</h3>
+                    <span class="text-muted fs-xs">lô bánh / nguyên liệu</span>
+                </div>
+                <p class="text-muted fs-xs mt-2 mb-0">Thời hạn sử dụng còn dài, đủ điều kiện lưu kho dài hạn.</p>
+                <div class="mt-2 pt-2 border-top">
+                    <a asp-action="Index" asp-route-severity="SAFE" class="text-success fw-bold fs-xs text-decoration-none">
+                        Xem các lô an toàn &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- TỔNG TỒN KHẢ DỤNG & GIỮ CHỖ (FEFO HOLD) -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 rounded-4 p-3 shadow-sm bg-white border-start border-4 border-info h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-info-emphasis fw-bold fs-xs text-uppercase">TỒN KHẢ DỤNG (AVAIL)</span>
+                    <span class="badge bg-info text-dark rounded-pill">FEFO CORE</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                    <h3 class="fw-extrabold text-slate-800 mb-0">@Model.TotalAvailableQuantity.ToString("N0")</h3>
+                    <span class="text-muted fs-xs">Base Unit</span>
+                </div>
+                <div class="d-flex justify-content-between text-muted fs-xs mt-2">
+                    <span>Tồn thực tế: <strong>@Model.TotalActualQuantity.ToString("N0")</strong></span>
+                    <span>Giữ chỗ (Hold): <strong class="text-warning">@Model.TotalReservedQuantity.ToString("N0")</strong></span>
+                </div>
+                <div class="mt-2 pt-2 border-top">
+                    <span class="fs-xs text-muted">Công thức: Avail = Actual - Hold</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. BỘ LỌC ĐA TIÊU CHÍ (DATA FILTERS) -->
+    <div class="card border-0 rounded-4 p-3 shadow-sm bg-white mb-4">
+        <form method="get" asp-action="Index" class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="searchTerm" class="form-control border-start-0" placeholder="Tìm theo Số Lô, Tên Bánh, Tên Nguyên Liệu, Mã SP..." value="@searchTerm" />
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="ACTIVE" selected="@(currentStatus == "ACTIVE")">ACTIVE (Đang hoạt động)</option>
+                    <option value="NEAR_EXPIRY" selected="@(currentStatus == "NEAR_EXPIRY")">NEAR_EXPIRY (Cận hạn)</option>
+                    <option value="EXPIRED" selected="@(currentStatus == "EXPIRED")">EXPIRED (Đã hết hạn)</option>
+                    <option value="QUARANTINE" selected="@(currentStatus == "QUARANTINE")">QUARANTINE (Cách ly)</option>
+                    <option value="DISPOSED" selected="@(currentStatus == "DISPOSED")">DISPOSED (Đã xuất hủy)</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select name="severity" class="form-select">
+                    <option value="">-- Mức độ hạn dùng --</option>
+                    <option value="CRITICAL" selected="@(currentSeverity == "CRITICAL")">Đỏ (&lt; 3 tháng)</option>
+                    <option value="WARNING" selected="@(currentSeverity == "WARNING")">Vàng (3 - 6 tháng)</option>
+                    <option value="SAFE" selected="@(currentSeverity == "SAFE")">Xanh (&gt; 6 tháng)</option>
+                    <option value="EXPIRED" selected="@(currentSeverity == "EXPIRED")">Hết hạn (&le; 0 ngày)</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-success w-100 rounded-3 fw-semibold">
+                    <i class="bi bi-filter me-1"></i>Lọc Dữ Liệu
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-3" title="Đặt lại bộ lọc">
+                    <i class="bi bi-x-circle"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- 3. BẢNG MA TRẬN KIỂM SOÁT LÔ FEFO (PAGINATED DATA GRID) -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="fefoTable">
+                <thead class="bg-slate-50 text-slate-700 text-uppercase fs-xs border-bottom">
+                    <tr>
+                        <th class="ps-3 py-3" style="width: 140px;">SỐ LÔ (BATCH NO)</th>
+                        <th>TÊN BÁNH / NGUYÊN LIỆU</th>
+                        <th style="width: 110px;">NGÀY SX</th>
+                        <th style="width: 110px;">HẠN DÙNG</th>
+                        <th style="width: 130px;">HẠN CÒN LẠI</th>
+                        <th class="text-end" style="width: 110px;">TỒN THỰC</th>
+                        <th class="text-end" style="width: 100px;">GIỮ CHỖ</th>
+                        <th class="text-end" style="width: 110px;">KHẢ DỤNG</th>
+                        <th class="text-center" style="width: 120px;">CẢNH BÁO</th>
+                        <th class="text-center pe-3" style="width: 150px;">THAO TÁC</th>
+                    </tr>
+                </thead>
+                <tbody class="fs-sm">
+                    @if (Model.Batches != null && Model.Batches.Any())
+                    {
+                        foreach (var batch in Model.Batches)
+                        {
+                            string rowClass = "";
+                            string badgeClass = "";
+                            string alertText = "";
+
+                            if (batch.Status == "QUARANTINE")
+                            {
+                                rowClass = "table-secondary";
+                                badgeClass = "bg-secondary";
+                                alertText = "CÁCH LY";
+                            }
+                            else if (batch.Status == "EXPIRED" || batch.DaysRemaining <= 0)
+                            {
+                                rowClass = "table-danger bg-danger-subtle";
+                                badgeClass = "bg-danger";
+                                alertText = "HẾT HẠN";
+                            }
+                            else if (batch.DaysRemaining <= 90)
+                            {
+                                rowClass = "bg-rose-50";
+                                badgeClass = "bg-danger";
+                                alertText = "CẬN HẠN CẤP";
+                            }
+                            else if (batch.DaysRemaining <= 180)
+                            {
+                                rowClass = "bg-amber-50";
+                                badgeClass = "bg-warning text-dark";
+                                alertText = "CẬN HẠN";
+                            }
+                            else
+                            {
+                                badgeClass = "bg-success";
+                                alertText = "AN TOÀN";
+                            }
+
+                            <tr class="@rowClass">
+                                <td class="ps-3 py-3 font-monospace fw-bold text-slate-800">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <i class="bi bi-upc-scan text-muted"></i>
+                                        <span>@batch.BatchNumber</span>
+                                    </div>
+                                    <span class="badge bg-slate-100 text-slate-600 fs-2xs">@batch.Status</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-slate-900">@batch.MedicineName</div>
+                                    <div class="text-muted fs-xs">
+                                        <span class="text-emerald-700 fw-semibold">@batch.ActiveIngredient</span>
+                                        <span class="mx-1">•</span>
+                                        <span>@batch.CategoryName</span>
+                                    </div>
+                                </td>
+                                <td class="text-muted">@batch.MfgDate.ToString("dd/MM/yyyy")</td>
+                                <td class="fw-semibold @(batch.DaysRemaining <= 90 ? "text-danger" : "text-slate-800")">
+                                    @batch.ExpDate.ToString("dd/MM/yyyy")
+                                </td>
+                                <td>
+                                    @if (batch.DaysRemaining <= 0)
+                                    {
+                                        <span class="badge bg-danger rounded-pill px-2 py-1">
+                                            <i class="bi bi-x-circle me-1"></i>0 ngày (Hết)
+                                        </span>
+                                    }
+                                    else if (batch.DaysRemaining <= 90)
+                                    {
+                                        <span class="badge bg-danger rounded-pill px-2 py-1">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>@batch.DaysRemaining ngày
+                                        </span>
+                                    }
+                                    else if (batch.DaysRemaining <= 180)
+                                    {
+                                        <span class="badge bg-warning text-dark rounded-pill px-2 py-1">
+                                            <i class="bi bi-clock-history me-1"></i>@batch.DaysRemaining ngày
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success rounded-pill px-2 py-1">
+                                            <i class="bi bi-check-circle me-1"></i>@batch.DaysRemaining ngày
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end fw-semibold text-slate-800">
+                                    @batch.RemainingQuantity.ToString("N0") <span class="text-muted fs-xs">@batch.BaseUnitName</span>
+                                </td>
+                                <td class="text-end text-warning fw-bold">
+                                    @batch.ReservedQuantity.ToString("N0") <span class="text-muted fs-xs">@batch.BaseUnitName</span>
+                                </td>
+                                <td class="text-end fw-extrabold text-success">
+                                    @batch.AvailableQuantity.ToString("N0") <span class="text-muted fs-xs">@batch.BaseUnitName</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @badgeClass rounded-pill px-2 py-1 fs-2xs text-uppercase">
+                                        @alertText
+                                    </span>
+                                </td>
+                                <td class="text-center pe-3">
+                                    <div class="dropdown">
+                                        <button class="btn btn-light btn-sm rounded-pill border px-2 py-1 shadow-2xs" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 fs-xs">
+                                            <!-- Thao tác 1: Giảm giá lô cận hạn -->
+                                            @if (batch.DaysRemaining > 0 && batch.DaysRemaining <= 180 && batch.Status == "ACTIVE")
+                                            {
+                                                <li>
+                                                    <a class="dropdown-item py-2 text-warning-emphasis" href="#" onclick="openDiscountModal('@batch.Id', '@batch.BatchNumber', '@batch.MedicineName')">
+                                                        <i class="bi bi-percent me-2 text-warning"></i>Lập lệnh giảm giá cận hạn
+                                                    </a>
+                                                </li>
+                                            }
+
+                                            <!-- Thao tác 2: Cách ly / Kích hoạt lại -->
+                                            @if (batch.Status == "QUARANTINE")
+                                            {
+                                                <li>
+                                                    <form method="post" asp-action="Activate" asp-route-id="@batch.Id">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="dropdown-item py-2 text-success">
+                                                            <i class="bi bi-check-circle me-2"></i>Mở khóa kiểm nghiệm (Active)
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            }
+                                            else if (batch.Status != "DISPOSED")
+                                            {
+                                                <li>
+                                                    <a class="dropdown-item py-2 text-secondary" href="#" onclick="openQuarantineModal('@batch.Id', '@batch.BatchNumber', '@batch.MedicineName')">
+                                                        <i class="bi bi-shield-slash me-2 text-secondary"></i>Chuyển Lô Cách Ly (Quarantine)
+                                                    </a>
+                                                </li>
+                                            }
+
+                                            <!-- Thao tác 3: Xuất hủy GPP đối với lô hết hạn -->
+                                            @if (batch.DaysRemaining <= 0 || batch.Status == "EXPIRED")
+                                            {
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <a class="dropdown-item py-2 text-danger fw-bold" href="#" onclick="openDisposeModal('@batch.Id', '@batch.BatchNumber', '@batch.MedicineName')">
+                                                        <i class="bi bi-trash3-fill me-2 text-danger"></i>Lập Phiếu Xuất Hủy Lô Hết Hạn
+                                                    </a>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 text-slate-300 d-block mb-2"></i>
+                                <span>Không tìm thấy lô bánh hoặc nguyên liệu nào phù hợp với điều kiện tìm kiếm.</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 1: KHÓA LÔ CÁCH LY KHẨN CẤP (QUARANTINE MODAL)                      -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="quarantineModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header bg-secondary text-white py-3 rounded-top-4">
+                <h6 class="modal-title fw-bold d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-slash-fill fs-5"></i>
+                    <span>Khóa Lô Cách Ly Khẩn Cấp (Quarantine)</span>
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-action="Quarantine" id="quarantineForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="quarantineBatchId" />
+                <div class="modal-body p-4">
+                    <p class="fs-sm mb-3">
+                        Bạn đang thao tác đưa Lô: <strong id="quarantineBatchNo" class="text-danger"></strong> của sản phẩm: <strong id="quarantineMedName"></strong> vào diện cách ly kiểm tra chất lượng. Toàn bộ hành vi xuất kho và bán hàng của lô này sẽ bị chặn tức thời.
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold fs-sm">Lý do đưa vào cách ly</label>
+                        <textarea name="reason" class="form-control rounded-3" rows="3" required placeholder="Ví dụ: Bánh cận hạn dùng / Hỏng bao bì / Kem không đạt tiêu chuẩn..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-3 bg-slate-50 rounded-bottom-4">
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-secondary btn-sm rounded-pill px-4 fw-bold">Xác nhận Cách ly</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 2: LẬP BIÊN BẢN XUẤT HỦY GPP CHO LÔ HẾT HẠN (DISPOSE MODAL)          -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="disposeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header bg-danger text-white py-3 rounded-top-4">
+                <h6 class="modal-title fw-bold d-flex align-items-center gap-2">
+                    <i class="bi bi-trash3-fill fs-5"></i>
+                    <span>Lập Phiếu Xuất Hủy Bánh / Nguyên Liệu Quá Hạn</span>
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-action="Dispose" id="disposeForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="disposeBatchId" />
+                <div class="modal-body p-4">
+                    <div class="alert alert-danger border-0 rounded-3 p-3 fs-xs mb-3">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                        <strong>CẢNH BÁO QUAN TRỌNG:</strong> Thao tác xuất hủy sẽ chuyển trạng thái Lô thành <strong>DISPOSED</strong> và xóa triệt để tồn kho thực tế về 0. Hành động này sẽ được ghi vào Nhật ký Kiểm toán (Audit Trail) để kiểm soát chất lượng an toàn thực phẩm.
+                    </div>
+                    <p class="fs-sm mb-3">
+                        Xác nhận xuất hủy Lô: <strong id="disposeBatchNo" class="text-danger"></strong> (<span id="disposeMedName"></span>).
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold fs-sm">Biên bản / Căn cứ xuất hủy</label>
+                        <textarea name="reason" class="form-control rounded-3" rows="3" required placeholder="Ví dụ: Bánh tươi đã quá hạn sử dụng, kiểm kê cuối ngày lập biên bản xuất hủy theo quy chuẩn Hương Cake..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-3 bg-slate-50 rounded-bottom-4">
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-danger btn-sm rounded-pill px-4 fw-bold">Xác nhận Xuất Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 3: ÁP DỤNG GIẢM GIÁ LÔ CẬN HẠN (DISCOUNT MODAL)                     -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="discountModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header bg-warning text-dark py-3 rounded-top-4">
+                <h6 class="modal-title fw-bold d-flex align-items-center gap-2">
+                    <i class="bi bi-percent fs-5 text-dark"></i>
+                    <span>Chính Sách Giảm Giá Kích Cầu Lô Cận Hạn</span>
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-action="Discount" id="discountForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="discountBatchId" />
+                <div class="modal-body p-4">
+                    <p class="fs-sm mb-3">
+                        Thiết lập tỷ lệ chiết khấu xả hàng cho Lô: <strong id="discountBatchNo" class="text-danger"></strong> (<span id="discountMedName"></span>).
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold fs-sm">Tỷ lệ giảm giá (%)</label>
+                        <div class="input-group">
+                            <input type="number" name="discountPercent" class="form-control rounded-start-3" min="5" max="90" step="5" value="20" required />
+                            <span class="input-group-text rounded-end-3">%</span>
+                        </div>
+                        <div class="form-text fs-xs">Khuyến nghị áp dụng giảm giá 20% - 50% cho các lô có hạn dùng dưới 90 ngày.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-3 bg-slate-50 rounded-bottom-4">
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-warning btn-sm rounded-pill px-4 fw-bold">Áp Dụng Giảm Giá</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openQuarantineModal(batchId, batchNo, medName) {
+            document.getElementById('quarantineBatchId').value = batchId;
+            document.getElementById('quarantineBatchNo').textContent = batchNo;
+            document.getElementById('quarantineMedName').textContent = medName;
+            new bootstrap.Modal(document.getElementById('quarantineModal')).show();
+        }
+
+        function openDisposeModal(batchId, batchNo, medName) {
+            document.getElementById('disposeBatchId').value = batchId;
+            document.getElementById('disposeBatchNo').textContent = batchNo;
+            document.getElementById('disposeMedName').textContent = medName;
+            new bootstrap.Modal(document.getElementById('disposeModal')).show();
+        }
+
+        function openDiscountModal(batchId, batchNo, medName) {
+            document.getElementById('discountBatchId').value = batchId;
+            document.getElementById('discountBatchNo').textContent = batchNo;
+            document.getElementById('discountMedName').textContent = medName;
+            new bootstrap.Modal(document.getElementById('discountModal')).show();
+        }
+    </script>
+}

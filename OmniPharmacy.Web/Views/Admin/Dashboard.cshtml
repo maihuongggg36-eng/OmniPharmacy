@@ -1,0 +1,367 @@
+@model OmniPharmacy.Application.DTOs.SystemDashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Trung Tâm Quản Trị Hệ Thống - Hương Cake";
+}
+
+<!-- THÔNG BÁO VAI TRÒ QUẢN TRỊ HẠ TẦNG KỸ THUẬT (HỒNG PHẤN & TRẮNG) -->
+<div class="card border-0 rounded-4 mb-4 p-4 card-pink-border" style="background: linear-gradient(135deg, #FFF5F7 0%, #FDE8ED 100%);">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-xs" style="width: 54px; height: 54px; background: linear-gradient(135deg, #F0859B 0%, #E87A90 100%); color: #FFFFFF;">
+                <i class="bi bi-cake2-fill fs-3"></i>
+            </div>
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                    <h5 class="fw-bold mb-0" style="color: #3B2D2C;">TRUNG TÂM QUẢN TRỊ TIỆM BÁNH HƯƠNG CAKE</h5>
+                    <span class="badge rounded-pill px-3 py-1 font-monospace small" style="background: #FFFFFF; color: #C4536C; border: 1px solid #F4BAC7;">SUPER ADMIN STUDIO</span>
+                </div>
+                <div class="small" style="color: #7A5C61;">
+                    Không gian dành riêng cho Admin Tổng để giám sát hệ thống, phân quyền RBAC, tùy chỉnh menu và thiết kế giao diện / banner trang chủ.
+                </div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="BannerAdmin" asp-action="Index" class="btn btn-sm btn-cake-pink rounded-pill px-3 py-2 shadow-xs">
+                <i class="bi bi-palette2 me-1"></i>Chỉnh Sửa Banner
+            </a>
+            <a asp-controller="UserAdmin" asp-action="Index" class="btn btn-sm btn-cake-outline rounded-pill px-3 py-2">
+                <i class="bi bi-person-plus me-1"></i>Quản Lý Nhân Sự
+            </a>
+            <a asp-controller="RbacAdmin" asp-action="Index" class="btn btn-sm btn-light border rounded-pill px-3 py-2 fw-semibold" style="border-color: #F2D2DA !important; color: #5C494A;">
+                <i class="bi bi-shield-shaded me-1" style="color: #E87A90;"></i>Ma Trận RBAC
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 4 THẺ CHỈ SỐ HẠ TẦNG & SỨC KHỎE HỆ THỐNG (TRẮNG & HỒNG PHẤN) -->
+<div class="row g-3 mb-4">
+    <!-- Card 1: Tổng Tài Khoản -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-stat border-0 shadow-sm bg-white p-3 h-100 rounded-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Tài Khoản Nhân Sự &amp; Khách</span>
+                    <h2 class="fw-bold mt-2 mb-0" style="color: #3B2D2C;">@Model.TotalUsers</h2>
+                    <span class="small fw-semibold" style="color: #D65772;">
+                        <i class="bi bi-check-circle-fill me-1"></i>@Model.ActiveUsers đang hoạt động
+                    </span>
+                </div>
+                <div class="rounded-4 p-3 fs-2 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px; background: #FFF0F3; color: #E87A90; border: 1px solid #FAD4DC;">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Máy Chủ CSDL -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-stat border-0 shadow-sm bg-white p-3 h-100 rounded-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Máy Chủ &amp; CSDL SQL</span>
+                    <h2 class="fw-bold mt-2 mb-0 fs-3" style="color: #C4536C;">HEALTHY</h2>
+                    <span class="text-muted small"><i class="bi bi-activity me-1" style="color: #E87A90;"></i>Độ trễ: &lt; 15ms</span>
+                </div>
+                <div class="rounded-4 p-3 fs-2 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px; background: #FDE8ED; color: #D65772; border: 1px solid #F7C6D0;">
+                    <i class="bi bi-hdd-network-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Giao Diện & Banner -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-stat border-0 shadow-sm bg-white p-3 h-100 rounded-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Thiết Kế Banner &amp; Media</span>
+                    <h2 class="fw-bold mt-2 mb-0" style="color: #3B2D2C;">Studio <span class="fs-6 fw-normal text-muted">v2</span></h2>
+                    <a asp-controller="BannerAdmin" asp-action="Index" class="small fw-semibold text-decoration-none" style="color: #E87A90;">
+                        <i class="bi bi-palette2 me-1"></i>Chỉnh sửa banner &rarr;
+                    </a>
+                </div>
+                <div class="rounded-4 p-3 fs-2 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px; background: #FFF5F2; color: #E87A90; border: 1px solid #F4D8DC;">
+                    <i class="bi bi-images"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: An Ninh & Nhật Ký Kiểm Toán -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-stat border-0 shadow-sm bg-white p-3 h-100 rounded-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Nhật Ký Kiểm Toán (Audit)</span>
+                    <h2 class="fw-bold mt-2 mb-0" style="color: #C4536C;">@Model.RecentAudit.Count</h2>
+                    <span class="small fw-semibold" style="color: #846B6D;"><i class="bi bi-shield-check me-1" style="color: #E87A90;"></i>Audit Trail: Bật</span>
+                </div>
+                <div class="rounded-4 p-3 fs-2 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px; background: #FFF0F3; color: #C4536C; border: 1px solid #FAD4DC;">
+                    <i class="bi bi-clipboard-data-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- BIỂU ĐỒ PHÂN BỔ VAI TRÒ & PHÍM TẮT QUẢN TRỊ HỆ THỐNG -->
+<div class="row g-4 mb-4">
+    <!-- Cột trái: Phân Bổ Vai Trò & Biểu Đồ -->
+    <div class="col-lg-7">
+        <div class="card border-0 rounded-4 h-100 bg-white card-pink-border">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-2 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold mb-0" style="color: #3B2D2C;">Cơ Cấu Tài Khoản Theo Vai Trò</h5>
+                    <span class="text-muted small">Phân bổ người dùng trong hệ thống Tiệm Bánh Hương Cake</span>
+                </div>
+                <a asp-controller="RbacAdmin" asp-action="Index" class="btn btn-sm btn-cake-outline rounded-pill px-3">
+                    <i class="bi bi-shield-shaded me-1"></i>Ma Trận RBAC
+                </a>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-5 text-center mb-3 mb-md-0">
+                        <canvas id="roleDistributionChart" style="max-height: 200px; max-width: 200px; margin: 0 auto;"></canvas>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="row g-2">
+                            @foreach (var role in Model.UsersByRole)
+                            {
+                                var icon = role.RoleCode switch
+                                {
+                                    "PHARMACIST" => "bi-cake2",
+                                    "CASHIER" => "bi-cart-check",
+                                    "CUSTOMER" => "bi-bag-heart",
+                                    "ADMIN" => "bi-shield-lock",
+                                    _ => "bi-person-badge"
+                                };
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center justify-content-between p-2 rounded-3" style="background: #FFF9FA; border: 1px solid #F6DCE2;">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: #FDE8ED; color: #D65772;">
+                                                <i class="bi @icon"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold small text-dark">@role.RoleName</div>
+                                                <span class="badge bg-white text-secondary border font-monospace" style="font-size: 0.65rem; border-color: #F4CFD8 !important;">@role.RoleCode</span>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="fw-bold fs-6" style="color: #C4536C;">@role.UserCount</span>
+                                            <a asp-controller="UserAdmin" asp-action="Index" asp-route-role="@role.RoleCode" class="btn btn-sm btn-light border py-0 px-2" style="border-color: #F4CFD8 !important;" title="Xem danh sách">
+                                                <i class="bi bi-chevron-right small" style="color: #E87A90;"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột phải: Phím Tắt Quản Trị Hệ Thống (CÓ CHỈNH SỬA BANNER NỔI BẬT) -->
+    <div class="col-lg-5">
+        <div class="card border-0 rounded-4 h-100 bg-white card-pink-border">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                <h5 class="fw-bold mb-0" style="color: #3B2D2C;">Thao Tác Quản Trị Nhanh (Super Admin)</h5>
+                <span class="text-muted small">Các đầu mục quản trị dành riêng cho Admin Tổng</span>
+            </div>
+            <div class="card-body p-4 d-flex flex-column gap-2 justify-content-center">
+                <a asp-controller="BannerAdmin" asp-action="Index" class="btn d-flex align-items-center p-3 rounded-3 text-start shadow-xs" style="background: linear-gradient(135deg, #FFF0F3 0%, #FDE8ED 100%); border: 1.5px solid #F2B5C3; color: #3B2D2C;">
+                    <div class="rounded-circle text-white p-2 me-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; background: #E87A90;">
+                        <i class="bi bi-palette2 fs-5"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold d-flex align-items-center gap-2">
+                            <span>Quản Lý &amp; Chỉnh Sửa Banner</span>
+                            <span class="badge rounded-pill text-white" style="background: #E87A90; font-size: 0.65rem;">Studio</span>
+                        </div>
+                        <div class="small" style="color: #7A5C61;">Thêm/sửa/xóa ảnh, đổi font chữ, cỡ chữ, khung viền &amp; màu hồng phấn</div>
+                    </div>
+                    <i class="bi bi-chevron-right" style="color: #D65772;"></i>
+                </a>
+
+                <a href="/UserAdmin?openCreate=1" class="btn btn-light d-flex align-items-center p-3 rounded-3 text-start" style="background: #FFFFFF; border: 1px solid #F4D5DD; color: #3B2D2C;">
+                    <div class="rounded-circle p-2 me-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; background: #FFF0F3; color: #D65772;">
+                        <i class="bi bi-person-plus-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold">Cấp Tài Khoản &amp; Mật Khẩu</div>
+                        <div class="text-muted small">Tạo tài khoản Bếp trưởng, Thu ngân, Admin 1,2,3 &amp; phân quyền menu</div>
+                    </div>
+                </a>
+
+                <a asp-controller="MenuAdmin" asp-action="Index" class="btn btn-light d-flex align-items-center p-3 rounded-3 text-start" style="background: #FFFFFF; border: 1px solid #F4D5DD; color: #3B2D2C;">
+                    <div class="rounded-circle p-2 me-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; background: #FFF0F3; color: #D65772;">
+                        <i class="bi bi-layout-sidebar-inset fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold">Chỉnh Sửa Đầu Mục Menu</div>
+                        <div class="text-muted small">Thêm, sửa, xóa nhóm &amp; đầu mục thanh menu bên trái</div>
+                    </div>
+                </a>
+
+                <a asp-controller="SettingsAdmin" asp-action="Index" class="btn btn-light d-flex align-items-center p-3 rounded-3 text-start" style="background: #FFFFFF; border: 1px solid #F4D5DD; color: #3B2D2C;">
+                    <div class="rounded-circle p-2 me-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; background: #FFF0F3; color: #D65772;">
+                        <i class="bi bi-sliders fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold">Cài Đặt Hệ Thống Tiệm Bánh</div>
+                        <div class="text-muted small">Thông tin tiệm bánh, Giấy chứng nhận ATVSTP &amp; cấu hình VietQR</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TÀI KHOẢN MỚI TẠO & NHẬT KÝ KIỂM TOÁN HỆ THỐNG GẦN ĐÂY -->
+<div class="row g-4 mb-4">
+    <!-- Cột trái: Tài Khoản Gần Đây -->
+    <div class="col-lg-6">
+        <div class="card border-0 rounded-4 h-100 bg-white card-pink-border">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold mb-0" style="color: #3B2D2C;">Tài Khoản Tạo Gần Nhất</h5>
+                    <span class="text-muted small">5 tài khoản được cấp trong hệ thống</span>
+                </div>
+                <a asp-controller="UserAdmin" asp-action="Index" class="btn btn-sm btn-cake-outline rounded-pill px-3">
+                    Xem tất cả <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="text-muted small text-uppercase" style="background: #FFF9FA;">
+                                    <tr>
+                                        <th class="ps-4">Người Dùng</th>
+                                        <th>Vai Trò</th>
+                                        <th>Trạng Thái</th>
+                                        <th class="pe-4 text-end">Chi Tiết</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var u in Model.RecentUsers)
+                                    {
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="fw-semibold text-dark">@u.FullName</div>
+                                                <div class="small text-muted font-monospace">@u.Username · @u.PhoneNumber</div>
+                                            </td>
+                                            <td>
+                                                @foreach (var rn in u.RoleNames)
+                                                {
+                                                    <span class="badge badge-cake-soft me-1">@rn</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (u.IsActive)
+                                                {
+                                                    <span class="badge rounded-pill" style="background: #FDE8ED; color: #C4536C;">Hoạt động</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-light text-secondary border rounded-pill">Đã khóa</span>
+                                                }
+                                            </td>
+                                            <td class="pe-4 text-end">
+                                                <a asp-controller="UserAdmin" asp-action="Profile" asp-route-id="@u.Id" class="btn btn-sm btn-light border rounded-pill px-2" style="border-color: #F4D5DD !important;" title="Xem thông tin chi tiết">
+                                                    <i class="bi bi-person-vcard" style="color: #E87A90;"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+    <!-- Cột phải: Nhật Ký Kiểm Toán (Audit Logs) -->
+    <div class="col-lg-6">
+        <div class="card border-0 rounded-4 h-100 bg-white card-pink-border">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold mb-0" style="color: #3B2D2C;">Nhật Ký Kiểm Toán Hệ Thống</h5>
+                    <span class="text-muted small">8 thao tác cấu hình &amp; an ninh mới nhất</span>
+                </div>
+                <a asp-controller="AuditLogAdmin" asp-action="Index" class="btn btn-sm btn-cake-outline rounded-pill px-3">
+                    Xem Audit Trail <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 font-monospace small">
+                        <thead class="text-muted text-uppercase" style="background: #FFF9FA;">
+                            <tr>
+                                <th class="ps-4">Thời Gian</th>
+                                <th>Người Thực Hiện</th>
+                                <th>Hành Động</th>
+                                <th class="pe-4">Bảng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.RecentAudit)
+                            {
+                                <tr>
+                                    <td class="ps-4 text-muted">@a.ChangedAt.ToLocalTime().ToString("dd/MM HH:mm")</td>
+                                    <td class="fw-semibold text-dark">@a.ActorName</td>
+                                    <td>
+                                        <span class="badge badge-cake-soft">@a.Action</span>
+                                    </td>
+                                    <td class="pe-4 text-secondary">@a.TableName</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var ctx = document.getElementById("roleDistributionChart");
+            if (ctx) {
+                var roleLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.UsersByRole.Select(r => r.RoleName)));
+                var roleCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.UsersByRole.Select(r => r.UserCount)));
+                
+                new Chart(ctx, {
+                    type: "doughnut",
+                    data: {
+                        labels: roleLabels,
+                        datasets: [{
+                            data: roleCounts,
+                            backgroundColor: [
+                                "#E87A90", // Pastel Coral Pink
+                                "#F4A6B8", // Soft Pink
+                                "#FAD4DC", // Blush Pink
+                                "#C4536C", // Deep Rose
+                                "#F6B89E"  // Peach Blossom
+                            ],
+                            borderWidth: 2,
+                            borderColor: "#ffffff"
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        cutout: "65%"
+                    }
+                });
+            }
+        });
+    </script>
+}

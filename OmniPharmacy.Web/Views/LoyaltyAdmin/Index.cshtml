@@ -1,0 +1,412 @@
+@model OmniPharmacy.Application.DTOs.LoyaltyDashboardDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Thành Viên & Loyalty (Tích Điểm)";
+    var currentSearch = ViewBag.CurrentSearch as string ?? "";
+    var currentTier = ViewBag.CurrentTierFilter as string ?? "ALL";
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-award text-warning me-2"></i>Chương Trình Thành Viên & Tích Điểm (Loyalty System)
+            </h4>
+            <div class="text-muted small">Tỷ lệ quy đổi: 10.000 đ = 1 điểm (Mỗi điểm tương đương 100 đ trừ vào đơn thanh toán tiếp theo).</div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#adjustPointsModal">
+                <i class="bi bi-plus-slash-minus me-1"></i>Điều Chỉnh Điểm Thưởng
+            </button>
+        </div>
+    </div>
+
+    <!-- Alert message if any -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Banner Chính Sách Ưu Đãi Sinh Nhật Thành Viên -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #FFF5F7 0%, #FFFFFF 55%, #FDE8ED 100%); border: 1.5px solid #F2B5C3 !important;">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-start gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 52px; height: 52px; background-color: #E87A90; color: #FFFFFF;">
+                    <i class="bi bi-cake2-fill fs-4"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-1" style="color: #3B2D2C;">
+                        Chính Sách Ưu Đãi Sinh Nhật Thành Viên (Tự Động Tại Giỏ Hàng • Áp Dụng 1 Lần Duy Nhất/Năm)
+                    </h6>
+                    <div class="small text-secondary">
+                        <span class="badge rounded-pill me-1" style="background-color: #FDE8ED; color: #C4536C; border: 1px solid #F2B5C3;">Hạng Bạc (1TR – &lt;3TR)</span>
+                        Khách được chọn <strong>Giảm thẳng 50.000đ</strong> hoặc <strong>Tặng 1 bánh bất kỳ (0đ)</strong> đúng ngày sinh nhật.
+                        <br class="d-none d-md-inline" />
+                        <span class="badge rounded-pill me-1 mt-1" style="background-color: #FCE7C2; color: #8A5A17; border: 1px solid #E5C185;">Hạng Vàng trở lên (&ge;3TR)</span>
+                        Hệ thống tự động <strong>Giảm 40% giá trị đơn hàng</strong> vào ngày sinh nhật và tự khóa sau 1 lần dùng.
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="bg-white rounded-3 px-3 py-2 border text-center" style="border-color: #F2B5C3 !important;">
+                    <div class="text-muted" style="font-size: 0.7rem;">SINH NHẬT HÔM NAY</div>
+                    <div class="fw-extrabold fs-5" style="color: #E87A90;">@Model.BirthdayTodayCount TV</div>
+                </div>
+                <div class="bg-white rounded-3 px-3 py-2 border text-center" style="border-color: #F2B5C3 !important;">
+                    <div class="text-muted" style="font-size: 0.7rem;">ĐÃ NHẬN QUÀ @DateTime.Now.Year</div>
+                    <div class="fw-extrabold fs-5 text-dark">@Model.BirthdayClaimedCount TV</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">TỔNG ĐIỂM LƯU HÀNH</div>
+                <div class="fs-3 fw-bold text-dark mt-1">@Model.TotalPointsInCirculation.ToString("N0") pts</div>
+                <div class="text-muted small mt-1">≈ @((Model.TotalPointsInCirculation * 100).ToString("N0")) đ quy đổi</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-info border-4">
+                <div class="text-muted small fw-semibold">HẠNG KIM CƯƠNG (&gt; 5TR)</div>
+                <div class="fs-3 fw-bold text-info mt-1">@Model.DiamondMembersCount TV</div>
+                <div class="text-muted small mt-1">Giảm thêm 3% mọi đơn</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4">
+                <div class="text-muted small fw-semibold">HẠNG VÀNG (3TR - 5TR)</div>
+                <div class="fs-3 fw-bold text-warning mt-1">@Model.GoldMembersCount TV</div>
+                <div class="text-muted small mt-1">Nhân đôi tích điểm thứ 6</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">ĐIỂM ĐÃ ĐỔI TRONG THÁNG</div>
+                <div class="fs-3 fw-bold text-success mt-1">@Model.TotalPointsRedeemedThisMonth.ToString("N0") pts</div>
+                <div class="text-success small mt-1"><i class="bi bi-arrow-repeat"></i> Kích thích tái mua hàng</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter toolbar -->
+    <div class="card border-0 shadow-sm rounded-3 p-3 mb-4 bg-white">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" value="@currentSearch" class="form-control border-start-0" placeholder="Tìm kiếm theo tên thành viên, số điện thoại..." />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="tierFilter" class="form-select" onchange="this.form.submit()">
+                    <option value="ALL" selected="@(currentTier == "ALL")">Tất cả hạng thành viên</option>
+                    <option value="Kim Cương" selected="@(currentTier == "Kim Cương")">💎 Hạng Kim Cương</option>
+                    <option value="Vàng" selected="@(currentTier == "Vàng")">🥇 Hạng Vàng</option>
+                    <option value="Bạc" selected="@(currentTier == "Bạc")">🥈 Hạng Bạc</option>
+                    <option value="Đồng" selected="@(currentTier == "Đồng")">🥉 Hạng Đồng</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Lọc Hạng</button>
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Nav tabs -->
+    <ul class="nav nav-tabs mb-3" id="loyaltyTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-semibold" id="members-tab" data-bs-toggle="tab" data-bs-target="#members" type="button" role="tab">
+                <i class="bi bi-people-fill me-1"></i>Danh Sách Thành Viên (@Model.Members.Count)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold" id="transactions-tab" data-bs-toggle="tab" data-bs-target="#transactions" type="button" role="tab">
+                <i class="bi bi-clock-history me-1"></i>Lịch Sử Giao Dịch Điểm Gần Đây
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="loyaltyTabsContent">
+        <!-- Tab 1: Danh sách thành viên -->
+        <div class="tab-pane fade show active" id="members" role="tabpanel">
+            <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-uppercase text-muted">
+                            <tr>
+                                <th>Mã Thẻ</th>
+                                <th>Thành Viên</th>
+                                <th>Số Điện Thoại</th>
+                                <th>Hạng Thẻ</th>
+                                <th>Sinh Nhật &amp; Quà SN</th>
+                                <th class="text-end">Điểm Khả Dụng</th>
+                                <th class="text-end">Tổng Điểm Đã Tích</th>
+                                <th class="text-end">Tổng Chi Tiêu</th>
+                                <th>Lần Đổi Gần Nhất</th>
+                                <th class="text-center">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var m in Model.Members)
+                            {
+                                var currentYear = DateTime.Now.Year;
+                                var claimedThisYear = m.BirthdayRewardClaimedYear == currentYear;
+                                <tr>
+                                    <td class="font-monospace fw-semibold text-primary">@m.MemberCode</td>
+                                    <td class="fw-bold text-dark">@m.FullName</td>
+                                    <td class="font-monospace">@m.PhoneNumber</td>
+                                    <td>
+                                        <span class="badge @m.TierBadgeClass px-2 py-1 rounded-pill">
+                                            @if (m.Tier == "Kim Cương") { <i class="bi bi-gem me-1"></i> }
+                                            else if (m.Tier == "Vàng") { <i class="bi bi-award-fill me-1"></i> }
+                                            Hạng @m.Tier
+                                        </span>
+                                        @if (!string.IsNullOrWhiteSpace(m.LoyaltyTierOverride))
+                                        {
+                                            <span class="badge bg-light text-muted border ms-1" style="font-size: 0.65rem;">Gán tay</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (m.DateOfBirth.HasValue)
+                                        {
+                                            <div class="small fw-semibold text-dark">
+                                                @m.DateOfBirth.Value.ToString("dd/MM/yyyy")
+                                                @if (m.IsBirthdayToday)
+                                                {
+                                                    <span class="badge rounded-pill ms-1" style="background-color: #E87A90; color: #fff;">🎂 Hôm nay</span>
+                                                }
+                                            </div>
+                                            @if (claimedThisYear)
+                                            {
+                                                <span class="badge bg-secondary-subtle text-secondary border rounded-pill" style="font-size: 0.68rem;">
+                                                    <i class="bi bi-check2-all me-1"></i>Đã dùng 1/1 (@currentYear)
+                                                </span>
+                                            }
+                                            else if (m.IsBirthdayToday && m.Tier != "Đồng")
+                                            {
+                                                <span class="badge bg-success-subtle text-success border rounded-pill" style="font-size: 0.68rem;">
+                                                    @(m.Tier == "Bạc" ? "Sẵn sàng -50K / Tặng bánh" : "Sẵn sàng -40% đơn")
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted" style="font-size: 0.72rem;">Chưa dùng (@currentYear)</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small fst-italic">Chưa cập nhật</span>
+                                        }
+                                    </td>
+                                    <td class="text-end fw-bold text-success fs-6">@m.CurrentPoints.ToString("N0") pts</td>
+                                    <td class="text-end text-muted font-monospace">@m.TotalEarnedPoints.ToString("N0") pts</td>
+                                    <td class="text-end fw-semibold text-dark">@m.TotalSpent.ToString("N0") đ</td>
+                                    <td class="text-muted small">@(m.LastRedeemedDate?.ToLocalTime().ToString("dd/MM/yyyy") ?? "Chưa đổi")</td>
+                                    <td class="text-center">
+                                        @if (m.IsRealUser)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                                    data-id="@m.Id"
+                                                    data-name="@m.FullName"
+                                                    data-dob="@(m.DateOfBirth?.ToString("yyyy-MM-dd") ?? "")"
+                                                    data-tier="@(m.LoyaltyTierOverride ?? "AUTO")"
+                                                    data-claimed="@(claimedThisYear ? "true" : "false")"
+                                                    onclick="openBirthdayTierModal(this)">
+                                                <i class="bi bi-cake2 me-1"></i>Sinh nhật / Hạng
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Lịch sử giao dịch -->
+        <div class="tab-pane fade" id="transactions" role="tabpanel">
+            <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-uppercase text-muted">
+                            <tr>
+                                <th>Thời Gian</th>
+                                <th>Thành Viên</th>
+                                <th>Số Điện Thoại</th>
+                                <th>Loại Giao Dịch</th>
+                                <th class="text-end">Biến Động Điểm</th>
+                                <th class="text-end">Số Dư Sau</th>
+                                <th>Mã Đơn / Diễn Giải</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in Model.RecentTransactions)
+                            {
+                                <tr>
+                                    <td class="small text-muted font-monospace">@t.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="fw-bold text-dark">@t.MemberName</td>
+                                    <td class="font-monospace small">@t.PhoneNumber</td>
+                                    <td>
+                                        @if (t.Type == "EARN")
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle">Cộng Điểm</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Đổi Điểm</span>
+                                        }
+                                    </td>
+                                    <td class="text-end fw-bold @(t.Points > 0 ? "text-success" : "text-danger")">
+                                        @(t.Points > 0 ? $"+{t.Points}" : t.Points.ToString()) pts
+                                    </td>
+                                    <td class="text-end fw-semibold text-dark font-monospace">@t.BalanceAfter pts</td>
+                                    <td>
+                                        <div class="small fw-semibold text-primary">@t.ReferenceOrderCode</div>
+                                        <div class="small text-muted">@t.Description</div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Điều Chỉnh Điểm -->
+<div class="modal fade" id="adjustPointsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form asp-action="AdjustPoints" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header bg-warning-subtle text-dark py-3">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-sliders me-2"></i>Điều Chỉnh Điểm Thưởng Thủ Công</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Chọn Thành Viên</label>
+                        <select name="memberId" class="form-select" required>
+                            @foreach (var m in Model.Members)
+                            {
+                                <option value="@m.Id">@m.FullName - @m.PhoneNumber (Hiện có @m.CurrentPoints pts)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Số Điểm Cần Thay Đổi (Dương để cộng, âm để trừ)</label>
+                        <input type="number" name="pointsDelta" class="form-control" placeholder="Ví dụ: +100 hoặc -50" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Lý Do Điều Chỉnh</label>
+                        <textarea name="reason" class="form-control" rows="2" placeholder="Ví dụ: Thưởng sinh nhật khách hàng VIP, bồi thường đơn trễ hạn..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Xác Nhận Cập Nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Cập Nhật Ngày Sinh Nhật & Hạng Thành Viên -->
+<div class="modal fade" id="editBirthdayTierModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4 overflow-hidden">
+            <form asp-action="UpdateMemberBirthdayAndTier" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="memberId" id="bdayModalMemberId" />
+                <div class="modal-header text-white py-3" style="background: linear-gradient(135deg, #E87A90 0%, #F4A6B8 100%);">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-cake2-fill me-2"></i>Sinh Nhật &amp; Hạng Thành Viên
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3 p-3 rounded-3 border" style="background-color: #FFF5F7; border-color: #F2B5C3 !important;">
+                        <div class="small text-muted">Thành viên đang chỉnh sửa</div>
+                        <div class="fw-bold fs-6 text-dark" id="bdayModalMemberName">—</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small fw-semibold text-muted mb-0">Ngày sinh nhật khách hàng</label>
+                            <button type="button" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-0" onclick="setBirthdayTodayInModal()">
+                                🎂 Đặt là hôm nay (@DateTime.Now.ToString("dd/MM"))
+                            </button>
+                        </div>
+                        <input type="date" name="dateOfBirth" id="bdayModalDob" class="form-control" />
+                        <small class="text-muted">Đúng ngày &amp; tháng sinh nhật, hệ thống tự động mở ưu đãi tại giỏ hàng.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Hạng thành viên</label>
+                        <select name="tierOverride" id="bdayModalTierOverride" class="form-select">
+                            <option value="AUTO">Tự động theo tổng chi tiêu</option>
+                            <option value="Đồng">🥉 Hạng Đồng (Chưa có quà sinh nhật)</option>
+                            <option value="Bạc">🥈 Hạng Bạc (Giảm 50K hoặc Tặng bánh bất kỳ)</option>
+                            <option value="Vàng">🥇 Hạng Vàng (Giảm 40% đơn hàng sinh nhật)</option>
+                            <option value="Kim Cương">💎 Hạng Kim Cương (Giảm 40% đơn hàng sinh nhật)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-check form-switch p-3 rounded-3 border bg-light ps-5" id="bdayModalResetWrap">
+                        <input class="form-check-input" type="checkbox" name="resetBirthdayClaim" value="true" id="bdayModalResetCheck" />
+                        <label class="form-check-label small fw-semibold text-dark" for="bdayModalResetCheck">
+                            Làm mới lượt ưu đãi sinh nhật năm @DateTime.Now.Year
+                        </label>
+                        <div class="text-muted" style="font-size: 0.74rem;">Mỗi khách chỉ nhận ưu đãi sinh nhật 1 lần/năm; bật tùy chọn này nếu cần cấp lại lượt dùng thử.</div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn rounded-pill px-4 text-white fw-semibold" style="background-color: #E87A90;">
+                        <i class="bi bi-check2-circle me-1"></i>Lưu Cập Nhật
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const editBirthdayTierModal = new bootstrap.Modal(document.getElementById('editBirthdayTierModal'));
+
+    function openBirthdayTierModal(btn) {
+        document.getElementById('bdayModalMemberId').value = btn.dataset.id || '';
+        document.getElementById('bdayModalMemberName').textContent = btn.dataset.name || '';
+        document.getElementById('bdayModalDob').value = btn.dataset.dob || '';
+        document.getElementById('bdayModalTierOverride').value = btn.dataset.tier || 'AUTO';
+        const resetCheck = document.getElementById('bdayModalResetCheck');
+        if (resetCheck) resetCheck.checked = false;
+        editBirthdayTierModal.show();
+    }
+
+    function setBirthdayTodayInModal() {
+        const todayStr = '@DateTime.Now.ToString("yyyy-MM-dd")';
+        document.getElementById('bdayModalDob').value = todayStr;
+    }
+</script>
+}

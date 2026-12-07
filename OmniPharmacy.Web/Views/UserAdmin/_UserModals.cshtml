@@ -1,0 +1,750 @@
+@model OmniPharmacy.Web.Models.UserAdminIndexViewModel
+@{
+    var groupedRoots = Model.AdminMenuTree.Where(n => n.Url == "#" || n.HasChildren).ToList();
+    var standaloneRoots = Model.AdminMenuTree.Where(n => n.Url != "#" && !n.HasChildren).ToList();
+}
+<!-- ========================================================================= -->
+<!-- MODAL 1: CẤP TÀI KHOẢN MỚI                                                -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom px-4 py-3">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-person-plus-fill text-primary me-2"></i>Cấp Tài Khoản &amp; Mật Khẩu Mới
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Tên đăng nhập <span class="text-danger">*</span></label>
+                        <input type="text" id="createUsername" class="form-control" placeholder="vd: admin4, beptruong_lan, nv_banhang01" />
+                        <div class="form-text">3-50 ký tự (chữ cái, số, dấu chấm, gạch dưới/ngang).</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Mật khẩu cấp ban đầu <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="text" id="createPassword" class="form-control font-monospace" placeholder="Tối thiểu 6 ký tự" />
+                            <button class="btn btn-outline-secondary" type="button" onclick="generateRandomPassword('createPassword')" title="Tạo mật khẩu ngẫu nhiên">
+                                <i class="bi bi-magic"></i> Tạo nhanh
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" onclick="copyInputValue('createPassword')" title="Sao chép mật khẩu">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Họ và tên <span class="text-danger">*</span></label>
+                        <input type="text" id="createFullName" class="form-control" placeholder="Nhập họ và tên đầy đủ" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Số điện thoại <span class="text-danger">*</span></label>
+                        <input type="text" id="createPhone" class="form-control" placeholder="vd: 0912345678" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Email</label>
+                        <input type="email" id="createEmail" class="form-control" placeholder="vd: user@huongcake.vn" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Số Chứng Chỉ Tay Nghề Bếp (nếu có)</label>
+                        <input type="text" id="createLicense" class="form-control" placeholder="vd: BẾP-TRƯỞNG-01" />
+                    </div>
+
+                    <div class="col-12">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-1 gap-2">
+                            <label class="form-label fw-semibold small mb-0">
+                                Phân vai trò cho người dùng <span class="text-danger">*</span>
+                            </label>
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2 fw-semibold" onclick="openRoleManagerModal()" title="Thêm hoặc chỉnh sửa thông tin các vai trò">
+                                <i class="bi bi-gear-fill me-1"></i>Quản lý danh mục vai trò
+                            </button>
+                        </div>
+                        <div class="row g-2" id="createRoleContainer">
+                            @foreach (var r in Model.Roles)
+                            {
+                                var desc = string.IsNullOrWhiteSpace(r.Description) ? "Vai trò hệ thống" : r.Description;
+                                <div class="col-md-6 role-card-wrapper" data-role-id="@r.Id">
+                                    <div class="border rounded-3 p-2 d-flex align-items-start gap-2 w-100 h-100 bg-white shadow-xs position-relative role-item-box">
+                                        <input class="form-check-input mt-1 create-role-check flex-shrink-0" type="checkbox" value="@r.Id" data-code="@r.Code" id="create_role_@r.Id" />
+                                        <label class="flex-grow-1 mb-0" for="create_role_@r.Id" style="cursor: pointer;">
+                                            <span class="d-flex align-items-center justify-content-between">
+                                                <span class="fw-semibold text-dark role-name-text">@r.Name <span class="badge bg-light text-secondary border font-monospace">@r.Code</span></span>
+                                            </span>
+                                            <span class="small text-muted d-block role-desc-text mt-1">@desc</span>
+                                        </label>
+                                        <button type="button" class="btn btn-sm btn-light border-0 text-primary p-1 rounded-circle flex-shrink-0"
+                                                onclick="openEditSingleRoleModal('@r.Id')"
+                                                title="Chỉnh sửa tên và mô tả vai trò @r.Name">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- PHÂN QUYỀN ĐẦU MỤC MENU CHO TÀI KHOẢN MỚI (ĐỒNG BỘ 100% MENU CỦA SUPER ADMIN) -->
+                    <div class="col-12 mt-3">
+                        <div class="p-3 rounded-4 border bg-light">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <label class="form-label fw-bold small text-dark mb-0">
+                                        <i class="bi bi-shield-check text-success me-1"></i>Phân Quyền Hiển Thị Menu Cho Admin Này (Đầy Đủ Theo Menu Super Admin)
+                                    </label>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="createMenuSelectedBadge">Đã chọn: 0 mục</span>
+                                </div>
+                                <div class="btn-group btn-group-sm flex-wrap">
+                                    <button type="button" class="btn btn-outline-primary" onclick="setPresetMenuChecklist('create', 'ADMIN1')">Admin 1 (Kinh doanh)</button>
+                                    <button type="button" class="btn btn-outline-warning" onclick="setPresetMenuChecklist('create', 'ADMIN2')">Admin 2 (Kho)</button>
+                                    <button type="button" class="btn btn-outline-success" onclick="setPresetMenuChecklist('create', 'ALL')">Toàn quyền</button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="setPresetMenuChecklist('create', 'NONE')">Bỏ chọn</button>
+                                </div>
+                            </div>
+                            <div class="small text-muted mb-2">
+                                <i class="bi bi-info-circle me-1"></i>Danh sách dưới đây tự động lấy <strong>100% các nhóm và đầu mục menu của Super Admin</strong> (kể cả các mục bạn mới thêm/sửa trong <a asp-controller="MenuAdmin" asp-action="Index" class="text-decoration-none fw-semibold">Quản lý Menu</a>). Khi Admin này đăng nhập, chỉ các mục được tích chọn mới hiển thị trên Sidebar.
+                            </div>
+                            <div class="input-group input-group-sm mb-3">
+                                <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" id="createMenuSearchInput" class="form-control" placeholder="Tìm nhanh tên đầu mục menu..." oninput="filterMenuChecklist('createMenuTreeContainer', this.value)" />
+                            </div>
+
+                            <div class="d-flex flex-column gap-3" id="createMenuTreeContainer" style="max-height: 360px; overflow-y: auto; padding-right: 4px;">
+                                @foreach (var group in groupedRoots)
+                                {
+                                    <div class="card border shadow-xs rounded-3 menu-group-card" data-group-id="@group.Id">
+                                        <div class="card-header bg-white py-2 px-3 d-flex align-items-center justify-content-between border-bottom">
+                                            <div class="form-check mb-0 d-flex align-items-center gap-2">
+                                                <input class="form-check-input mt-0 create-menu-group-check" type="checkbox" id="c_grp_@group.Id" data-group-id="@group.Id" onchange="toggleMenuGroupCheck('create', '@group.Id', this.checked)" />
+                                                <label class="form-check-label fw-bold small text-uppercase text-dark mb-0" for="c_grp_@group.Id" style="cursor: pointer;">
+                                                    <i class="bi bi-folder2-open text-primary me-1"></i>@group.Title
+                                                </label>
+                                            </div>
+                                            <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">@group.Children.Count đầu mục</span>
+                                        </div>
+                                        <div class="card-body p-2 bg-white">
+                                            <div class="row g-2">
+                                                @foreach (var item in group.Children)
+                                                {
+                                                    var iconCls = string.IsNullOrWhiteSpace(item.Icon) ? "bi-dot" : item.Icon;
+                                                    <div class="col-md-4 col-sm-6 menu-check-col" data-search-title="@item.Title.ToLowerInvariant()">
+                                                        <div class="form-check p-2 bg-light-subtle rounded-3 border h-100 d-flex align-items-start gap-2 mb-0">
+                                                            <input class="form-check-input ms-0 mt-1 flex-shrink-0 create-menu-check"
+                                                                   type="checkbox"
+                                                                   value="@item.Id"
+                                                                   id="c_menu_@item.Id"
+                                                                   data-group-id="@group.Id"
+                                                                   data-url="@item.Url"
+                                                                   data-perm="@(item.RequiredPermission ?? "")"
+                                                                   onchange="onMenuChildCheckChanged('create', '@group.Id')" />
+                                                            <label class="form-check-label small fw-semibold text-dark flex-grow-1 mb-0" for="c_menu_@item.Id" style="cursor: pointer;">
+                                                                <i class="bi @iconCls me-1 text-primary"></i>@item.Title
+                                                                @if (!string.IsNullOrWhiteSpace(item.BadgeText))
+                                                                {
+                                                                    <span class="badge bg-secondary-subtle text-secondary ms-1" style="font-size: 0.65rem;">@item.BadgeText</span>
+                                                                }
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                    @if (item.HasChildren)
+                                                    {
+                                                        @foreach (var sub in item.Children)
+                                                        {
+                                                            var subIcon = string.IsNullOrWhiteSpace(sub.Icon) ? "bi-dash" : sub.Icon;
+                                                            <div class="col-md-4 col-sm-6 menu-check-col" data-search-title="@sub.Title.ToLowerInvariant()">
+                                                                <div class="form-check p-2 bg-white rounded-3 border border-dashed h-100 d-flex align-items-start gap-2 mb-0">
+                                                                    <input class="form-check-input ms-0 mt-1 flex-shrink-0 create-menu-check"
+                                                                           type="checkbox"
+                                                                           value="@sub.Id"
+                                                                           id="c_menu_@sub.Id"
+                                                                           data-group-id="@group.Id"
+                                                                           data-url="@sub.Url"
+                                                                           data-perm="@(sub.RequiredPermission ?? "")"
+                                                                           onchange="onMenuChildCheckChanged('create', '@group.Id')" />
+                                                                    <label class="form-check-label small text-dark flex-grow-1 mb-0" for="c_menu_@sub.Id" style="cursor: pointer;">
+                                                                        <i class="bi @subIcon me-1 text-muted"></i>@item.Title &rarr; @sub.Title
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (standaloneRoots.Count > 0)
+                                {
+                                    var standaloneGroupId = "standalone-roots";
+                                    <div class="card border shadow-xs rounded-3 menu-group-card" data-group-id="@standaloneGroupId">
+                                        <div class="card-header bg-white py-2 px-3 d-flex align-items-center justify-content-between border-bottom">
+                                            <div class="form-check mb-0 d-flex align-items-center gap-2">
+                                                <input class="form-check-input mt-0 create-menu-group-check" type="checkbox" id="c_grp_@standaloneGroupId" data-group-id="@standaloneGroupId" onchange="toggleMenuGroupCheck('create', '@standaloneGroupId', this.checked)" />
+                                                <label class="form-check-label fw-bold small text-uppercase text-dark mb-0" for="c_grp_@standaloneGroupId" style="cursor: pointer;">
+                                                    <i class="bi bi-stars text-primary me-1"></i>CÁC ĐẦU MỤC ĐỘC LẬP
+                                                </label>
+                                            </div>
+                                            <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">@standaloneRoots.Count đầu mục</span>
+                                        </div>
+                                        <div class="card-body p-2 bg-white">
+                                            <div class="row g-2">
+                                                @foreach (var item in standaloneRoots)
+                                                {
+                                                    var iconCls = string.IsNullOrWhiteSpace(item.Icon) ? "bi-dot" : item.Icon;
+                                                    <div class="col-md-4 col-sm-6 menu-check-col" data-search-title="@item.Title.ToLowerInvariant()">
+                                                        <div class="form-check p-2 bg-light-subtle rounded-3 border h-100 d-flex align-items-start gap-2 mb-0">
+                                                            <input class="form-check-input ms-0 mt-1 flex-shrink-0 create-menu-check"
+                                                                   type="checkbox"
+                                                                   value="@item.Id"
+                                                                   id="c_menu_@item.Id"
+                                                                   data-group-id="@standaloneGroupId"
+                                                                   data-url="@item.Url"
+                                                                   data-perm="@(item.RequiredPermission ?? "")"
+                                                                   onchange="onMenuChildCheckChanged('create', '@standaloneGroupId')" />
+                                                            <label class="form-check-label small fw-semibold text-dark flex-grow-1 mb-0" for="c_menu_@item.Id" style="cursor: pointer;">
+                                                                <i class="bi @iconCls me-1 text-primary"></i>@item.Title
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold" onclick="submitCreateUser()">
+                    <i class="bi bi-check2-circle me-1"></i>Tạo Tài Khoản &amp; Lưu Phân Quyền Menu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 2: SỬA THÔNG TIN & VAI TRÒ                                          -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom px-4 py-3">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-pencil-square text-primary me-2"></i>Cập Nhật Tài Khoản &amp; Phân Vai Trò
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="editUserId" />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Mã / Tên đăng nhập <span class="text-danger">*</span></label>
+                        <input type="text" id="editUsername" class="form-control font-monospace" placeholder="vd: duocsi_lan, nv_banhang01" required />
+                        <div class="form-text small">Tên đăng nhập định danh của tài khoản.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Họ và tên <span class="text-danger">*</span></label>
+                        <input type="text" id="editFullName" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Số điện thoại <span class="text-danger">*</span></label>
+                        <input type="text" id="editPhone" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Email</label>
+                        <input type="email" id="editEmail" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">Số Chứng Chỉ Tay Nghề Bếp (nếu có)</label>
+                        <input type="text" id="editLicense" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-1 gap-2">
+                            <label class="form-label fw-semibold small mb-0">
+                                Vai trò được gán <span class="text-danger">*</span>
+                            </label>
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2 fw-semibold" onclick="openRoleManagerModal()" title="Thêm hoặc chỉnh sửa thông tin các vai trò">
+                                <i class="bi bi-gear-fill me-1"></i>Quản lý danh mục vai trò
+                            </button>
+                        </div>
+                        <div class="row g-2" id="editRoleContainer">
+                            @foreach (var r in Model.Roles)
+                            {
+                                var desc = string.IsNullOrWhiteSpace(r.Description) ? "Vai trò hệ thống" : r.Description;
+                                <div class="col-md-6 role-card-wrapper" data-role-id="@r.Id">
+                                    <div class="border rounded-3 p-2 d-flex align-items-start gap-2 w-100 h-100 bg-white shadow-xs position-relative role-item-box">
+                                        <input class="form-check-input mt-1 edit-role-check flex-shrink-0" type="checkbox" value="@r.Id" data-code="@r.Code" id="edit_role_@r.Id" />
+                                        <label class="flex-grow-1 mb-0" for="edit_role_@r.Id" style="cursor: pointer;">
+                                            <span class="d-flex align-items-center justify-content-between">
+                                                <span class="fw-semibold text-dark role-name-text">@r.Name <span class="badge bg-light text-secondary border font-monospace">@r.Code</span></span>
+                                            </span>
+                                            <span class="small text-muted d-block role-desc-text mt-1">@desc</span>
+                                        </label>
+                                        <button type="button" class="btn btn-sm btn-light border-0 text-primary p-1 rounded-circle flex-shrink-0"
+                                                onclick="openEditSingleRoleModal('@r.Id')"
+                                                title="Chỉnh sửa tên và mô tả vai trò @r.Name">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 rounded-3 bg-light border d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="small text-muted">
+                                <i class="bi bi-shield-check text-success me-1"></i>Muốn chọn chính xác từng đầu mục menu hiển thị cho tài khoản này?
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold" onclick="switchEditToQuickPermissions()">
+                                <i class="bi bi-list-check me-1"></i>Phân Quyền Đầu Mục Menu &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold" onclick="submitUpdateUser()">
+                    <i class="bi bi-save me-1"></i>Lưu Thay Đổi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 3: CẤP / ĐẶT LẠI MẬT KHẨU                                           -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="resetPwdModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom px-4 py-3">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-key-fill text-warning me-2"></i>Cấp Lại Mật Khẩu Người Dùng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="resetPwdUserId" />
+                <div class="p-3 rounded-3 bg-light border mb-3">
+                    <div class="small text-muted">Đang cấp mật khẩu mới cho tài khoản:</div>
+                    <div class="fw-bold text-dark fs-6" id="resetPwdUserLabel"></div>
+                </div>
+                <label class="form-label fw-semibold small">Mật khẩu mới <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <input type="text" id="resetNewPassword" class="form-control font-monospace" placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)" />
+                    <button class="btn btn-outline-secondary" type="button" onclick="generateRandomPassword('resetNewPassword')" title="Sinh mật khẩu mạnh">
+                        <i class="bi bi-magic"></i> Tạo nhanh
+                    </button>
+                    <button class="btn btn-outline-secondary" type="button" onclick="copyInputValue('resetNewPassword')" title="Sao chép">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+                </div>
+                <div class="form-text mt-2">
+                    Mật khẩu được băm bảo mật ngay khi lưu. Hãy sao chép và gửi cho người dùng sau khi cấp.
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-warning rounded-pill px-4 fw-semibold" onclick="submitResetPassword()">
+                    <i class="bi bi-key me-1"></i>Xác Nhận Cấp Mật Khẩu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 4: XEM HỒ SƠ THÔNG TIN CÁ NHÂN USER                                -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="userDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom px-4 py-3 bg-light">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-person-vcard-fill text-primary me-2"></i>Thông Tin Cá Nhân Người Dùng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4" id="userDetailBody">
+                <div class="text-center py-5 text-muted">
+                    <div class="spinner-border text-primary mb-2" role="status"></div>
+                    <div>Đang tải thông tin cá nhân người dùng...</div>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3 justify-content-between">
+                <a href="#" id="userDetailFullPageLink" class="btn btn-outline-primary rounded-pill px-3">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Mở Trang Hồ Sơ Đầy Đủ
+                </a>
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 5: CHỈNH SỬA, THÊM QUYỀN & XÓA VAI TRÒ DÀNH CHO ADMIN                -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="editSingleRoleModal" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-bottom px-4 py-3 bg-light">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-pencil-square text-primary fs-4"></i>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0">Chỉnh Sửa Thông Tin &amp; Phân Quyền Vai Trò</h5>
+                        <div class="small text-muted">Admin có toàn quyền chỉnh sửa thông tin, cấp thêm quyền module hoặc xóa vai trò.</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="roleEditId" />
+
+                <!-- PHẦN 1: THÔNG TIN CƠ BẢN VAI TRÒ -->
+                <div class="card border rounded-3 p-3 mb-4 bg-light-subtle">
+                    <h6 class="fw-bold text-dark mb-3">
+                        <i class="bi bi-info-circle text-primary me-2"></i>1. Thông Tin Cơ Bản
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-5">
+                            <label class="form-label fw-semibold small">Mã vai trò (Code) <span class="text-danger">*</span></label>
+                            <input type="text" id="roleEditCode" class="form-control font-monospace text-uppercase" placeholder="vd: BAKER_HEAD, CASHIER" required />
+                            <div class="form-text small" id="roleEditCodeHelp">Chữ in hoa, số và gạch dưới (VD: BAKER_HEAD).</div>
+                        </div>
+                        <div class="col-12 col-md-7">
+                            <label class="form-label fw-semibold small">Tên hiển thị vai trò <span class="text-danger">*</span></label>
+                            <input type="text" id="roleEditName" class="form-control" placeholder="vd: Bếp trưởng / Thợ làm bánh chính" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Mô tả vai trò &amp; trách nhiệm</label>
+                            <textarea id="roleEditDesc" class="form-control" rows="2" placeholder="vd: Bếp trưởng: quản lý công thức bánh, chất lượng bánh tươi và đơn theo mẫu..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PHẦN 2: THÊM / CẤP QUYỀN THEO PHÂN HỆ (MODULES) -->
+                <div class="card border rounded-3 p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div>
+                            <h6 class="fw-bold text-dark mb-0">
+                                <i class="bi bi-shield-check text-success me-2"></i>2. Phân Quyền Phân Hệ (Modules)
+                            </h6>
+                            <div class="small text-muted">Tích chọn các phân hệ bạn muốn cấp quyền cho vai trò này.</div>
+                        </div>
+                        <a href="#" id="editRoleRbacLink" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">
+                            <i class="bi bi-shield-lock me-1"></i>Ma Trận Quyền Chi Tiết (RBAC) &rarr;
+                        </a>
+                    </div>
+
+                    <!-- BANNER QUẢNG CÁO TIỆM BÁNH -->
+                    <div class="p-3 rounded-3 mb-3" style="background: #FFF0F3; border: 1.5px solid #F4BAC7;">
+                        <div class="form-check d-flex align-items-start gap-2">
+                            <input class="form-check-input mt-1 role-module-checkbox" type="checkbox" value="BANNER" id="mod_BANNER" />
+                            <label class="form-check-label w-100" for="mod_BANNER">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <strong style="color: #C4536C;"><i class="bi bi-palette2 me-1"></i>Quản Lý &amp; Chỉnh Sửa Banner (BANNER)</strong>
+                                    <span class="badge rounded-pill text-white" style="background: #E87A90;">Khuyến nghị cho Bếp trưởng / Quản lý tiệm</span>
+                                </div>
+                                <div class="small text-dark mt-1">
+                                    Cho phép vai trò này truy cập mục <strong>"Chỉnh Sửa Banner"</strong> trên thanh menu để tự do thêm/sửa/xóa ảnh, đổi font chữ, cỡ chữ, khung viền, màu nền và màu chữ trên trang chủ.
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- CÁC MODULE NGHIỆP VỤ & HỆ THỐNG KHÁC -->
+                    <div class="row g-2">
+                        <div class="col-12 col-md-6">
+                            <div class="p-2 border rounded-3 h-100 bg-white">
+                                <div class="form-check">
+                                    <input class="form-check-input role-module-checkbox" type="checkbox" value="MEDICINE" id="mod_MEDICINE" />
+                                    <label class="form-check-label small" for="mod_MEDICINE">
+                                        <strong>Sản Phẩm Bánh &amp; Bánh Kem (MEDICINE)</strong>
+                                        <div class="text-muted fs-xs">Danh mục bánh, giá bán và phân loại</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="p-2 border rounded-3 h-100 bg-white">
+                                <div class="form-check">
+                                    <input class="form-check-input role-module-checkbox" type="checkbox" value="ORDER" id="mod_ORDER" />
+                                    <label class="form-check-label small" for="mod_ORDER">
+                                        <strong>Bán Hàng POS &amp; Đơn Hàng (ORDER)</strong>
+                                        <div class="text-muted fs-xs">Quầy thu ngân POS, đơn hàng trực tuyến</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="p-2 border rounded-3 h-100 bg-white">
+                                <div class="form-check">
+                                    <input class="form-check-input role-module-checkbox" type="checkbox" value="WAREHOUSE" id="mod_WAREHOUSE" />
+                                    <label class="form-check-label small" for="mod_WAREHOUSE">
+                                        <strong>Kho Bánh &amp; Nguyên Liệu (WAREHOUSE)</strong>
+                                        <div class="text-muted fs-xs">Kiểm soát tồn kho bánh tươi và phiếu nhập nguyên liệu</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="p-2 border rounded-3 h-100 bg-white">
+                                <div class="form-check">
+                                    <input class="form-check-input role-module-checkbox" type="checkbox" value="BATCH" id="mod_BATCH" />
+                                    <label class="form-check-label small" for="mod_BATCH">
+                                        <strong>Lô &amp; Hạn Dùng FEFO (BATCH)</strong>
+                                        <div class="text-muted fs-xs">Cảnh báo hết hạn và quy tắc FEFO</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="p-2 border rounded-3 h-100 bg-white">
+                                <div class="form-check">
+                                    <input class="form-check-input role-module-checkbox" type="checkbox" value="SUPPLIER" id="mod_SUPPLIER" />
+                                    <label class="form-check-label small" for="mod_SUPPLIER">
+                                        <strong>Nhà Cung Cấp Nguyên Liệu Bánh (SUPPLIER)</strong>
+                                        <div class="text-muted fs-xs">Nhà cung cấp bột mì, bơ sữa, socola, trứng</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="p-2 border rounded-3 h-100 bg-white">
+                                <div class="form-check">
+                                    <input class="form-check-input role-module-checkbox" type="checkbox" value="REPORT" id="mod_REPORT" />
+                                    <label class="form-check-label small" for="mod_REPORT">
+                                        <strong>Báo Cáo &amp; Thống Kê (REPORT)</strong>
+                                        <div class="text-muted fs-xs">Doanh thu, đối soát và báo cáo bán lẻ</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="p-2 border rounded-3 h-100 bg-white">
+                                <div class="form-check">
+                                    <input class="form-check-input role-module-checkbox" type="checkbox" value="MENU" id="mod_MENU" />
+                                    <label class="form-check-label small" for="mod_MENU">
+                                        <strong>Quản Trị Đầu Mục Menu (MENU)</strong>
+                                        <div class="text-muted fs-xs">Thêm, sửa, xóa các mục menu hệ thống</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="p-2 border rounded-3 h-100 bg-white">
+                                <div class="form-check">
+                                    <input class="form-check-input role-module-checkbox" type="checkbox" value="USER" id="mod_USER" />
+                                    <label class="form-check-label small" for="mod_USER">
+                                        <strong>Quản Lý Người Dùng (USER)</strong>
+                                        <div class="text-muted fs-xs">Cấp tài khoản, mật khẩu và quản lý vai trò</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="p-2 border rounded-3 h-100 bg-white">
+                                <div class="form-check">
+                                    <input class="form-check-input role-module-checkbox" type="checkbox" value="ARTICLE" id="mod_ARTICLE" />
+                                    <label class="form-check-label small" for="mod_ARTICLE">
+                                        <strong>Cẩm Nang Làm Bánh &amp; Bài Viết (ARTICLE)</strong>
+                                        <div class="text-muted fs-xs">Soạn thảo công thức bánh và trang tĩnh</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3 d-flex justify-content-between align-items-center">
+                <button type="button" id="btnDeleteRoleInModal" class="btn btn-outline-danger rounded-pill px-3" onclick="deleteRoleFromModal()">
+                    <i class="bi bi-trash me-1"></i>Xóa vai trò này
+                </button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm" onclick="submitUpdateRoleInfo()">
+                        <i class="bi bi-check2-circle me-1"></i>Lưu Thay Đổi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 6: QUẢN LÝ DANH MỤC VAI TRÒ HỆ THỐNG                                -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="roleManagerModal" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-bottom px-4 py-3 bg-light">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-shaded text-primary fs-4"></i>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0">Quản Lý Danh Mục Vai Trò Người Dùng</h5>
+                        <div class="small text-muted">Admin có toàn quyền thêm, sửa tên, mô tả và phân quyền cho các vai trò trong hệ thống.</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-semibold text-secondary small text-uppercase">Danh sách tất cả các vai trò</span>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" onclick="openCreateRoleModal()">
+                        <i class="bi bi-plus-circle me-1"></i>Thêm Vai Trò Mới
+                    </button>
+                </div>
+                <div class="table-responsive border rounded-3 bg-white">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-uppercase text-muted">
+                            <tr>
+                                <th class="ps-3">Tên &amp; Mã Vai Trò</th>
+                                <th>Mô Tả Vai Trò</th>
+                                <th class="text-center" style="width: 140px;">Số Tài Khoản</th>
+                                <th class="pe-3 text-end" style="width: 220px;">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roleManagerTableBody">
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">Đang tải danh sách vai trò...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3 justify-content-between">
+                <a asp-controller="RbacAdmin" asp-action="Index" class="btn btn-outline-success rounded-pill px-3">
+                    <i class="bi bi-shield-lock me-1"></i>Mở Ma Trận Phân Quyền Chi Tiết
+                </a>
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 7: THÊM VAI TRÒ MỚI                                                 -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="createRoleModal" tabindex="-1" aria-hidden="true" style="z-index: 1070;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-bottom px-4 py-3">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-plus-circle-fill text-primary me-2"></i>Thêm Vai Trò Mới
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Mã vai trò (in hoa) <span class="text-danger">*</span></label>
+                    <input type="text" id="roleCreateCode" class="form-control font-monospace text-uppercase" placeholder="vd: BAKER_DECOR, WAREHOUSE_STAFF" />
+                    <div class="form-text small">Chữ cái tiếng Anh in hoa, số và dấu gạch dưới (từ 2-30 ký tự).</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Tên hiển thị vai trò <span class="text-danger">*</span></label>
+                    <input type="text" id="roleCreateName" class="form-control" placeholder="vd: Nghệ nhân trang trí bánh kem" />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label fw-semibold small">Mô tả vai trò</label>
+                    <textarea id="roleCreateDesc" class="form-control" rows="3" placeholder="vd: Phụ trách trang trí bánh kem, nướng bánh tươi và tạo mẫu theo yêu cầu..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold" onclick="submitCreateRole()">
+                    <i class="bi bi-check2-circle me-1"></i>Tạo Vai Trò Mới
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 8: PHÂN QUYỀN MENU & NGHIỆP VỤ TRỰC TIẾP CHO TÀI KHOẢN               -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="quickPermissionsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom px-4 py-3 bg-light">
+                <h5 class="modal-title fw-bold text-dark">
+                    <i class="bi bi-shield-check text-success me-2"></i>Phân Quyền Đầu Mục Menu &amp; Vai Trò
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="permTargetUserId" />
+
+                <!-- Thông tin user -->
+                <div class="alert alert-info border-0 rounded-3 p-3 mb-3 d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="fw-bold fs-6 text-dark" id="permTargetFullName">--</div>
+                        <div class="small text-muted font-monospace" id="permTargetUsername">--</div>
+                    </div>
+                    <div id="permTargetRoleBadge"></div>
+                </div>
+
+                <!-- 1. Gán vai trò chính -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-dark mb-2">
+                        <i class="bi bi-person-badge text-primary me-1"></i>1. Vai Trò Quản Trị (Roles)
+                    </label>
+                    <div class="row g-2" id="permRolesContainer">
+                        <!-- Render dynamic roles -->
+                    </div>
+                </div>
+
+                <!-- 2. Phân quyền từng đầu mục menu (Đồng bộ 100% Menu của Super Admin) -->
+                <div class="mb-3 p-3 rounded-4 border bg-light">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <label class="form-label fw-bold small text-dark mb-0">
+                                <i class="bi bi-grid text-success me-1"></i>2. Phân Quyền Đầu Mục Menu Hiển Thị (Đầy Đủ Theo Menu Super Admin)
+                            </label>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle" id="quickMenuSelectedBadge">Đã chọn: 0 mục</span>
+                        </div>
+                        <div class="btn-group btn-group-sm flex-wrap">
+                            <button type="button" class="btn btn-outline-primary" onclick="setPresetMenuChecklist('quick', 'ADMIN1')">Admin 1 (Kinh doanh)</button>
+                            <button type="button" class="btn btn-outline-warning" onclick="setPresetMenuChecklist('quick', 'ADMIN2')">Admin 2 (Kho)</button>
+                            <button type="button" class="btn btn-outline-success" onclick="setPresetMenuChecklist('quick', 'ALL')">Chọn tất cả</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="setPresetMenuChecklist('quick', 'NONE')">Bỏ chọn</button>
+                        </div>
+                    </div>
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-info-circle me-1"></i>Tích chọn chính xác từng đầu mục menu bạn muốn tài khoản này nhìn thấy. Các đầu mục không được chọn sẽ tự động ẩn hoàn toàn khỏi Sidebar của tài khoản này.
+                    </div>
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="quickMenuSearchInput" class="form-control" placeholder="Tìm nhanh tên đầu mục menu..." oninput="filterMenuChecklist('permMenuTreeContainer', this.value)" />
+                    </div>
+
+                    <div class="d-flex flex-column gap-3" id="permMenuTreeContainer" style="max-height: 360px; overflow-y: auto; padding-right: 4px;">
+                        <!-- Dynamic ADMIN_SIDEBAR groups & items rendered from API -->
+                    </div>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                    <div class="small text-muted">
+                        <i class="bi bi-shield-lock me-1"></i>Cần phân quyền chuyên sâu từng hành động (Thêm/Sửa/Xóa/Xuất file)?
+                    </div>
+                    <a href="#" id="permDeepRbacLink" class="btn btn-sm btn-outline-success fw-semibold rounded-pill px-3">
+                        Mở Ma Trận Quyền Chi Tiết (RBAC) &rarr;
+                    </a>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-success rounded-pill px-4 fw-semibold shadow-sm" onclick="submitSaveUserPermissions()">
+                    <i class="bi bi-check2-circle me-1"></i>Lưu Phân Quyền Menu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,512 @@
+@model OmniPharmacy.Application.DTOs.MedicineDetailDto
+@{
+    ViewData["Title"] = "Chi tiết bánh - " + Model.Name;
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h4 class="mb-0 text-dark fw-bold">@Model.Name</h4>
+            <span class="badge bg-light text-dark border font-monospace fs-6">@Model.Code</span>
+            @if (Model.IsPrescription)
+            {
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Bánh đặt làm theo mẫu (Pre-order)</span>
+            }
+            else
+            {
+                <span class="badge bg-info-subtle text-info border border-info-subtle">Bánh tươi có sẵn</span>
+            }
+            <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary")" id="medicineStatusBadge">
+                @(Model.IsActive ? "Đang kinh doanh" : "Ngừng kinh doanh")
+            </span>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a asp-controller="Account" asp-action="Workspace">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Danh mục bánh</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i>Chỉnh sửa
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Danh sách
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Cột trái: Thông tin bánh & Đơn vị tính -->
+    <div class="col-lg-7">
+        <!-- Thông tin chi tiết -->
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h5 class="card-title fw-bold mb-0 text-primary">
+                    <i class="bi bi-info-circle me-2"></i>Thông tin sản phẩm bánh chi tiết
+                </h5>
+            </div>
+            <div class="card-body pt-0">
+                <div class="row g-4 mb-3 pb-3 border-bottom align-items-center">
+                    <div class="col-sm-4 text-center">
+                        <div class="p-3 bg-light rounded-3 border d-flex align-items-center justify-content-center shadow-xs" style="min-height: 220px; max-height: 280px; height: 240px;">
+                            <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/medicines/medicine-default.svg" : Model.ImageUrl)" 
+                                 alt="@Model.Name" 
+                                 class="img-fluid rounded-3" 
+                                 style="max-height: 220px; max-width: 100%; object-fit: contain;"
+                                 onerror="this.onerror=null; this.src='/images/medicines/medicine-default.svg';" />
+                        </div>
+                    </div>
+                    <div class="col-sm-8">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <small class="text-muted d-block">Danh mục bánh</small>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-6">@Model.CategoryName</span>
+                            </div>
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block">Mã sản phẩm / SKU</small>
+                                <span class="fw-semibold text-dark font-monospace">@Model.RegistrationNo</span>
+                            </div>
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block">Bếp làm bánh / Thương hiệu</small>
+                                <span class="text-dark fw-semibold">@Model.Manufacturer</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <small class="text-muted d-block">Hương vị &amp; Thành phần bánh</small>
+                        <span class="fw-semibold text-dark">@Model.ActiveIngredient</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block">Kích cỡ / Quy cách</small>
+                        <span class="text-dark">@(string.IsNullOrEmpty(Model.DosageForm) ? "—" : Model.DosageForm)</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block">Quy cách đóng hộp</small>
+                        <span class="text-dark">@(string.IsNullOrEmpty(Model.PackagingSpec) ? "—" : Model.PackagingSpec)</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block">Bếp làm bánh / Thương hiệu</small>
+                        <span class="text-dark">@Model.Manufacturer</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block">Xuất xứ nguyên liệu</small>
+                        <span class="text-dark">@Model.OriginCountry</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block">Ngày tạo</small>
+                        <small class="text-secondary font-monospace">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block">Cập nhật lần cuối</small>
+                        <small class="text-secondary font-monospace">@(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "—")</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quản lý đơn vị tính (Inline AJAX) -->
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title fw-bold mb-0 text-primary">
+                        <i class="bi bi-diagram-3 me-2"></i>Đơn vị tính & Bảng giá
+                    </h5>
+                    <small class="text-muted">Quản lý quy đổi đơn vị cơ sở và các đơn vị bán lẻ</small>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="openAddUnitModal()">
+                    <i class="bi bi-plus me-1"></i>Thêm đơn vị
+                </button>
+            </div>
+            <div class="card-body pt-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="tableUnits">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Tên đơn vị</th>
+                                <th class="text-end">Quy đổi</th>
+                                <th class="text-center">Đơn vị cơ sở</th>
+                                <th class="text-end">Giá nhập</th>
+                                <th class="text-end">Giá bán lẻ</th>
+                                <th class="text-center" style="width: 100px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="unitListBody">
+                            @foreach (var unit in Model.Units)
+                            {
+                                <tr id="unit-row-@unit.Id">
+                                    <td class="fw-semibold text-dark">
+                                        @unit.UnitName
+                                        @if (!string.IsNullOrEmpty(unit.Barcode))
+                                        {
+                                            <small class="d-block text-muted font-monospace"><i class="bi bi-upc-scan me-1"></i>@unit.Barcode</small>
+                                        }
+                                    </td>
+                                    <td class="text-end font-monospace">@unit.ConversionRate.ToString("G29")</td>
+                                    <td class="text-center">
+                                        @if (unit.IsBaseUnit)
+                                        {
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i>Cơ sở</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">@unit.CostPrice.ToString("N0") đ</td>
+                                    <td class="text-end fw-bold text-success">@unit.SalePrice.ToString("N0") đ</td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex align-items-center gap-1">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary border-0 p-1"
+                                                    data-id="@unit.Id"
+                                                    data-name="@unit.UnitName"
+                                                    data-rate="@unit.ConversionRate.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture)"
+                                                    data-cost="@unit.CostPrice.ToString("0", System.Globalization.CultureInfo.InvariantCulture)"
+                                                    data-sale="@unit.SalePrice.ToString("0", System.Globalization.CultureInfo.InvariantCulture)"
+                                                    data-barcode="@(unit.Barcode ?? "")"
+                                                    data-base="@unit.IsBaseUnit.ToString().ToLower()"
+                                                    onclick="openEditUnitModal(this)"
+                                                    title="Chỉnh sửa đơn vị &amp; giá tiền">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                            @if (!unit.IsBaseUnit && Model.Units.Count > 1)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-danger border-0 p-1"
+                                                        data-id="@unit.Id"
+                                                        data-name="@unit.UnitName"
+                                                        onclick="deleteUnit(this)"
+                                                        title="Xóa đơn vị này">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột phải: Tồn kho & Lô hàng -->
+    <div class="col-lg-5">
+        <!-- Tổng quan tồn kho -->
+        <div class="card border-0 shadow-sm rounded-3 mb-4 bg-primary text-white">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-white-50 text-uppercase small fw-bold">Tổng tồn kho khả dụng</span>
+                        <h2 class="display-6 fw-bold mb-0 mt-1">@Model.TotalStockQuantity.ToString("N0")</h2>
+                        <span class="badge bg-white text-primary mt-2">@Model.BaseUnitName</span>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3">
+                        <i class="bi bi-boxes fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danh sách các lô hàng trong kho (Batches) -->
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                <h5 class="card-title fw-bold mb-0 text-primary">
+                    <i class="bi bi-layers me-2"></i>Lô bánh trong kho (@Model.Batches.Count)
+                </h5>
+                <span class="badge bg-light text-muted border">FEFO Prioritized</span>
+            </div>
+            <div class="card-body pt-0">
+                @if (Model.Batches.Count == 0)
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox fs-2 d-block mb-1 text-secondary opacity-50"></i>
+                        Chưa có lô bánh nào được nhập kho cho sản phẩm này.
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var batch in Model.Batches)
+                        {
+                            <div class="list-group-item px-0 py-3">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <div>
+                                        <span class="fw-bold text-dark font-monospace">Lô: @batch.BatchNumber</span>
+                                        @if (batch.IsExpired)
+                                        {
+                                            <span class="badge bg-danger ms-1">Đã hết hạn</span>
+                                        }
+                                        else if (batch.IsNearExpiry)
+                                        {
+                                            <span class="badge bg-warning text-dark ms-1">Sắp hết hạn</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success-subtle text-success ms-1">Bình thường</span>
+                                        }
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="fw-bold @(batch.RemainingQuantity > 0 ? "text-primary" : "text-danger")">
+                                            @batch.RemainingQuantity.ToString("N0")
+                                        </span>
+                                        <small class="text-muted">/ @batch.InitialQuantity.ToString("N0") @Model.BaseUnitName</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center text-muted small mt-2">
+                                    <span>NSX: @batch.MfgDate.ToString("dd/MM/yyyy")</span>
+                                    <span class="@(batch.IsNearExpiry ? "text-danger fw-semibold" : "")">
+                                        HSD: @batch.ExpDate.ToString("dd/MM/yyyy")
+                                    </span>
+                                    <span>Giá nhập: @batch.PurchasePrice.ToString("N0") đ</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal thêm / sửa đơn vị tính & giá bán (AJAX) -->
+<div class="modal fade" id="addUnitModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-primary" id="unitModalTitle">
+                    <i class="bi bi-plus-circle me-2"></i>Thêm đơn vị tính &amp; giá mới
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-3">
+                <form id="addUnitForm">
+                    <input type="hidden" id="modalUnitId" value="" />
+                    <input type="hidden" id="modalMedicineId" value="@Model.Id" />
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tên đơn vị <span class="text-danger">*</span></label>
+                        <input type="text" id="modalUnitName" class="form-control" placeholder="VD: Cái, Ổ Bánh, Hộp (4 cái), Set quà..." maxlength="50" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Hệ số quy đổi sang đơn vị cơ sở <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="number" step="0.0001" id="modalConversionRate" class="form-control text-end" value="1" min="0.0001" required />
+                            <span class="input-group-text">@Model.BaseUnitName</span>
+                        </div>
+                        <small class="text-muted">1 đơn vị này bằng bao nhiêu @Model.BaseUnitName</small>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Giá nhập (VNĐ)</label>
+                            <input type="number" step="100" id="modalCostPrice" class="form-control text-end" value="0" min="0" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Giá bán lẻ (VNĐ) <span class="text-danger">*</span></label>
+                            <input type="number" step="100" id="modalSalePrice" class="form-control text-end" value="0" min="0" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mã vạch (Barcode)</label>
+                        <input type="text" id="modalBarcode" class="form-control font-monospace" placeholder="Mã quét vạch..." />
+                    </div>
+
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" id="modalIsBaseUnit">
+                        <label class="form-check-label fw-semibold text-danger" for="modalIsBaseUnit">
+                            Đặt làm đơn vị cơ sở
+                        </label>
+                        <small class="d-block text-muted">Đơn vị cơ sở luôn có hệ số quy đổi = 1. Khi bật, đơn vị cơ sở cũ sẽ trở thành đơn vị quy đổi.</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                <button type="button" class="btn btn-primary" id="btnSaveUnit" onclick="submitUnitForm()">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="saveUnitSpinner"></span>
+                    <span id="btnSaveUnitText">Lưu đơn vị</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="antiForgeryForm">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+<script>
+    const addUnitModalEl = document.getElementById('addUnitModal');
+    const addUnitModal = new bootstrap.Modal(addUnitModalEl);
+
+    document.getElementById('modalIsBaseUnit')?.addEventListener('change', function () {
+        const rateInput = document.getElementById('modalConversionRate');
+        if (!rateInput) return;
+        if (this.checked) {
+            rateInput.value = '1';
+            rateInput.readOnly = true;
+        } else {
+            rateInput.readOnly = false;
+        }
+    });
+
+    function openAddUnitModal() {
+        document.getElementById('modalUnitId').value = '';
+        document.getElementById('modalUnitName').value = '';
+        document.getElementById('modalConversionRate').value = '1';
+        document.getElementById('modalConversionRate').readOnly = false;
+        document.getElementById('modalCostPrice').value = '0';
+        document.getElementById('modalSalePrice').value = '0';
+        document.getElementById('modalBarcode').value = '';
+        document.getElementById('modalIsBaseUnit').checked = false;
+
+        document.getElementById('unitModalTitle').innerHTML = '<i class="bi bi-plus-circle me-2"></i>Thêm đơn vị &amp; giá bán mới';
+        document.getElementById('btnSaveUnitText').textContent = 'Lưu đơn vị mới';
+        addUnitModal.show();
+    }
+
+    function openEditUnitModal(btn) {
+        const id = btn.dataset.id || '';
+        const name = btn.dataset.name || '';
+        const rate = btn.dataset.rate || '1';
+        const cost = btn.dataset.cost || '0';
+        const sale = btn.dataset.sale || '0';
+        const barcode = btn.dataset.barcode || '';
+        const isBase = btn.dataset.base === 'true';
+
+        document.getElementById('modalUnitId').value = id;
+        document.getElementById('modalUnitName').value = name;
+        const rateInput = document.getElementById('modalConversionRate');
+        rateInput.value = isBase ? '1' : rate;
+        rateInput.readOnly = isBase;
+        document.getElementById('modalCostPrice').value = cost;
+        document.getElementById('modalSalePrice').value = sale;
+        document.getElementById('modalBarcode').value = barcode;
+        document.getElementById('modalIsBaseUnit').checked = isBase;
+
+        document.getElementById('unitModalTitle').innerHTML = '<i class="bi bi-pencil-square me-2"></i>Chỉnh sửa đơn vị &amp; giá bán';
+        document.getElementById('btnSaveUnitText').textContent = 'Cập nhật thay đổi';
+        addUnitModal.show();
+    }
+
+    async function submitUnitForm() {
+        const unitId = document.getElementById('modalUnitId').value.trim();
+        const isEdit = Boolean(unitId);
+        const unitName = document.getElementById('modalUnitName').value.trim();
+        const isBaseUnit = document.getElementById('modalIsBaseUnit').checked;
+        const conversionRate = isBaseUnit ? 1 : parseFloat(document.getElementById('modalConversionRate').value);
+        const costPrice = parseFloat(document.getElementById('modalCostPrice').value || '0');
+        const salePrice = parseFloat(document.getElementById('modalSalePrice').value || '0');
+        const barcode = document.getElementById('modalBarcode').value.trim();
+        const medicineId = document.getElementById('modalMedicineId').value;
+
+        if (!unitName) {
+            alert('Vui lòng nhập tên đơn vị tính.');
+            return;
+        }
+
+        if (isNaN(conversionRate) || conversionRate <= 0) {
+            alert('Hệ số quy đổi phải lớn hơn 0.');
+            return;
+        }
+
+        if (isNaN(costPrice) || costPrice < 0 || isNaN(salePrice) || salePrice < 0) {
+            alert('Giá nhập và giá bán lẻ không được nhỏ hơn 0.');
+            return;
+        }
+
+        const btn = document.getElementById('btnSaveUnit');
+        const spinner = document.getElementById('saveUnitSpinner');
+        btn.disabled = true;
+        spinner.classList.remove('d-none');
+
+        const token = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value;
+        const endpoint = isEdit ? '/Medicine/UpdateUnit' : '/Medicine/AddUnit';
+        const payload = {
+            medicineId: medicineId,
+            unitName: unitName,
+            conversionRate: conversionRate,
+            costPrice: costPrice,
+            salePrice: salePrice,
+            barcode: barcode,
+            isBaseUnit: isBaseUnit
+        };
+        if (isEdit) {
+            payload.id = unitId;
+        }
+
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success');
+                addUnitModal.hide();
+                // Reload trang để cập nhật đầy đủ bảng đơn vị và tồn kho
+                setTimeout(() => location.reload(), 650);
+            } else {
+                showToast(data.message || 'Lỗi khi lưu đơn vị & giá bán', 'danger');
+            }
+        } catch (err) {
+            showToast('Lỗi kết nối máy chủ: ' + err.message, 'danger');
+        } finally {
+            btn.disabled = false;
+            spinner.classList.add('d-none');
+        }
+    }
+
+    async function deleteUnit(btn) {
+        const unitId = btn.dataset.id;
+        const unitName = btn.dataset.name || '';
+        if (!unitId) return;
+
+        if (!confirm(`Bạn có chắc muốn xóa đơn vị tính '${unitName}' không?`)) {
+            return;
+        }
+
+        const token = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value;
+        const formData = new FormData();
+        formData.append('id', unitId);
+        formData.append('__RequestVerificationToken', token);
+
+        try {
+            const res = await fetch(`/Medicine/DeleteUnit/${unitId}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                },
+                body: formData
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success');
+                const row = document.getElementById(`unit-row-${unitId}`);
+                if (row) row.remove();
+            } else {
+                showToast(data.message || 'Không thể xóa đơn vị', 'danger');
+            }
+        } catch (err) {
+            showToast('Lỗi kết nối máy chủ: ' + err.message, 'danger');
+        }
+    }
+</script>
+}

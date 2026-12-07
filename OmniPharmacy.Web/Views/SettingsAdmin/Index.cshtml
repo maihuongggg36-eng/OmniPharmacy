@@ -1,0 +1,117 @@
+@model OmniPharmacy.Application.DTOs.GppSettingsDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Cài Đặt Hệ Thống Tiệm Bánh Hương Cake";
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-sliders text-danger me-2"></i>Cài Đặt Hệ Thống &amp; Thương Hiệu Tiệm Bánh Hương Cake
+            </h4>
+            <div class="text-muted small">Quản lý thông tin pháp lý chứng nhận An Toàn Vệ Sinh Thực Phẩm (ATVSTP), Bếp trưởng chuyên môn và cổng thanh toán VietQR.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fs-6">
+                <i class="bi bi-patch-check-fill me-1"></i>Đạt Chuẩn ATVSTP &amp; Bánh Tươi Cao Cấp
+            </span>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <form asp-action="Save" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row g-4">
+            <!-- Cột trái: Pháp nhân & Chuyên môn -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-3 bg-white p-4 h-100">
+                    <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                        <i class="bi bi-building me-2 text-danger"></i>1. Thông Tin Tiệm Bánh &amp; Giấy Phép ATVSTP
+                    </h5>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Tên Thương Hiệu Tiệm Bánh</label>
+                        <input type="text" asp-for="PharmacyName" class="form-control fw-bold text-dark" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Địa Chỉ Trụ Sở Tiệm Bánh / Xưởng Bánh</label>
+                        <input type="text" asp-for="PharmacyAddress" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Số Giấy Chứng Nhận An Toàn Vệ Sinh Thực Phẩm</label>
+                        <input type="text" asp-for="LicenseNumber" class="form-control font-monospace" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Bếp Trưởng / Nghệ Nhân Bánh Phụ Trách Chất Lượng</label>
+                        <input type="text" asp-for="ChiefPharmacist" class="form-control fw-bold" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Số Chứng Chỉ Nghề Bếp Trưởng / Kỹ Thuật Bánh</label>
+                        <input type="text" asp-for="PharmacistLicenseNo" class="form-control font-monospace text-danger" required />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Tổng đài & VietQR -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-3 bg-white p-4 h-100">
+                    <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                        <i class="bi bi-qr-code-scan me-2 text-success"></i>2. Cổng Thanh Toán VietQR &amp; Hotline
+                    </h5>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Hotline Đặt Bánh &amp; CSKH 24/7</label>
+                        <input type="text" asp-for="Hotline" class="form-control text-danger fw-bold font-monospace" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Số Điện Thoại Phản Ánh Chất Lượng Bánh</label>
+                        <input type="text" asp-for="EmergencyPhone" class="form-control font-monospace" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Email Tiếp Nhận Yêu Cầu CSKH</label>
+                        <input type="email" asp-for="SupportEmail" class="form-control font-monospace" required />
+                    </div>
+
+                    <hr class="my-3" />
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Ngân Hàng Nhận Tiền VietQR</label>
+                        <input type="text" asp-for="BankName" class="form-control" required />
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Số Tài Khoản</label>
+                            <input type="text" asp-for="BankAccountNumber" class="form-control font-monospace text-danger fw-bold" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Chủ Tài Khoản</label>
+                            <input type="text" asp-for="BankAccountHolder" class="form-control font-monospace text-uppercase" required />
+                        </div>
+                    </div>
+
+                    <div class="mt-4 text-end">
+                        <button type="submit" class="btn btn-danger px-4 py-2">
+                            <i class="bi bi-check2-circle me-1"></i>Lưu Cấu Hình Tiệm Bánh
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

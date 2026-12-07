@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>&#x110;&#x103;ng Nh&#x1EAD;p - OmniPharmacy</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css?v=zcJ9uw87-yuems4hjXJSjwOJENcF4uD7N9nR_vD0LU0" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <style>
+        :root {
+            --pharma-primary: #0E6946;
+            --pharma-primary-hover: #0B5538;
+            --pharma-dark: #0A3F2C;
+            --pharma-darker: #083324;
+            --pharma-soft: #EAF4EF;
+            --pharma-bg: #FFFFFF;
+            --pharma-surface: #F4F8F6;
+            --pharma-text-dark: #11241D;
+            --pharma-text-muted: #5F716A;
+            --pharma-border: #DFEAE4;
+        }
+
+        /* OmniPharmacy Fix: Ensure .mw-device-frame never overflows */
+        .mw-device-frame { box-sizing: border-box !important; }
+        .mw-device-frame a, .mw-device-frame .mw-article-link {
+            display: flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+        }
+        .mw-device-frame a > div:last-child, .mw-device-frame .min-w-0, .mw-device-frame .mw-article-content {
+            flex: 1 1 0% !important;
+            min-width: 0 !important;
+            width: 0 !important;
+            max-width: calc(100% - 56px) !important;
+            overflow: hidden !important;
+        }
+        .mw-device-frame a .fw-bold, .mw-device-frame a .text-truncate, .mw-device-frame .mw-article-title, .mw-device-frame .mw-article-summary {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        #bestSellingSection, [id="bestSellingSection"], [id="san-pham"] {
+            scroll-margin-top: 85px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: var(--pharma-bg);
+            color: var(--pharma-text-dark);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 1. TOP UTILITY BAR (MedWell Deep Green Strip) */
+        .mw-topbar {
+            background-color: var(--pharma-dark);
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 0.79rem;
+            font-weight: 500;
+            padding: 0.48rem 0;
+        }
+        .mw-topbar a {
+            color: rgba(255, 255, 255, 0.92);
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+        .mw-topbar a:hover {
+            color: #9EE6C5;
+        }
+        .mw-topbar-sep {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* 2. MAIN HEADER */
+        .mw-header {
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #EDF2EF;
+            padding: 0.95rem 0;
+            z-index: 1030;
+        }
+        .mw-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+        }
+        .mw-brand-title {
+            font-size: 1.48rem;
+            font-weight: 800;
+            color: var(--pharma-dark);
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+        }
+        .mw-brand-sub {
+            display: block;
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            color: #3E594E;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* Unified Category + Input + Search Button Box */
+        .mw-search-wrap {
+            position: relative;
+            max-width: 590px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .mw-search-box {
+            display: flex;
+            align-items: stretch;
+            background: #FFFFFF;
+            border: 1.5px solid #D5E2DB;
+            border-radius: 8px;
+            height: 44px;
+            overflow: hidden;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .mw-search-box:focus-within {
+            border-color: var(--pharma-primary);
+            box-shadow: 0 0 0 3px rgba(14, 105, 70, 0.1);
+        }
+        .mw-search-cat {
+            border: none;
+            border-right: 1px solid #E1EBE6;
+            background-color: #FAFDFB;
+            color: var(--pharma-text-dark);
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 0 2rem 0 0.85rem;
+            max-width: 165px;
+            cursor: pointer;
+            outline: none;
+        }
+        .mw-search-input {
+            flex: 1;
+            border: none;
+            padding: 0 0.95rem;
+            font-size: 0.875rem;
+            color: var(--pharma-text-dark);
+            outline: none;
+            min-width: 0;
+        }
+        .mw-search-input::placeholder {
+            color: #8A9B93;
+        }
+        .mw-search-submit {
+            background-color: var(--pharma-primary);
+            color: #FFFFFF;
+            border: none;
+            padding: 0 1.35rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: background-color 0.15s;
+            white-space: nowrap;
+        }
+        .mw-search-submit:hover {
+            background-color: var(--pharma-primary-hover);
+        }
+
+        /* Autocomplete Dropdown MedTech */
+        .search-autocomplete-box {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: #FFFFFF;
+            border: 1.5px solid #0E6946;
+            border-radius: 14px;
+            box-shadow: 0 20px 42px rgba(10, 63, 44, 0.18);
+            z-index: 1055;
+            max-height: 520px;
+            overflow-y: auto;
+            display: none;
+        }
+        .search-result-item {
+            transition: all 0.18s ease-in-out;
+            cursor: pointer;
+        }
+        .search-result-item:hover {
+            background-color: #F0FDF4;
+            transform: translateX(3px);
+        }
+        .bg-emerald-50 {
+            background-color: #ECFDF5;
+        }
+        .text-emerald-800 {
+            color: #065F46;
+        }
+        .hover-bg-emerald:hover {
+            background-color: #D1FAE5;
+        }
+        .hover-emerald {
+            transition: all 0.15s ease;
+        }
+        .hover-emerald:hover {
+            border-color: #0E6946 !important;
+            color: #0E6946 !important;
+            background-color: #ECFDF5 !important;
+        }
+
+        /* Header Right Actions (Account & Cart - MedWell Minimal Style) */
+        .mw-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            background: transparent;
+            border: none;
+            padding: 0.25rem 0.4rem;
+            color: var(--pharma-text-dark);
+            text-decoration: none;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.15s;
+        }
+        .mw-action-btn:hover {
+            background-color: #F3F8F5;
+            color: var(--pharma-primary);
+        }
+        .mw-action-icon {
+            font-size: 1.5rem;
+            line-height: 1;
+            color: #1F352C;
+            position: relative;
+        }
+        .mw-action-sub {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--pharma-text-muted);
+            line-height: 1.15;
+            text-align: left;
+        }
+        .mw-action-main {
+            display: block;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--pharma-text-dark);
+            line-height: 1.2;
+            text-align: left;
+            max-width: 145px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .mw-cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background-color: var(--pharma-primary);
+            color: #FFFFFF;
+            font-size: 0.68rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Minimal User Dropdown */
+        .mw-user-dropdown {
+            min-width: 215px;
+            border: 1px solid var(--pharma-border) !important;
+            border-radius: 10px !important;
+            box-shadow: 0 12px 28px rgba(10, 63, 44, 0.12) !important;
+            padding: 0.35rem;
+        }
+        .mw-user-dropdown .dropdown-item {
+            border-radius: 7px;
+            font-size: 0.88rem;
+            padding: 0.5rem 0.75rem;
+        }
+        .mw-user-dropdown .dropdown-item:hover {
+            background-color: #EEF6F2;
+        }
+
+        /* 3. NAVIGATION BAR (Single Crisp Horizontal Row) */
+        .mw-navbar {
+            background-color: #FFFFFF;
+            border-bottom: 1px solid var(--pharma-border);
+            padding: 0;
+        }
+        .mw-nav-list {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 0.25rem;
+            width: 100%;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .mw-nav-list::-webkit-scrollbar {
+            display: none;
+        }
+        .mw-nav-link {
+            color: #21372E !important;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 0.78rem 0.9rem !important;
+            white-space: nowrap;
+            border-bottom: 2.5px solid transparent;
+            transition: color 0.15s, border-color 0.15s;
+        }
+        .mw-nav-link:hover,
+        .mw-nav-link.active {
+            color: var(--pharma-primary) !important;
+            border-bottom-color: var(--pharma-primary);
+        }
+
+        @media (min-width: 992px) {
+            .mw-nav-list {
+                overflow-x: visible;
+                flex-wrap: wrap;
+            }
+            .dropdown-hover:hover > .dropdown-menu {
+                display: block;
+            }
+            .dropdown-submenu {
+                position: relative;
+            }
+            .dropdown-submenu:hover > .dropdown-submenu-menu {
+                display: block;
+                position: absolute;
+                left: 100%;
+                top: 0;
+                margin-top: -6px;
+            }
+        }
+
+        .mw-dropdown {
+            min-width: 220px;
+            border: 1px solid var(--pharma-border) !important;
+        }
+        .mw-dropdown .dropdown-item {
+            font-size: 0.86rem;
+            font-weight: 500;
+            color: var(--pharma-text-dark);
+        }
+        .mw-dropdown .dropdown-item:hover {
+            background-color: #ECF6F1;
+            color: var(--pharma-primary);
+        }
+
+        /* Offcanvas Cart */
+        .cart-offcanvas {
+            width: 410px !important;
+            max-width: 92vw;
+        }
+        .freeship-progress-bar {
+            background-color: #DCE8E2;
+            border-radius: 999px;
+            height: 7px;
+            overflow: hidden;
+        }
+        .freeship-progress-fill {
+            background: var(--pharma-primary);
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+
+        /* 4. FOOTER & NEWSLETTER (MedWell Forest Green) */
+        .mw-newsletter-bar {
+            background-color: var(--pharma-darker);
+            border-radius: 12px;
+            padding: 1.15rem 1.5rem;
+            color: #FFFFFF;
+        }
+        .mw-newsletter-group {
+            display: flex;
+            background: #FFFFFF;
+            border-radius: 7px;
+            overflow: hidden;
+            height: 40px;
+        }
+        .mw-newsletter-group input {
+            flex: 1;
+            border: none;
+            padding: 0 0.85rem;
+            font-size: 0.84rem;
+            outline: none;
+            min-width: 0;
+        }
+        .mw-newsletter-group button {
+            background-color: var(--pharma-primary);
+            color: #FFFFFF;
+            border: none;
+            padding: 0 1.15rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .mw-footer {
+            background-color: var(--pharma-dark);
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.84rem;
+        }
+        .mw-footer h6 {
+            color: #FFFFFF;
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .mw-footer a {
+            color: rgba(255, 255, 255, 0.76);
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+        .mw-footer a:hover {
+            color: #A7F3D0;
+        }
+        .mw-social-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF !important;
+            font-size: 0.82rem;
+        }
+        .mw-social-icon:hover {
+            background-color: var(--pharma-primary);
+            border-color: var(--pharma-primary);
+        }
+        .mw-pay-pill {
+            background: #FFFFFF;
+            color: #1E293B;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.2rem 0.55rem;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        /* Shared utility classes used by inner pages */
+        .fs-xs { font-size: 0.76rem; }
+        .fs-sm { font-size: 0.86rem; }
+        .text-slate-900, .text-slate-800, .text-slate-700 { color: var(--pharma-text-dark); }
+    </style>
+    
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- ========================================================================= -->
+    <!-- 1. TOP UTILITY BAR (Giống ảnh mẫu MedWell Pharmacy)                       -->
+    <!-- ========================================================================= -->
+    <div class="mw-topbar">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center flex-wrap gap-3">
+                <span class="d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-truck"></i>
+                    <span>Miễn phí giao hàng đơn từ 300k</span>
+                </span>
+                <span class="mw-topbar-sep d-none d-md-inline">|</span>
+                <span class="d-none d-md-inline-flex align-items-center gap-1">
+                    <i class="bi bi-shield-check"></i>
+                    <span>100% Thuốc Chính Hãng GPP</span>
+                </span>
+                <span class="mw-topbar-sep d-none d-lg-inline">|</span>
+                <span class="d-none d-lg-inline-flex align-items-center gap-1">
+                    <i class="bi bi-lock"></i>
+                    <span>Thanh Toán An Toàn &amp; Bảo Mật</span>
+                </span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="tel:18006868" class="d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-headset"></i>
+                    <span>Hỗ Trợ 24/7</span>
+                </a>
+                <span class="mw-topbar-sep">|</span>
+                <a href="#rxUploadModal" data-bs-toggle="modal" class="d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-file-earmark-medical"></i>
+                    <span>Đặt Thuốc Theo Toa</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 2. MAIN HEADER: LOGO + ALL CATEGORIES SEARCH + ACCOUNT + CART             -->
+    <!-- ========================================================================= -->
+    <header class="mw-header sticky-top">
+        <div class="container">
+            <div class="row align-items-center g-3">
+                <!-- Logo Cross + Leaf -->
+                <div class="col-6 col-lg-3">
+                    <a class="mw-brand" href="/">
+                        <svg width="40" height="40" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M16 4H28C29.1046 4 30 4.89543 30 6V14H38C39.1046 14 40 14.8954 40 16V28C40 29.1046 39.1046 30 38 30H30V38C30 39.1046 29.1046 40 28 40H16C14.8954 40 14 39.1046 14 38V30H6C4.89543 30 4 29.1046 4 28V16C4 14.8954 4.89543 14 6 14H14V6C14 4.89543 14.8954 4 16 4Z" fill="#0E6946"/>
+                            <path d="M15 29C15 21.5 21.5 16 29.5 15.5C29 23.5 23.5 29 15 29Z" fill="#A7F3D0"/>
+                            <path d="M15 29C19.5 24.5 23.5 21 29.5 15.5" stroke="#0A3F2C" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                        <div>
+                            <span class="mw-brand-title">OmniPharmacy</span>
+                            <span class="mw-brand-sub">NHÀ THUỐC GPP</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Search Bar (All Categories + Input + Search Button) -->
+                <div class="col-12 col-lg-6 order-3 order-lg-2">
+                    <div class="mw-search-wrap">
+                        <form method="get" id="smartSearchForm" class="mw-search-box" action="/Home/Search">
+                            <select name="categoryId" class="mw-search-cat d-none d-sm-block" aria-label="Danh mục thuốc">
+                                <option value="">Tất cả danh mục</option>
+                                    <option value="04b7a089-1496-42f9-81a3-c05d7b1de6a4">D&#x1EE5;ng c&#x1EE5; y t&#x1EBF;</option>
+                                    <option value="a3000000-0000-0000-0000-000000000003">Gi&#x1EA3;m &#x110;au, H&#x1EA1; S&#x1ED1;t (OTC)</option>
+                                    <option value="c87ce3af-eb5d-40fd-8154-904a76f4d1c8">M&#x1EF9; ph&#x1EA9;m</option>
+                                    <option value="f70015f6-1926-4672-82d0-9a525c7ee57a">Th&#x1EF1;c ph&#x1EA9;m ch&#x1EE9;c n&#x103;ng</option>
+                                    <option value="55b8eae0-85b1-4083-8280-c6abe77c985c">Thu&#x1ED1;c k&#xEA; &#x111;&#x1A1;n</option>
+                                    <option value="a1000000-0000-0000-0000-000000000001">Thu&#x1ED1;c Kh&#xE1;ng Sinh &amp; Kh&#xE1;ng Khu&#x1EA9;n</option>
+                                    <option value="1677b400-312b-4323-964b-1fd7e4af8733">Thu&#x1ED1;c kh&#xF4;ng k&#xEA; &#x111;&#x1A1;n</option>
+                                    <option value="a2000000-0000-0000-0000-000000000002">Thu&#x1ED1;c Tim M&#x1EA1;ch &amp; Huy&#x1EBF;t &#xC1;p</option>
+                            </select>
+                            <input type="text"
+                                   name="q"
+                                   id="smartSearchInput"
+                                   value=""
+                                   class="mw-search-input"
+                                   placeholder="Tìm kiếm thuốc, sản phẩm chăm sóc sức khỏe..."
+                                   autocomplete="off" />
+                            <button type="submit" class="mw-search-submit">Tìm kiếm</button>
+                        </form>
+
+                        <!-- Autocomplete Dropdown MedTech Multi-Dimensional -->
+                        <div class="search-autocomplete-box p-3 shadow-lg" id="searchAutocompleteBox">
+                            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom">
+                                <span class="fw-bold fs-xs text-uppercase text-emerald-800 d-flex align-items-center gap-1">
+                                    <i class="bi bi-shield-check text-success"></i>
+                                    <span>Tra Cứu Y Dược Thông Minh</span>
+                                </span>
+                                <span id="searchStatusText" class="text-muted fs-xs"></span>
+                            </div>
+                            <div id="searchResultsList" class="d-flex flex-column gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Actions: Minimal User Login/Dropdown & Cart -->
+                <div class="col-6 col-lg-3 order-2 order-lg-3 d-flex justify-content-end align-items-center gap-2 gap-sm-3">
+                        <a class="mw-action-btn" href="/Account/Login">
+                            <i class="bi bi-person mw-action-icon"></i>
+                            <span class="d-none d-sm-block">
+                                <span class="mw-action-sub">Đăng nhập</span>
+                                <span class="mw-action-main">Tài khoản</span>
+                            </span>
+                        </a>
+
+                    <!-- Giỏ hàng -->
+                    <button class="mw-action-btn"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#miniCartDrawer"
+                            aria-controls="miniCartDrawer"
+                            id="cartDrawerBtn">
+                        <span class="mw-action-icon">
+                            <i class="bi bi-cart2"></i>
+                            <span class="mw-cart-badge" id="cartCountBadge">0</span>
+                        </span>
+                        <span class="d-none d-sm-block">
+                            <span class="mw-action-sub">Mua sắm</span>
+                            <span class="mw-action-main">Giỏ hàng</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- 3. NAVIGATION BAR (Menu động từ CSDL MAIN_NAV)                            -->
+    <!-- ========================================================================= -->
+    <nav class="navbar navbar-expand-lg mw-navbar">
+        <div class="container">
+            <button class="navbar-toggler border-0 py-2 px-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#clientNavMain" aria-controls="clientNavMain" aria-expanded="false" aria-label="Mở menu">
+                <i class="bi bi-list fs-3 text-dark"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="clientNavMain">
+                
+    <ul class="navbar-nav mw-nav-list mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link mw-nav-link " href="/">
+                        <span>Trang Ch&#x1EE7;</span>
+                    </a>
+                </li>
+                <li class="nav-item dropdown dropdown-hover">
+                    <a class="nav-link mw-nav-link dropdown-toggle "
+                       href="/danh-muc/thuoc-ke-don"
+                       id="menuDropdown-2a9ec86d-16be-4685-8046-45d581a847a3"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        <span>Thu&#x1ED1;c K&#xEA; &#x110;&#x1A1;n (Rx)</span>
+                    </a>
+
+                    <!-- Dropdown Cấp 2 -->
+                    <ul class="dropdown-menu mw-dropdown shadow border-0 rounded-3 py-2 mt-0" aria-labelledby="menuDropdown-2a9ec86d-16be-4685-8046-45d581a847a3">
+                                <li class="dropdown-submenu position-relative">
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center py-2 px-3"
+                                       href="/danh-muc/thuoc-khang-sinh">
+                                        <span>Kh&#xE1;ng Sinh &amp; Kh&#xE1;ng Vi&#xEA;m</span>
+                                        <i class="bi bi-chevron-right small text-muted ms-3"></i>
+                                    </a>
+
+                                    <!-- Dropdown Cấp 3 -->
+                                    <ul class="dropdown-menu dropdown-submenu-menu mw-dropdown shadow border-0 rounded-3 py-2">
+                                            <li>
+                                                <a class="dropdown-item py-2 px-3" href="/Home/Search?q=Amoxicillin">
+                                                    <span>Augmentin &amp; Amoxicillin</span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item py-2 px-3" href="/Home/Search?q=Cefixim">
+                                                    <span>Cefixim 200mg</span>
+                                                </a>
+                                            </li>
+                                    </ul>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3" href="/danh-muc/thuoc-tim-mach">
+                                        <span>Tim M&#x1EA1;ch &amp; Huy&#x1EBF;t &#xC1;p</span>
+                                    </a>
+                                </li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown dropdown-hover">
+                    <a class="nav-link mw-nav-link dropdown-toggle "
+                       href="/danh-muc/thuoc-khong-ke-don"
+                       id="menuDropdown-080a360c-6c31-415e-b5de-cbe3f6101a1d"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        <span>Thu&#x1ED1;c Kh&#xF4;ng K&#xEA; &#x110;&#x1A1;n (OTC)</span>
+                    </a>
+
+                    <!-- Dropdown Cấp 2 -->
+                    <ul class="dropdown-menu mw-dropdown shadow border-0 rounded-3 py-2 mt-0" aria-labelledby="menuDropdown-080a360c-6c31-415e-b5de-cbe3f6101a1d">
+                                <li class="dropdown-submenu position-relative">
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center py-2 px-3"
+                                       href="/danh-muc/giam-dau-ha-sot">
+                                        <span>Gi&#x1EA3;m &#x110;au, H&#x1EA1; S&#x1ED1;t</span>
+                                        <i class="bi bi-chevron-right small text-muted ms-3"></i>
+                                    </a>
+
+                                    <!-- Dropdown Cấp 3 -->
+                                    <ul class="dropdown-menu dropdown-submenu-menu mw-dropdown shadow border-0 rounded-3 py-2">
+                                            <li>
+                                                <a class="dropdown-item py-2 px-3" href="/Home/Search?q=Panadol">
+                                                    <span>Panadol Extra &#x110;&#x1ECF;</span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item py-2 px-3" href="/Home/Search?q=Efferalgan">
+                                                    <span>Efferalgan S&#x1EE7;i 500mg</span>
+                                                </a>
+                                            </li>
+                                    </ul>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3" href="/Home/Search?q=Cam&#x2B;Cum">
+                                        <span>H&#xF4; H&#x1EA5;p &amp; C&#x1EA3;m C&#xFA;m</span>
+                                    </a>
+                                </li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mw-nav-link " href="/danh-muc/thuc-pham-chuc-nang">
+                        <span>Th&#x1EF1;c Ph&#x1EA9;m Ch&#x1EE9;c N&#x103;ng</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mw-nav-link " href="/danh-muc/dung-cu-y-te">
+                        <span>Thi&#x1EBF;t B&#x1ECB; Y T&#x1EBF;</span>
+                    </a>
+                </li>
+                <li class="nav-item dropdown dropdown-hover">
+                    <a class="nav-link mw-nav-link dropdown-toggle "
+                       href="/suc-khoe/huong-dan-paracetamol"
+                       id="menuDropdown-25404fa4-0490-40de-b104-3679e53398c7"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        <span>G&#xF3;c Y Khoa</span>
+                    </a>
+
+                    <!-- Dropdown Cấp 2 -->
+                    <ul class="dropdown-menu mw-dropdown shadow border-0 rounded-3 py-2 mt-0" aria-labelledby="menuDropdown-25404fa4-0490-40de-b104-3679e53398c7">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3" href="/suc-khoe/tuong-tac-khang-sinh">
+                                        <span>T&#x1B0;&#x1A1;ng T&#xE1;c Thu&#x1ED1;c &amp; S&#x1EEF;a</span>
+                                    </a>
+                                </li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mw-nav-link " href="/trang/he-thong-nha-thuoc">
+                        <span>H&#x1EC7; Th&#x1ED1;ng Nh&#xE0; Thu&#x1ED1;c</span>
+                    </a>
+                </li>
+    </ul>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========================================================================= -->
+    <!-- 4. MAIN PAGE CONTENT                                                      -->
+    <!-- ========================================================================= -->
+    <main class="flex-grow-1">
+        
+<section class="py-5" style="background: linear-gradient(180deg, #F4FAF7 0%, #FFFFFF 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5 col-xl-4">
+                <div class="card border rounded-4 shadow-sm" style="border-color: #DFEAE4 !important;">
+                    <div class="card-body p-4 p-sm-5">
+                        <div class="text-center mb-4">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                                 style="width: 56px; height: 56px; background-color: #EAF4EF; color: #0E6946;">
+                                <i class="bi bi-person-check fs-3"></i>
+                            </div>
+                            <h4 class="fw-bold mb-1" style="color: #10261E;">Đăng Nhập Tài Khoản</h4>
+                            <p class="text-muted small mb-0">Mua thuốc chính hãng &amp; theo dõi đơn hàng dễ dàng</p>
+                        </div>
+
+
+
+                        <form method="post" novalidate action="/Account/Login">
+                            
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small" style="color: #1D352B;" for="Username">
+                                    Tên đăng nhập / Số điện thoại / Email
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
+                                    <input id="loginUsername" class="form-control border-start-0 ps-0" placeholder="Nhập username, SĐT hoặc email" type="text" data-val="true" data-val-required="Vui l&#xF2;ng nh&#x1EAD;p t&#xEA;n &#x111;&#x103;ng nh&#x1EAD;p, s&#x1ED1; &#x111;i&#x1EC7;n tho&#x1EA1;i ho&#x1EB7;c email" name="Username" value="" />
+                                </div>
+                                <span class="text-danger small mt-1 d-block field-validation-valid" data-valmsg-for="Username" data-valmsg-replace="true"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small" style="color: #1D352B;" for="Password">Mật khẩu</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                                    <input id="loginPassword" type="password" class="form-control border-start-0 ps-0" placeholder="Nhập mật khẩu" data-val="true" data-val-required="M&#x1EAD;t kh&#x1EA9;u kh&#xF4;ng &#x111;&#x1B0;&#x1EE3;c &#x111;&#x1EC3; tr&#x1ED1;ng" name="Password" />
+                                </div>
+                                <span class="text-danger small mt-1 d-block field-validation-valid" data-valmsg-for="Password" data-valmsg-replace="true"></span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="rememberMeCheck" data-val="true" data-val-required="The RememberMe field is required." name="RememberMe" value="true" />
+                                    <label class="form-check-label text-muted small" for="rememberMeCheck">Ghi nhớ đăng nhập</label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn w-100 py-2 fw-bold rounded-3 text-white mb-3" style="background-color: #0E6946;">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Đăng Nhập
+                            </button>
+
+                            <div class="text-center">
+                                <span class="text-muted small">Khách hàng mới chưa có tài khoản? </span>
+                                <a class="fw-bold small text-decoration-none" style="color: #0E6946;" href="/Account/Register">
+                                    Đăng ký ngay
+                                </a>
+                            </div>
+                        <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Nlv3b4iFv5Oot2-1nvrYjWMou5t260K5HY1DoH3z81r-IUtSF_3hLywRPUL6ZkK1kIKLavmbYwHjMBLeBwJqG4ulqXiN8o75hYaxB1BWCcE3ssXKnY5q250sYOntvQCUyqUDJhnJ2JSGYfBYRtHt2I" /><input name="RememberMe" type="hidden" value="false" /></form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 5. MINI CART DRAWER                                                       -->
+    <!-- ========================================================================= -->
+    <div class="offcanvas offcanvas-end cart-offcanvas shadow-lg" tabindex="-1" id="miniCartDrawer" aria-labelledby="miniCartDrawerLabel">
+        <div class="offcanvas-header border-bottom py-3">
+            <h5 class="offcanvas-title fw-bold d-flex align-items-center gap-2" id="miniCartDrawerLabel">
+                <i class="bi bi-cart2 text-success fs-4"></i>
+                <span>Giỏ Hàng Của Bạn</span>
+                <span class="badge bg-success-subtle text-success fs-xs" id="cartDrawerItemCount">0 sản phẩm</span>
+            </h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body d-flex flex-column p-0">
+            <div class="p-3 border-bottom" style="background-color: #EEF6F2;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-semibold fs-xs d-flex align-items-center gap-1">
+                        <i class="bi bi-truck text-success"></i>
+                        <span id="freeshipMessage">Miễn phí vận chuyển cho đơn từ 300.000đ</span>
+                    </span>
+                    <span class="badge bg-success fs-xs" id="freeshipPercentBadge">0%</span>
+                </div>
+                <div class="freeship-progress-bar">
+                    <div class="freeship-progress-fill" id="freeshipProgressBar" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div id="miniCartInteractionAlert" class="px-3 pt-2 d-none"></div>
+            <div class="flex-grow-1 overflow-auto p-3" id="cartItemsContainer">
+                <div class="text-center py-5 text-muted" id="cartEmptyState">
+                    <i class="bi bi-cart-x fs-1 opacity-50 d-block mb-3"></i>
+                    <p class="mb-1 fw-semibold">Giỏ hàng của bạn đang trống</p>
+                    <p class="fs-xs text-muted">Hãy chọn các sản phẩm chăm sóc sức khỏe chính hãng tại OmniPharmacy.</p>
+                </div>
+            </div>
+
+            <div class="p-3 bg-white border-top" id="cartFooterArea">
+                <div class="d-flex justify-content-between align-items-center mb-1 text-muted fs-sm" id="cartOriginalRow" style="display: none;">
+                    <span>Tổng tiền thuốc gốc:</span>
+                    <span id="cartOriginalSubtotalText" class="text-decoration-line-through">0 đ</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2 text-danger fs-sm" id="cartDiscountRow" style="display: none;">
+                    <span><i class="bi bi-tag-fill me-1"></i>Ưu đãi giảm giá:</span>
+                    <strong id="cartDiscountText">-0 đ</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-dark fw-bold fs-sm">Tạm tính (Cần trả):</span>
+                    <strong class="fs-5 text-success" id="cartSubtotalText">0 đ</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 text-muted fs-xs">
+                    <span>Phí vận chuyển:</span>
+                    <span class="text-success fw-bold" id="cartShippingFeeText">Tính khi thanh toán</span>
+                </div>
+                <div class="d-grid gap-2">
+                        <a class="btn text-white py-2 rounded-3 fw-semibold" style="background-color: var(--pharma-primary);" href="/Account/Login?returnUrl=%2FHome%2FCheckout">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Đăng Nhập Để Mua Hàng
+                        </a>
+                    <a href="/Home/Cart" class="btn btn-outline-success py-2 rounded-3 fs-sm fw-semibold">
+                        <i class="bi bi-cart3 me-1"></i>Xem Giỏ Thuốc &amp; An Toàn Dược Lý
+                    </a>
+                    <button class="btn btn-outline-secondary py-2 rounded-3 fs-sm" data-bs-dismiss="offcanvas">
+                        Đóng giỏ hàng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 6. MODAL TẢI LÊN TOA THUỐC BÁC SĨ (Rx)                                    -->
+    <!-- ========================================================================= -->
+    <div class="modal fade" id="rxUploadModal" tabindex="-1" aria-labelledby="rxUploadModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header text-white rounded-top-4 py-3" style="background-color: var(--pharma-primary);">
+                    <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="rxUploadModalLabel">
+                        <i class="bi bi-file-earmark-medical fs-4"></i>
+                        <span>Tải Lên Toa Thuốc Bác Sĩ</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="p-3 rounded-3 mb-3 small d-flex gap-2" style="background-color: #EEF6F2; color: #164B36;">
+                        <i class="bi bi-info-circle-fill fs-5"></i>
+                        <div>
+                            Dược sĩ chuyên môn của OmniPharmacy sẽ kiểm tra toa thuốc, liều dùng và liên hệ tư vấn cho bạn trong vòng <strong>10 phút</strong>.
+                        </div>
+                    </div>
+
+                    <div id="rxUploadAlert" class="d-none"></div>
+                    <form id="rxPrescriptionForm" onsubmit="event.preventDefault(); handleRxSubmit();">
+                        <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Nlv3b4iFv5Oot2-1nvrYjWMou5t260K5HY1DoH3z81r-IUtSF_3hLywRPUL6ZkK1kIKLavmbYwHjMBLeBwJqG4ulqXiN8o75hYaxB1BWCcE3ssXKnY5q250sYOntvQCUyqUDJhnJ2JSGYfBYRtHt2I" />
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Họ và tên người nhận thuốc <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rounded-3" id="rxPatientName" required placeholder="Ví dụ: Nguyễn Văn An" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control rounded-3" id="rxPatientPhone" required placeholder="Ví dụ: 0901234567" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Chẩn đoán bác sĩ (nếu có)</label>
+                            <input type="text" class="form-control rounded-3" id="rxDiagnosis" placeholder="Ví dụ: Viêm họng hạt, Viêm phế quản..." />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Ảnh chụp hoặc file PDF toa thuốc <span class="text-danger">*</span></label>
+                            <input type="file" class="form-control rounded-3" id="rxPrescriptionFile" accept="image/*,.pdf" onchange="previewRxImage(this)" />
+                            <div class="text-center mt-2">
+                                <img id="rxFilePreview" src="" alt="Xem trước toa thuốc" class="img-fluid rounded-3 border shadow-sm d-none" style="max-height: 180px;" />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Ghi chú triệu chứng / Bệnh nền cho Dược sĩ</label>
+                            <textarea class="form-control rounded-3" id="rxNotes" rows="2" placeholder="Ghi chú dị ứng thuốc (Penicillin, NSAID...), bệnh lý dạ dày, huyết áp..."></textarea>
+                        </div>
+                        <button type="submit" id="rxSubmitBtn" class="btn text-white w-100 py-2 rounded-3 fw-bold shadow-sm" style="background-color: var(--pharma-primary);">
+                            <i class="bi bi-send-check me-1"></i>Gửi Toa Thuốc Cho Dược Sĩ Ngay
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 7. NEWSLETTER STRIP & FOOTER (Giống thiết kế MedWell Pharmacy)            -->
+    <!-- ========================================================================= -->
+    <div class="container mt-5 mb-4">
+        <div class="mw-newsletter-bar">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-4 d-flex align-items-center gap-3">
+                    <i class="bi bi-envelope-paper fs-2 text-white opacity-75"></i>
+                    <div>
+                        <div class="fw-bold">Đăng ký nhận bản tin sức khỏe</div>
+                        <div class="small text-white-50">Nhận ưu đãi độc quyền &amp; cẩm nang y khoa mới nhất</div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <form onsubmit="event.preventDefault(); alert('Cảm ơn bạn đã đăng ký nhận bản tin OmniPharmacy!'); this.reset();" class="mw-newsletter-group">
+                        <input type="email" placeholder="Nhập địa chỉ email của bạn..." required />
+                        <button type="submit">Đăng ký</button>
+                    </form>
+                </div>
+                <div class="col-lg-4 d-flex justify-content-lg-end flex-wrap gap-3 small">
+                    <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-star text-warning"></i> Ưu đãi độc quyền</span>
+                    <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-shield-plus text-info"></i> Cẩm nang y dược</span>
+                    <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-bell text-light"></i> Tin mới</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mw-footer pt-5 pb-3 mt-auto">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom border-light border-opacity-10">
+                <!-- Cột 1 -->
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <svg width="34" height="34" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 4H28C29.1046 4 30 4.89543 30 6V14H38C39.1046 14 40 14.8954 40 16V28C40 29.1046 39.1046 30 38 30H30V38C30 39.1046 29.1046 40 28 40H16C14.8954 40 14 39.1046 14 38V30H6C4.89543 30 4 29.1046 4 28V16C4 14.8954 4.89543 14 6 14H14V6C14 4.89543 14.8954 4 16 4Z" fill="#FFFFFF"/>
+                            <path d="M15 29C15 21.5 21.5 16 29.5 15.5C29 23.5 23.5 29 15 29Z" fill="#10B981"/>
+                        </svg>
+                        <div>
+                            <div class="fw-extrabold text-white fs-5 lh-1">OmniPharmacy</div>
+                            <span style="font-size: 0.62rem; letter-spacing: 0.18em;" class="text-white-50 text-uppercase">NHÀ THUỐC GPP</span>
+                        </div>
+                    </div>
+                    <p class="small mb-3">
+                        Nhà thuốc trực tuyến uy tín cung cấp dược phẩm chính hãng 100%, kiểm soát hạn dùng FEFO và chăm sóc sức khỏe tận tâm cho mọi gia đình.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="mw-social-icon" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="mw-social-icon" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="mw-social-icon" aria-label="Youtube"><i class="bi bi-youtube"></i></a>
+                        <a href="#" class="mw-social-icon" aria-label="Telephone"><i class="bi bi-telephone"></i></a>
+                    </div>
+                </div>
+
+                <!-- Cột 2 -->
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h6>Liên Kết Nhanh</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a href="/">Trang chủ</a></li>
+                        <li><a href="/Home/Search">Tất cả sản phẩm</a></li>
+                        <li><a href="/trang/giay-phep-gpp">Giới thiệu GPP</a></li>
+                        <li><a href="/trang/he-thong-nha-thuoc">Hệ thống nhà thuốc</a></li>
+                        <li><a href="/suc-khoe/huong-dan-paracetamol">Góc sức khỏe</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 3 -->
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h6>Khách Hàng</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a href="/Account/Profile">Tài khoản của tôi</a></li>
+                        <li><a href="#rxUploadModal" data-bs-toggle="modal">Gửi toa bác sĩ</a></li>
+                        <li><a href="/trang/chinh-sach-doi-tra">Đổi trả &amp; Hoàn tiền</a></li>
+                        <li><a href="/Home/Privacy">Chính sách bảo mật</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 4 -->
+                <div class="col-6 col-md-6 col-lg-2">
+                    <h6>Danh Mục Chính</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a href="/Home/Search?prescription=false">Thuốc không kê đơn</a></li>
+                        <li><a href="/Home/Search?prescription=true">Thuốc kê đơn (Rx)</a></li>
+                            <li><a href="/Home/Search?categoryId=04b7a089-1496-42f9-81a3-c05d7b1de6a4">D&#x1EE5;ng c&#x1EE5; y t&#x1EBF;</a></li>
+                            <li><a href="/Home/Search?categoryId=a3000000-0000-0000-0000-000000000003">Gi&#x1EA3;m &#x110;au, H&#x1EA1; S&#x1ED1;t (OTC)</a></li>
+                            <li><a href="/Home/Search?categoryId=c87ce3af-eb5d-40fd-8154-904a76f4d1c8">M&#x1EF9; ph&#x1EA9;m</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 5 -->
+                <div class="col-6 col-md-6 col-lg-3">
+                    <h6>Cần Hỗ Trợ?</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-3">
+                        <li><i class="bi bi-telephone me-2"></i><a href="tel:18006868" class="fw-semibold text-white">1800 6868</a> (Miễn cước)</li>
+                        <li><i class="bi bi-envelope me-2"></i>support@omnipharmacy.vn</li>
+                        <li><i class="bi bi-headset me-2"></i>Dược sĩ tư vấn 24/7</li>
+                    </ul>
+                    <div class="small text-white-50 mb-2">Chấp nhận thanh toán</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="mw-pay-pill">VISA</span>
+                        <span class="mw-pay-pill">MasterCard</span>
+                        <span class="mw-pay-pill">VNPAY</span>
+                        <span class="mw-pay-pill">VietQR</span>
+                        <span class="mw-pay-pill">COD</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3 d-flex justify-content-between align-items-center flex-wrap gap-2 small text-white-50">
+                <span>&copy; 2026 OmniPharmacy. Đạt chuẩn Thực hành tốt nhà thuốc GPP Bộ Y Tế.</span>
+                <span>Chính hãng 100% &bull; An toàn &bull; Tận tâm</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/lib/jquery/dist/jquery.min.js"></script>
+    <script src="/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 1. SMART SEARCH MEDTECH AUTOCOMPLETE (DEBOUNCE 300MS + 3 ZONES)
+        let searchDebounceTimer = null;
+        let searchAbortController = null;
+        const searchInput = document.getElementById('smartSearchInput');
+        const searchBox = document.getElementById('searchAutocompleteBox');
+        const searchList = document.getElementById('searchResultsList');
+        const searchStatus = document.getElementById('searchStatusText');
+
+        if (searchInput && searchBox && searchList) {
+            searchInput.addEventListener('input', function (e) {
+                const query = e.target.value.trim();
+                clearTimeout(searchDebounceTimer);
+
+                if (query.length < 2) {
+                    searchBox.style.display = 'none';
+                    if (searchAbortController) searchAbortController.abort();
+                    return;
+                }
+
+                if (searchStatus) searchStatus.innerHTML = '<span class="spinner-border spinner-border-sm text-success" role="status"></span> Đang quét dữ liệu...';
+                searchBox.style.display = 'block';
+
+                searchDebounceTimer = setTimeout(async () => {
+                    if (searchAbortController) {
+                        searchAbortController.abort();
+                    }
+                    searchAbortController = new AbortController();
+
+                    try {
+                        const response = await fetch(`/api/search/suggest?keyword=${encodeURIComponent(query)}`, {
+                            signal: searchAbortController.signal
+                        });
+
+                        if (!response.ok) throw new Error('Search request failed');
+                        const data = await response.json();
+
+                        searchList.innerHTML = '';
+
+                        const medicines = data.medicines || [];
+                        const ingredients = data.activeIngredients || [];
+                        const categories = data.relatedCategories || [];
+                        const total = data.totalMatches || medicines.length;
+
+                        if (medicines.length === 0 && ingredients.length === 0 && categories.length === 0) {
+                            if (searchStatus) searchStatus.textContent = '0 kết quả';
+                            searchList.innerHTML = `
+                                <div class="text-center py-4 text-muted">
+                                    <i class="bi bi-search text-muted opacity-50" style="font-size: 2rem;"></i>
+                                    <div class="mt-2 fw-semibold fs-sm text-dark">Không tìm thấy thuốc, hoạt chất hoặc bệnh lý phù hợp</div>
+                                    <div class="fs-xs text-muted mt-1">Gợi ý từ khóa: <a href="/Home/Search?q=Panadol" class="text-success text-decoration-none fw-medium">Panadol</a>, <a href="/Home/Search?q=đau đầu" class="text-success text-decoration-none fw-medium">Đau đầu</a>, <a href="/Home/Search?q=dạ dày" class="text-success text-decoration-none fw-medium">Dạ dày</a>, <a href="/Home/Search?q=Paracetamol" class="text-success text-decoration-none fw-medium">Paracetamol</a></div>
+                                </div>
+                            `;
+                            return;
+                        }
+
+                        if (searchStatus) {
+                            searchStatus.innerHTML = `<span class="badge bg-success-subtle text-success border border-success-subtle fs-xs">${total} kết quả</span>`;
+                        }
+
+                        let html = '';
+
+                        // KHU VỰC 1: THUỐC & SẢN PHẨM PHÙ HỢP (TOP 6)
+                        if (medicines.length > 0) {
+                            html += `
+                                <div class="mb-2">
+                                    <div class="d-flex align-items-center gap-1 text-muted fs-xs fw-bold text-uppercase pb-1 mb-1 border-bottom">
+                                        <i class="bi bi-capsule text-success"></i>
+                                        <span>Thuốc & Sản phẩm phù hợp (${medicines.length})</span>
+                                    </div>
+                                    <div class="d-flex flex-column gap-1">
+                            `;
+
+                            medicines.forEach(m => {
+                                const rxBadge = m.isPrescription
+                                    ? '<span class="badge bg-danger text-white rounded-pill px-2 py-0-5" style="font-size:0.62rem; font-weight:700;"><i class="bi bi-file-earmark-medical me-1"></i>Rx Kê đơn</span>'
+                                    : '<span class="badge bg-success text-white rounded-pill px-2 py-0-5" style="font-size:0.62rem; font-weight:700;"><i class="bi bi-shield-check me-1"></i>OTC Không kê đơn</span>';
+
+                                const indSnippet = m.indications
+                                    ? `<div class="text-success fs-xs text-truncate" style="max-width: 320px;" title="${m.indications}"><i class="bi bi-check2-circle me-1"></i>${m.indications}</div>`
+                                    : '';
+
+                                html += `
+                                    <a href="${m.url}" class="text-decoration-none p-2 rounded-3 d-flex align-items-center justify-content-between search-result-item border-bottom border-light">
+                                        <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                            <div class="rounded-2 p-1 border bg-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:44px; height:44px;">
+                                                <img src="${m.imageUrl || '/images/medicines/medicine-default.svg'}" alt="${m.name}" style="max-width:100%; max-height:100%; object-fit:contain;" onerror="this.onerror=null; this.src='/images/medicines/medicine-default.svg';" />
+                                            </div>
+                                            <div class="overflow-hidden">
+                                                <div class="fw-bold text-dark fs-sm text-truncate d-flex align-items-center gap-1">
+                                                    <span>${m.name}</span>
+                                                    ${rxBadge}
+                                                </div>
+                                                <div class="text-muted fs-xs text-truncate" style="max-width:320px;">
+                                                    <i class="bi bi-droplet-half me-1 text-secondary"></i>${m.activeIngredient || ''}
+                                                </div>
+                                                ${indSnippet}
+                                            </div>
+                                        </div>
+                                        <div class="text-end flex-shrink-0 ms-2">
+                                            <div class="fw-bold text-success fs-sm">${Number(m.salePrice).toLocaleString('vi-VN')}đ</div>
+                                            <div class="text-muted fs-xs">/${m.unitName}</div>
+                                            ${m.inStock ? '<span class="badge bg-light text-secondary border fs-xs py-0 px-1">Còn hàng</span>' : '<span class="badge bg-light text-danger border fs-xs py-0 px-1">Tạm hết</span>'}
+                                        </div>
+                                    </a>
+                                `;
+                            });
+
+                            html += `
+                                    </div>
+                                </div>
+                            `;
+                        }
+
+                        // KHU VỰC 2: HOẠT CHẤT LIÊN QUAN (ACTIVE INGREDIENTS)
+                        if (ingredients.length > 0) {
+                            html += `
+                                <div class="mb-2 pt-1">
+                                    <div class="d-flex align-items-center gap-1 text-muted fs-xs fw-bold text-uppercase pb-1 mb-1 border-bottom">
+                                        <i class="bi bi-diagram-3 text-primary"></i>
+                                        <span>Hoạt chất y khoa liên quan</span>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-1">
+                            `;
+
+                            ingredients.forEach(ing => {
+                                html += `
+                                    <a href="${ing.searchUrl}" class="badge bg-light text-dark border text-decoration-none p-2 rounded-pill d-inline-flex align-items-center gap-1 hover-emerald">
+                                        <i class="bi bi-search text-success fs-xs"></i>
+                                        <span class="fw-semibold">${ing.activeIngredient}</span>
+                                        <span class="text-muted fs-xs">(${ing.medicineCount} thuốc)</span>
+                                    </a>
+                                `;
+                            });
+
+                            html += `
+                                    </div>
+                                </div>
+                            `;
+                        }
+
+                        // KHU VỰC 3: CHUYÊN MỤC BỆNH LÝ & CÔNG DỤNG LIÊN QUAN
+                        if (categories.length > 0) {
+                            html += `
+                                <div class="mb-2 pt-1">
+                                    <div class="d-flex align-items-center gap-1 text-muted fs-xs fw-bold text-uppercase pb-1 mb-1 border-bottom">
+                                        <i class="bi bi-heart-pulse text-danger"></i>
+                                        <span>Chuyên mục bệnh lý & Công dụng</span>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-1">
+                            `;
+
+                            categories.forEach(cat => {
+                                html += `
+                                    <a href="${cat.url}" class="badge bg-light text-dark border text-decoration-none p-2 rounded-pill d-inline-flex align-items-center gap-1 hover-emerald">
+                                        <i class="bi bi-tag-fill text-danger fs-xs"></i>
+                                        <span class="fw-semibold">${cat.name}</span>
+                                        <span class="text-muted fs-xs">(${cat.medicineCount} sản phẩm)</span>
+                                    </a>
+                                `;
+                            });
+
+                            html += `
+                                    </div>
+                                </div>
+                            `;
+                        }
+
+                        // BOTTOM BAR: XEM TOÀN BỘ KẾT QUẢ
+                        html += `
+                            <div class="pt-2 border-top">
+                                <a href="/Home/Search?q=${encodeURIComponent(query)}" class="d-flex align-items-center justify-content-between p-2 rounded-2 bg-emerald-50 text-success text-decoration-none fw-bold fs-xs hover-bg-emerald transition-all">
+                                    <span>Xem tất cả kết quả cho "<strong>${query}</strong>" (${total} sản phẩm)</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        `;
+
+                        searchList.innerHTML = html;
+                    } catch (err) {
+                        if (err.name !== 'AbortError') {
+                            if (searchStatus) searchStatus.textContent = '';
+                        }
+                    }
+                }, 300);
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!searchInput.contains(e.target) && !searchBox.contains(e.target)) {
+                    searchBox.style.display = 'none';
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    searchBox.style.display = 'none';
+                }
+            });
+        }
+
+        // 2. MINI CART CLIENT ENGINE
+        const FREE_SHIPPING_LIMIT = 300000;
+
+        async function refreshMiniCart() {
+            try {
+                const response = await fetch('/Home/GetMiniCart');
+                if (!response.ok) return;
+                const cart = await response.json();
+                renderCartUI(cart);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderCartUI(cart) {
+            checkMiniCartInteractions(cart ? cart.items : []);
+            const countBadge = document.getElementById('cartCountBadge');
+            const drawerCount = document.getElementById('cartDrawerItemCount');
+            const container = document.getElementById('cartItemsContainer');
+            const subtotalText = document.getElementById('cartSubtotalText');
+            const progressFill = document.getElementById('freeshipProgressBar');
+            const progressBadge = document.getElementById('freeshipPercentBadge');
+            const progressMsg = document.getElementById('freeshipMessage');
+
+            const totalItems = cart.totalItems || 0;
+            const subtotal = cart.subTotal || 0;
+            const originalSubtotal = cart.originalSubTotal || subtotal;
+            const totalDiscount = cart.totalDiscountAmount || 0;
+
+            const origRow = document.getElementById('cartOriginalRow');
+            const discRow = document.getElementById('cartDiscountRow');
+            const origSubtotalText = document.getElementById('cartOriginalSubtotalText');
+            const discText = document.getElementById('cartDiscountText');
+
+            if (countBadge) countBadge.textContent = totalItems;
+            if (drawerCount) drawerCount.textContent = `${totalItems} sản phẩm`;
+            if (subtotalText) subtotalText.textContent = `${Number(subtotal).toLocaleString('vi-VN')} đ`;
+
+            if (totalDiscount > 0) {
+                if (origRow) origRow.style.display = 'flex';
+                if (discRow) discRow.style.display = 'flex';
+                if (origSubtotalText) origSubtotalText.textContent = `${Number(originalSubtotal).toLocaleString('vi-VN')} đ`;
+                if (discText) discText.textContent = `-${Number(totalDiscount).toLocaleString('vi-VN')} đ`;
+            } else {
+                if (origRow) origRow.style.display = 'none';
+                if (discRow) discRow.style.display = 'none';
+            }
+
+            const percent = subtotal >= FREE_SHIPPING_LIMIT ? 100 : Math.min(100, Math.round((subtotal / FREE_SHIPPING_LIMIT) * 100));
+            if (progressFill) progressFill.style.width = `${percent}%`;
+            if (progressBadge) progressBadge.textContent = `${percent}%`;
+
+            if (progressMsg) {
+                if (subtotal >= FREE_SHIPPING_LIMIT) {
+                    progressMsg.innerHTML = '<strong class="text-success">Đơn hàng đủ điều kiện Miễn phí giao hàng!</strong>';
+                } else {
+                    const remaining = FREE_SHIPPING_LIMIT - subtotal;
+                    progressMsg.innerHTML = `Mua thêm <strong class="text-success">${Number(remaining).toLocaleString('vi-VN')}đ</strong> để được Freeship`;
+                }
+            }
+
+            if (cart.items && cart.items.length > 0) {
+                container.innerHTML = cart.items.map(item => {
+                    const hasDisc = (item.discountPercent && item.discountPercent > 0);
+                    const origPrice = item.originalUnitPrice || item.unitPrice;
+                    const priceHtml = hasDisc
+                        ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded px-1 me-1" style="font-size:0.65rem;">-${item.discountPercent}%</span>
+                           <del class="text-muted fs-xs">${Number(origPrice).toLocaleString('vi-VN')}đ</del>
+                           <strong class="text-danger fs-xs ms-1">${Number(item.unitPrice).toLocaleString('vi-VN')}đ</strong>`
+                        : `<span class="text-muted fs-xs">${item.unitName} &bull; ${Number(item.unitPrice).toLocaleString('vi-VN')}đ</span>`;
+
+                    const totalHtml = hasDisc
+                        ? `<div class="text-end">
+                               <span class="fw-bold text-success fs-xs">${Number(item.lineTotal).toLocaleString('vi-VN')}đ</span>
+                               <div class="text-danger" style="font-size:0.65rem;">Giảm -${Number(item.discountAmount).toLocaleString('vi-VN')}đ</div>
+                           </div>`
+                        : `<span class="fw-bold text-success fs-xs">${Number(item.lineTotal).toLocaleString('vi-VN')}đ</span>`;
+
+                    return `
+                    <div class="p-2 bg-white border rounded-3 mb-2 d-flex align-items-center gap-3 ${hasDisc ? 'border-danger border-opacity-25' : ''}">
+                        <div class="rounded-2 p-1 border bg-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:44px;height:44px;">
+                            <img src="${item.imageUrl || '/images/medicines/medicine-default.svg'}" alt="${item.medicineName}" style="max-width:100%;max-height:100%;object-fit:contain;" onerror="this.onerror=null; this.src='/images/medicines/medicine-default.svg';" />
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold text-dark fs-sm">${item.medicineName}</div>
+                            <div class="mt-0-5">${priceHtml}</div>
+                            <div class="d-flex align-items-center justify-content-between gap-2 mt-1">
+                                <div class="input-group input-group-sm" style="width: 86px;">
+                                    <button class="btn btn-outline-secondary py-0" type="button" onclick="updateCartItem('${item.medicineId}', '${item.unitId}', ${item.quantity - 1})">-</button>
+                                    <input type="text" class="form-control text-center py-0 px-1 bg-white" value="${item.quantity}" readonly style="font-size:0.8rem;" />
+                                    <button class="btn btn-outline-secondary py-0" type="button" onclick="updateCartItem('${item.medicineId}', '${item.unitId}', ${item.quantity + 1})">+</button>
+                                </div>
+                                ${totalHtml}
+                            </div>
+                        </div>
+                        <button class="btn btn-link text-danger p-1" title="Xóa" onclick="removeCartItem('${item.medicineId}', '${item.unitId}')">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>
+                `;}).join('');
+            } else {
+                container.innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-cart-x fs-1 opacity-50 d-block mb-3"></i>
+                        <p class="mb-1 fw-semibold">Giỏ hàng của bạn đang trống</p>
+                        <p class="fs-xs text-muted">Hãy chọn các sản phẩm chăm sóc sức khỏe chính hãng tại OmniPharmacy.</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function addToCart(medicineId, unitId, quantity = 1) {
+            try {
+                const response = await fetch('/Home/AddToCart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineId, unitId, quantity })
+                });
+                if (response.status === 401 || !response.ok) {
+                    let data = {};
+                    try { data = await response.json(); } catch(e){}
+                    const redirectUrl = data.redirectUrl || ('/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search));
+                    const alertMsg = data.message || 'Bạn cần đăng nhập tài khoản để mua hàng. Bạn có muốn chuyển đến trang Đăng nhập ngay bây giờ không?';
+                    if (confirm(alertMsg)) {
+                        window.location.href = redirectUrl;
+                    }
+                    return;
+                }
+                const cart = await response.json();
+                renderCartUI(cart);
+                new bootstrap.Offcanvas(document.getElementById('miniCartDrawer')).show();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function updateCartItem(medicineId, unitId, newQty) {
+            try {
+                const response = await fetch('/Home/UpdateCartQuantity', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineId, unitId, quantity: newQty })
+                });
+                if (response.ok) renderCartUI(await response.json());
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function removeCartItem(medicineId, unitId) {
+            try {
+                const response = await fetch('/Home/RemoveFromCart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineId, unitId })
+                });
+                if (response.ok) renderCartUI(await response.json());
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function previewRxImage(input) {
+            const preview = document.getElementById('rxFilePreview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                preview.src = '';
+                preview.classList.add('d-none');
+            }
+        }
+
+        async function handleRxSubmit() {
+            const name = document.getElementById('rxPatientName').value.trim();
+            const phone = document.getElementById('rxPatientPhone').value.trim();
+            const diagnosis = document.getElementById('rxDiagnosis')?.value.trim() || '';
+            const notes = document.getElementById('rxNotes').value.trim();
+            const fileInput = document.getElementById('rxPrescriptionFile');
+            const alertBox = document.getElementById('rxUploadAlert');
+            const submitBtn = document.getElementById('rxSubmitBtn');
+
+            if (!name || !phone) {
+                alert('Vui lòng điền họ tên và số điện thoại liên hệ.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('PatientName', name);
+            formData.append('PatientPhone', phone);
+            formData.append('DoctorDiagnosis', diagnosis);
+            formData.append('HealthNotes', notes);
+
+            if (fileInput.files && fileInput.files[0]) {
+                formData.append('PrescriptionFile', fileInput.files[0]);
+            }
+
+            const tokenInput = document.querySelector('#rxPrescriptionForm input[name="__RequestVerificationToken"]');
+            if (tokenInput) {
+                formData.append('__RequestVerificationToken', tokenInput.value);
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Đang chuyển toa thuốc đến Dược sĩ...';
+
+            try {
+                const res = await fetch('/Prescription/Upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alertBox.className = 'alert alert-success rounded-3 small mb-3';
+                    alertBox.innerHTML = `
+                        <div class="fw-bold fs-6 mb-1"><i class="bi bi-check-circle-fill me-1"></i>Gửi Toa Thuốc Thành Công!</div>
+                        <div>Mã tiếp nhận: <strong class="font-monospace text-primary">${data.submissionCode}</strong></div>
+                        <div class="mt-2 text-muted">Dược sĩ OmniPharmacy đang thẩm định và liên hệ bạn trong ít phút.</div>
+                        <div class="mt-3">
+                            <a href="/Home/MyOrders" class="btn btn-sm btn-success rounded-pill fw-semibold">
+                                <i class="bi bi-receipt me-1"></i>Xem Tiến Độ Duyệt Toa
+                            </a>
+                        </div>
+                    `;
+                    alertBox.classList.remove('d-none');
+                    document.getElementById('rxPrescriptionForm').classList.add('d-none');
+                } else {
+                    alertBox.className = 'alert alert-danger rounded-3 small mb-3';
+                    alertBox.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i>${data.message || 'Lỗi gửi toa'}`;
+                    alertBox.classList.remove('d-none');
+                }
+            } catch (err) {
+                console.error(err);
+                alertBox.className = 'alert alert-danger rounded-3 small mb-3';
+                alertBox.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i>Lỗi kết nối: ${err}`;
+                alertBox.classList.remove('d-none');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-send-check me-1"></i>Gửi Toa Thuốc Cho Dược Sĩ Ngay';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', refreshMiniCart);
+    
+        async function checkMiniCartInteractions(items) {
+            const alertBox = document.getElementById('miniCartInteractionAlert');
+            if (!alertBox) return;
+
+            if (!items || items.length < 2) {
+                alertBox.className = 'px-3 pt-2 d-none';
+                alertBox.innerHTML = '';
+                return;
+            }
+
+            const medIds = [...new Set(items.map(i => i.medicineId))];
+            try {
+                const res = await fetch('/api/interactions/check', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineIds: medIds })
+                });
+                const data = await res.json();
+                if (data.hasInteractions) {
+                    const isContra = data.hasContraindications;
+                    alertBox.className = 'px-3 pt-2';
+                    alertBox.innerHTML = `
+                        <div class="p-2 rounded-3 small ${isContra ? 'bg-danger text-white' : 'bg-warning-subtle text-dark border border-warning'}">
+                            <div class="fw-bold d-flex align-items-center gap-1">
+                                <i class="bi ${isContra ? 'bi-slash-circle-fill' : 'bi-exclamation-triangle-fill text-warning'}"></i>
+                                <span>${isContra ? 'CẢNH BÁO: Thuốc kỵ nhau cấm dùng!' : 'Lưu ý: Có tương tác dược lý giữa các thuốc'}</span>
+                            </div>
+                            <div class="fs-xs mt-1 opacity-90">Phát hiện ${data.totalInteractions} cặp tương tác. Vui lòng kiểm tra kỹ hoặc nhờ Dược sĩ tư vấn.</div>
+                            <a href="/Home/Cart" class="btn btn-sm ${isContra ? 'btn-light text-danger' : 'btn-warning'} w-100 py-1 mt-2 fw-bold fs-xs">
+                                <i class="bi bi-shield-exclamation me-1"></i>Xem Chi Tiết Tương Tác
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    alertBox.className = 'px-3 pt-2 d-none';
+                    alertBox.innerHTML = '';
+                }
+            } catch (e) {
+                console.error('Error checking interactions:', e);
+            }
+        }
+
+    </script>
+    
+    <script src="/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const u = document.getElementById('loginUsername');
+            const p = document.getElementById('loginPassword');
+            if (u && u.value && u.value.trim().length > 0) {
+                if (p) p.focus();
+            } else if (u) {
+                u.focus();
+            }
+        });
+    </script>
+
+</body>
+</html>

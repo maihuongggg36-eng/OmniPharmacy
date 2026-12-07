@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <rect width="320" height="240" rx="16" fill="#FEFCE8"/>
+  <rect x="45" y="32" width="230" height="155" rx="12" fill="#FFFFFF" stroke="#FDE047" stroke-width="2"/>
+  <rect x="45" y="32" width="230" height="38" rx="12" fill="#CA8A04"/>
+  <rect x="45" y="55" width="230" height="15" fill="#CA8A04"/>
+  <text x="62" y="58" fill="#FFFFFF" font-family="'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="bold">Berberin</text>
+  <rect x="195" y="40" width="65" height="22" rx="6" fill="#FEF9C3"/>
+  <text x="202" y="56" fill="#854D0E" font-family="Arial, sans-serif" font-size="13" font-weight="bold">100 mg</text>
+  <text x="62" y="95" fill="#854D0E" font-family="Arial, sans-serif" font-size="12" font-weight="bold">Thuá»‘c trá»‹ tiĂªu cháº£y &amp; lá»µ trá»±c trĂ¹ng</text>
+  <text x="62" y="118" fill="#1F2937" font-family="Arial, sans-serif" font-size="11">Chiáº¿t xuáº¥t tá»« tháº£o dÆ°á»£c tá»± nhiĂªn &bull; OPC</text>
+  <text x="62" y="138" fill="#6B7280" font-family="Arial, sans-serif" font-size="11">Há»™p 1 lá» 100 viĂªn bao Ä‘Æ°á»ng</text>
+  <rect x="45" y="180" width="230" height="7" rx="3" fill="#CA8A04"/>
+</svg>

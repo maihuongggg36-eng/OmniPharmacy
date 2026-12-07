@@ -1,0 +1,265 @@
+@using System.Text.Json
+@model OmniPharmacy.Web.Models.AdminSidebarViewModel
+
+<div class="py-2" id="adminSidebarContainer" data-sidebar-menu-id="@Model.SidebarMenuId">
+    @if (Model.IsSuperAdmin)
+    {
+        <div class="sidebar-superadmin-bar d-flex align-items-center justify-content-between gap-1 mx-3 mb-2 px-2 py-1 rounded-3">
+            <button type="button" id="sidebarEditToggleBtn" class="btn btn-xs btn-sidebar-tool" onclick="toggleSidebarEditMode()" title="Bật/tắt nút sửa & xóa trực tiếp trên Sidebar">
+                <i class="bi bi-pencil-square me-1"></i><span>Sửa menu</span>
+            </button>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" class="btn btn-xs btn-sidebar-tool-primary" onclick="openSidebarCreateModal('', false)" title="Thêm nhanh đầu mục menu mới">
+                    <i class="bi bi-plus-lg"></i> Thêm
+                </button>
+                <a asp-controller="MenuAdmin" asp-action="Index" class="btn btn-xs btn-sidebar-tool" title="Mở trang quản lý menu chi tiết">
+                    <i class="bi bi-sliders"></i>
+                </a>
+            </div>
+        </div>
+        <div id="sidebarMenuTokenHost" class="d-none">@Html.AntiForgeryToken()</div>
+    }
+
+    @foreach (var root in Model.Items)
+    {
+        if (root.HasChildren || root.Url == "#")
+        {
+            var groupJson = Model.IsSuperAdmin
+                ? JsonSerializer.Serialize(new
+                {
+                    id = root.Id,
+                    menuId = root.MenuId,
+                    parentId = root.ParentId,
+                    title = root.Title,
+                    url = root.Url,
+                    targetType = root.TargetType ?? "CUSTOM_URL",
+                    icon = root.Icon ?? "",
+                    badgeText = root.BadgeText ?? "",
+                    sortOrder = root.SortOrder,
+                    isActive = root.IsActive,
+                    requiredPermission = root.RequiredPermission ?? ""
+                })
+                : string.Empty;
+
+            <div class="sidebar-group-block" data-sidebar-group-id="@root.Id" data-group-title="@root.Title" data-group-sort="@root.SortOrder">
+                <div class="sidebar-heading sidebar-heading-wrap d-flex align-items-center justify-content-between gap-1">
+                    <span class="flex-grow-1">@root.Title</span>
+                    @if (Model.IsSuperAdmin)
+                    {
+                        <div class="sidebar-quick-actions sidebar-group-actions">
+                            <button type="button" class="sidebar-qa-btn qa-add"
+                                    onclick="openSidebarCreateModal('@root.Id', false)"
+                                    title="Thêm mục vào nhóm '@root.Title'">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                            <button type="button" class="sidebar-qa-btn qa-edit"
+                                    data-item="@groupJson"
+                                    onclick="openSidebarEditModal(this, event)"
+                                    title="Sửa nhóm '@root.Title'">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="sidebar-qa-btn qa-delete"
+                                    data-id="@root.Id"
+                                    data-title="@root.Title"
+                                    data-children="@root.Children.Count"
+                                    data-url="@root.Url"
+                                    onclick="deleteSidebarMenuItem(this, event)"
+                                    title="Xóa nhóm '@root.Title'">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    }
+                </div>
+                @if (root.HasChildren)
+                {
+                    <ul class="nav flex-column mb-1">
+                        @foreach (var item in root.Children)
+                        {
+                            var isActive = Model.ActiveItemId == item.Id || item.Children.Any(c => c.Id == Model.ActiveItemId);
+                            var iconClass = string.IsNullOrWhiteSpace(item.Icon) ? "bi-dot" : item.Icon;
+                            var itemJson = Model.IsSuperAdmin
+                                ? JsonSerializer.Serialize(new
+                                {
+                                    id = item.Id,
+                                    menuId = item.MenuId,
+                                    parentId = item.ParentId,
+                                    title = item.Title,
+                                    url = item.Url,
+                                    targetType = item.TargetType ?? "CUSTOM_URL",
+                                    icon = item.Icon ?? "",
+                                    badgeText = item.BadgeText ?? "",
+                                    sortOrder = item.SortOrder,
+                                    isActive = item.IsActive,
+                                    requiredPermission = item.RequiredPermission ?? ""
+                                })
+                                : string.Empty;
+
+                            <li class="nav-item sidebar-item-wrap" data-sidebar-item-id="@item.Id">
+                                <div class="sidebar-item-row position-relative">
+                                    <a class="nav-link @(isActive ? "active" : "")" href="@item.Url">
+                                        <i class="bi @iconClass"></i>
+                                        <span class="flex-grow-1 text-truncate">@item.Title</span>
+                                        @if (!string.IsNullOrWhiteSpace(item.BadgeText))
+                                        {
+                                            var badgeStyle = item.BadgeText.Trim().ToUpperInvariant() switch
+                                            {
+                                                "LIVE" => "badge-live",
+                                                "AI" => "badge-ai",
+                                                _ => "badge-default"
+                                            };
+                                            <span class="sidebar-badge @badgeStyle ms-2">@item.BadgeText</span>
+                                        }
+                                    </a>
+                                    @if (Model.IsSuperAdmin)
+                                    {
+                                        <div class="sidebar-quick-actions">
+                                            <button type="button" class="sidebar-qa-btn qa-edit"
+                                                    data-item="@itemJson"
+                                                    onclick="openSidebarEditModal(this, event)"
+                                                    title="Sửa '@item.Title'">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button type="button" class="sidebar-qa-btn qa-delete"
+                                                    data-id="@item.Id"
+                                                    data-title="@item.Title"
+                                                    data-children="@item.Children.Count"
+                                                    data-url="@item.Url"
+                                                    onclick="deleteSidebarMenuItem(this, event)"
+                                                    title="Xóa '@item.Title'">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                                @if (item.HasChildren)
+                                {
+                                    <ul class="nav flex-column ms-3">
+                                        @foreach (var sub in item.Children)
+                                        {
+                                            var isSubActive = Model.ActiveItemId == sub.Id;
+                                            var subIcon = string.IsNullOrWhiteSpace(sub.Icon) ? "bi-dash" : sub.Icon;
+                                            var subJson = Model.IsSuperAdmin
+                                                ? JsonSerializer.Serialize(new
+                                                {
+                                                    id = sub.Id,
+                                                    menuId = sub.MenuId,
+                                                    parentId = sub.ParentId,
+                                                    title = sub.Title,
+                                                    url = sub.Url,
+                                                    targetType = sub.TargetType ?? "CUSTOM_URL",
+                                                    icon = sub.Icon ?? "",
+                                                    badgeText = sub.BadgeText ?? "",
+                                                    sortOrder = sub.SortOrder,
+                                                    isActive = sub.IsActive,
+                                                    requiredPermission = sub.RequiredPermission ?? ""
+                                                })
+                                                : string.Empty;
+
+                                            <li class="nav-item sidebar-item-wrap" data-sidebar-item-id="@sub.Id">
+                                                <div class="sidebar-item-row position-relative">
+                                                    <a class="nav-link py-1 small @(isSubActive ? "active" : "")" href="@sub.Url">
+                                                        <i class="bi @subIcon"></i>
+                                                        <span class="flex-grow-1 text-truncate">@sub.Title</span>
+                                                        @if (!string.IsNullOrWhiteSpace(sub.BadgeText))
+                                                        {
+                                                            <span class="sidebar-badge badge-default ms-1">@sub.BadgeText</span>
+                                                        }
+                                                    </a>
+                                                    @if (Model.IsSuperAdmin)
+                                                    {
+                                                        <div class="sidebar-quick-actions">
+                                                            <button type="button" class="sidebar-qa-btn qa-edit"
+                                                                    data-item="@subJson"
+                                                                    onclick="openSidebarEditModal(this, event)"
+                                                                    title="Sửa '@sub.Title'">
+                                                                <i class="bi bi-pencil"></i>
+                                                            </button>
+                                                            <button type="button" class="sidebar-qa-btn qa-delete"
+                                                                    data-id="@sub.Id"
+                                                                    data-title="@sub.Title"
+                                                                    data-children="0"
+                                                                    data-url="@sub.Url"
+                                                                    onclick="deleteSidebarMenuItem(this, event)"
+                                                                    title="Xóa '@sub.Title'">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+        else
+        {
+            var isRootActive = Model.ActiveItemId == root.Id;
+            var rootIcon = string.IsNullOrWhiteSpace(root.Icon) ? "bi-circle text-info" : root.Icon;
+            var rootJson = Model.IsSuperAdmin
+                ? JsonSerializer.Serialize(new
+                {
+                    id = root.Id,
+                    menuId = root.MenuId,
+                    parentId = root.ParentId,
+                    title = root.Title,
+                    url = root.Url,
+                    targetType = root.TargetType ?? "CUSTOM_URL",
+                    icon = root.Icon ?? "",
+                    badgeText = root.BadgeText ?? "",
+                    sortOrder = root.SortOrder,
+                    isActive = root.IsActive,
+                    requiredPermission = root.RequiredPermission ?? ""
+                })
+                : string.Empty;
+
+            <ul class="nav flex-column mb-1">
+                <li class="nav-item sidebar-item-wrap" data-sidebar-item-id="@root.Id">
+                    <div class="sidebar-item-row position-relative">
+                        <a class="nav-link @(isRootActive ? "active" : "")" href="@root.Url">
+                            <i class="bi @rootIcon"></i>
+                            <span class="flex-grow-1 text-truncate">@root.Title</span>
+                            @if (!string.IsNullOrWhiteSpace(root.BadgeText))
+                            {
+                                <span class="sidebar-badge badge-default ms-2">@root.BadgeText</span>
+                            }
+                        </a>
+                        @if (Model.IsSuperAdmin)
+                        {
+                            <div class="sidebar-quick-actions">
+                                <button type="button" class="sidebar-qa-btn qa-edit"
+                                        data-item="@rootJson"
+                                        onclick="openSidebarEditModal(this, event)"
+                                        title="Sửa '@root.Title'">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="sidebar-qa-btn qa-delete"
+                                        data-id="@root.Id"
+                                        data-title="@root.Title"
+                                        data-children="0"
+                                        data-url="@root.Url"
+                                        onclick="deleteSidebarMenuItem(this, event)"
+                                        title="Xóa '@root.Title'">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </li>
+            </ul>
+        }
+    }
+
+    @if (Model.IsSuperAdmin)
+    {
+        <div class="px-3 pt-2 pb-3">
+            <button type="button" class="btn btn-sm btn-cake-outline w-100 rounded-pill py-1" onclick="openSidebarCreateModal('', true)">
+                <i class="bi bi-folder-plus me-1"></i>Thêm nhóm menu mới
+            </button>
+        </div>
+    }
+</div>

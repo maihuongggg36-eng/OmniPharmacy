@@ -1,0 +1,196 @@
+@model OmniPharmacy.Application.DTOs.WarehouseReceiptListViewModel
+@{
+    ViewData["Title"] = "Danh sách phiếu nhập kho";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1 text-dark fw-bold"><i class="bi bi-journal-arrow-down me-2 text-primary"></i>Quản lý nhập kho (Warehouse Receipts)</h4>
+        <p class="text-muted small mb-0">Theo dõi lịch sử nhập hàng từ các nhà cung cấp, kiểm tra giá vốn và lô sản xuất</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="CreateReceipt" class="btn btn-primary shadow-sm">
+            <i class="bi bi-plus-circle me-1"></i>Tạo phiếu nhập mới
+        </a>
+    </div>
+</div>
+
+<!-- Bộ lọc tìm kiếm phiếu nhập -->
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Receipts">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                        <input type="text" name="searchTerm" class="form-control border-start-0" 
+                               placeholder="Tìm mã phiếu (PN-...)" 
+                               value="@Model.SearchTerm" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select name="supplierId" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Tất cả nhà cung cấp --</option>
+                        @foreach (var s in Model.Suppliers)
+                        {
+                            <option value="@s.Id" selected="@(Model.SupplierId == s.Id)">@s.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="fromDate" class="form-control" title="Từ ngày" 
+                           value="@(Model.FromDate.HasValue ? Model.FromDate.Value.ToString("yyyy-MM-dd") : "")" />
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="toDate" class="form-control" title="Đến ngày" 
+                           value="@(Model.ToDate.HasValue ? Model.ToDate.Value.ToString("yyyy-MM-dd") : "")" />
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-primary flex-fill">
+                        <i class="bi bi-funnel me-1"></i>Lọc
+                    </button>
+                    <a asp-action="Receipts" class="btn btn-outline-secondary" title="Đặt lại">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bảng danh sách phiếu nhập -->
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3" style="width: 150px;">Mã phiếu</th>
+                        <th style="width: 140px;">Ngày nhập</th>
+                        <th style="min-width: 220px;">Nhà cung cấp</th>
+                        <th style="min-width: 140px;">Người lập phiếu</th>
+                        <th class="text-center" style="width: 100px;">Số mặt hàng</th>
+                        <th class="text-end" style="width: 150px;">Tổng tiền (VNĐ)</th>
+                        <th class="text-center" style="width: 120px;">Trạng thái</th>
+                        <th class="text-center pe-3" style="width: 110px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                                Chưa có phiếu nhập kho nào phù hợp
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="ps-3">
+                                    <a asp-action="ReceiptDetails" asp-route-id="@item.Id" class="fw-bold font-monospace text-primary text-decoration-none">
+                                        @item.ReceiptCode
+                                    </a>
+                                </td>
+                                <td>
+                                    <small class="text-dark font-monospace">@item.ReceiptDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                                </td>
+                                <td>
+                                    @if (item.ReceiptType == "IN_HOUSE_BAKE")
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle me-1">Bánh tự làm</span>
+                                    }
+                                    <span class="fw-semibold text-dark">@item.SupplierName</span>
+                                    @if (!string.IsNullOrEmpty(item.Note))
+                                    {
+                                        <small class="text-muted d-block text-truncate" style="max-width: 220px;">@item.Note</small>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-secondary border">@(string.IsNullOrWhiteSpace(item.ImporterName) ? item.CreatorName : item.ImporterName)</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                        @item.ItemsCount SP
+                                    </span>
+                                </td>
+                                <td class="text-end fw-bold text-success font-monospace">
+                                    @item.TotalAmount.ToString("N0") đ
+                                </td>
+                                <td class="text-center">
+                                    @if (item.Status == "COMPLETED")
+                                    {
+                                        <span class="badge bg-success">Đã nhập kho</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@item.Status</span>
+                                    }
+                                </td>
+                                <td class="text-center pe-3">
+                                    <a asp-action="ReceiptDetails" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info" title="Xem chi tiết & In phiếu">
+                                        <i class="bi bi-printer me-1"></i>Xem & In
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Phân trang -->
+    @if (Model.TotalPages > 1)
+    {
+        <div class="card-footer bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <span class="text-muted small">
+                Trang @Model.PageNumber / @Model.TotalPages (Tổng số @Model.TotalCount phiếu nhập)
+            </span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                        <a class="page-link" asp-action="Receipts" 
+                           asp-route-page="@(Model.PageNumber - 1)" 
+                           asp-route-searchTerm="@Model.SearchTerm" 
+                           asp-route-supplierId="@Model.SupplierId" 
+                           asp-route-fromDate="@(Model.FromDate.HasValue ? Model.FromDate.Value.ToString("yyyy-MM-dd") : "")"
+                           asp-route-toDate="@(Model.ToDate.HasValue ? Model.ToDate.Value.ToString("yyyy-MM-dd") : "")"
+                           asp-route-status="@Model.Status">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    @for (int p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.PageNumber ? "active" : "")">
+                            <a class="page-link" asp-action="Receipts" 
+                               asp-route-page="@p" 
+                               asp-route-searchTerm="@Model.SearchTerm" 
+                               asp-route-supplierId="@Model.SupplierId" 
+                               asp-route-fromDate="@(Model.FromDate.HasValue ? Model.FromDate.Value.ToString("yyyy-MM-dd") : "")"
+                               asp-route-toDate="@(Model.ToDate.HasValue ? Model.ToDate.Value.ToString("yyyy-MM-dd") : "")"
+                               asp-route-status="@Model.Status">
+                                @p
+                            </a>
+                        </li>
+                    }
+                    <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                        <a class="page-link" asp-action="Receipts" 
+                           asp-route-page="@(Model.PageNumber + 1)" 
+                           asp-route-searchTerm="@Model.SearchTerm" 
+                           asp-route-supplierId="@Model.SupplierId" 
+                           asp-route-fromDate="@(Model.FromDate.HasValue ? Model.FromDate.Value.ToString("yyyy-MM-dd") : "")"
+                           asp-route-toDate="@(Model.ToDate.HasValue ? Model.ToDate.Value.ToString("yyyy-MM-dd") : "")"
+                           asp-route-status="@Model.Status">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

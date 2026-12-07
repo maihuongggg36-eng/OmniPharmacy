@@ -1,0 +1,11 @@
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\bin\Release\net8.0\OmniPharmacy.Domain.deps.json
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\bin\Release\net8.0\OmniPharmacy.Domain.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\bin\Release\net8.0\OmniPharmacy.Domain.pdb
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Release\net8.0\OmniPharmacy.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Release\net8.0\OmniPharmacy.Domain.AssemblyInfoInputs.cache
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Release\net8.0\OmniPharmacy.Domain.AssemblyInfo.cs
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Release\net8.0\OmniPharmacy.Domain.csproj.CoreCompileInputs.cache
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Release\net8.0\OmniPharmacy.Domain.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Release\net8.0\refint\OmniPharmacy.Domain.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Release\net8.0\OmniPharmacy.Domain.pdb
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Domain\obj\Release\net8.0\ref\OmniPharmacy.Domain.dll

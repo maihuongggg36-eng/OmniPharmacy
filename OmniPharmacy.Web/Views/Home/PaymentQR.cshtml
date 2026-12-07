@@ -1,0 +1,311 @@
+@model OmniPharmacy.Domain.Entities.Order
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = "Thanh Toán VietQR - Đơn Hàng " + Model.OrderCode;
+    var qrUrl = $"https://img.vietqr.io/image/MB-0957586241-compact2.png?amount={Model.FinalAmount:0}&addInfo=HUONGCAKE%20{Model.OrderCode}&accountName=TIEM%20BANH%20HUONG%20CAKE";
+}
+
+<section class="py-4 py-lg-5 cake-flow-section">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3 cake-breadcrumb">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/Home/MyOrders">Đơn hàng của tôi</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Thanh toán VietQR</li>
+            </ol>
+        </nav>
+
+        <!-- Thanh tiến trình 3 bước -->
+        <div class="cake-stepper mb-4 reveal-on-scroll">
+            <div class="cake-step-item is-done">
+                <span class="cake-step-dot"><i class="bi bi-check-lg"></i></span>
+                <span class="text-truncate">Giỏ bánh</span>
+            </div>
+            <div class="cake-step-line is-done"></div>
+            <div class="cake-step-item is-done">
+                <span class="cake-step-dot"><i class="bi bi-check-lg"></i></span>
+                <span class="text-truncate">Xác nhận đơn</span>
+            </div>
+            <div class="cake-step-line is-done"></div>
+            <div class="cake-step-item is-active">
+                <span class="cake-step-dot">3</span>
+                <span class="text-truncate">Thanh toán VietQR</span>
+            </div>
+        </div>
+
+        @Html.AntiForgeryToken()
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <!-- KHỐI CHÍNH: FORM QUÉT MÃ QR & TRẠNG THÁI CHỜ -->
+                <div class="cake-flow-card overflow-hidden position-relative reveal-on-scroll" id="mainPaymentCard">
+                    <!-- HEADER -->
+                    <div class="p-4 border-bottom border-cake text-center" style="background: linear-gradient(135deg, #F0859B 0%, #E87A90 100%);">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-white rounded-pill px-3 py-1 mb-2 shadow-sm">
+                            <span class="fw-bold small text-cake-primary"><i class="bi bi-qr-code-scan me-1"></i>Cổng Thanh Toán VietQR Chuẩn Quốc Gia</span>
+                        </div>
+                        <h3 class="cake-editorial-title text-white mb-1">Quét Mã QR Chuyển Khoản Thanh Toán</h3>
+                        <p class="text-white text-opacity-90 small mb-0">Mã đơn hàng: <strong class="text-white font-monospace">@Model.OrderCode</strong> | Tiệm Bánh Hương Cake</p>
+                    </div>
+
+                    <!-- THÀNH PHẦN 1: FORM MÃ QR & THÔNG TIN CHUYỂN KHOẢN -->
+                    <div class="card-body p-4 p-md-5" id="qrBodySection">
+                        <div class="row g-4 align-items-center">
+                            <!-- Cột trái: Mã QR động -->
+                            <div class="col-md-5 text-center border-end-md border-cake">
+                                <div class="p-3 bg-white rounded-4 d-inline-block border border-cake shadow-sm position-relative text-center" style="width: 100%; max-width: 280px; min-height: 280px;">
+                                    <img id="vietQrMainImg"
+                                         src="https://img.vietqr.io/image/MB-0957586241-compact2.svg?amount=@((long)Model.FinalAmount)&addInfo=@Uri.EscapeDataString($"HUONGCAKE {Model.OrderCode}")&accountName=TIEM%20BANH%20HUONG%20CAKE"
+                                         alt="VietQR Hương Cake"
+                                         class="img-fluid rounded-3"
+                                         style="max-width: 240px; height: auto;"
+                                         onload="onQrImgLoaded()"
+                                         onerror="onQrImgFailed()" />
+                                    <div id="qrFallbackSvg" class="d-none"></div>
+
+                                    <!-- BADGE SỐ TIỀN CẦN TRẢ NỔI BẬT HỒNG PHẤN -->
+                                    <div class="mt-2 py-1 px-3 badge badge-cake font-monospace small d-inline-flex align-items-center gap-1 shadow-xs">
+                                        <i class="bi bi-tag-fill"></i>Số tiền: @Model.FinalAmount.ToString("N0") đ
+                                    </div>
+
+                                    <div class="small text-muted mt-2 fw-semibold">
+                                        <i class="bi bi-shield-check text-cake-primary me-1"></i>Quét bằng App Ngân Hàng bất kỳ
+                                    </div>
+                                </div>
+                                <div class="mt-3 d-flex flex-wrap justify-content-center gap-1">
+                                    <span class="badge badge-cake-outline">MB Bank</span>
+                                    <span class="badge badge-cake-outline">Vietcombank</span>
+                                    <span class="badge badge-cake-outline">BIDV</span>
+                                    <span class="badge badge-cake-outline">Techcombank</span>
+                                    <span class="badge badge-cake-outline">MoMo</span>
+                                </div>
+                            </div>
+
+                            <!-- Cột phải: Thông tin chuyển khoản & Nút thao tác -->
+                            <div class="col-md-7">
+                                <h5 class="cake-editorial-title fs-5 mb-3">
+                                    <i class="bi bi-info-circle text-cake-primary me-2"></i>Thông Tin Chuyển Khoản Chính Xác
+                                </h5>
+
+                                <div class="list-group list-group-flush mb-4 rounded-4 border border-cake overflow-hidden">
+                                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3">
+                                        <span class="text-muted small">Ngân hàng thụ hưởng</span>
+                                        <strong style="color: var(--cake-espresso);">MB Bank (Ngân Hàng Quân Đội)</strong>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3" style="background-color: var(--cake-pink-canvas);">
+                                        <span class="text-muted small">Số tài khoản</span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <strong class="text-cake-primary font-monospace fs-6" id="accNumber">0957586241</strong>
+                                            <button type="button" class="btn btn-sm btn-outline-cake py-0 px-2 rounded-pill" onclick="copyText('accNumber', this)" title="Sao chép số tài khoản">
+                                                <i class="bi bi-copy"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3">
+                                        <span class="text-muted small">Chủ tài khoản</span>
+                                        <strong class="text-uppercase" style="color: var(--cake-espresso);">TIEM BANH HUONG CAKE</strong>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3" style="background-color: var(--cake-pink-canvas);">
+                                        <span class="text-muted small">Số tiền cần thanh toán</span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <strong class="text-cake-primary fs-5 fw-bold" id="payAmount">@Model.FinalAmount.ToString("N0") đ</strong>
+                                            <button type="button" class="btn btn-sm btn-outline-cake py-0 px-2 rounded-pill" onclick="copyRaw('@Model.FinalAmount.ToString("0")', this)" title="Sao chép số tiền">
+                                                <i class="bi bi-copy"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3">
+                                        <span class="text-muted small">Nội dung chuyển khoản</span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <strong class="font-monospace" style="color: var(--cake-espresso);" id="transferMemo">HUONGCAKE @Model.OrderCode</strong>
+                                            <button type="button" class="btn btn-sm btn-outline-cake py-0 px-2 rounded-pill" onclick="copyText('transferMemo', this)" title="Sao chép nội dung">
+                                                <i class="bi bi-copy"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="cake-notice-soft small p-3 mb-4">
+                                    <i class="bi bi-lightbulb-fill text-cake-primary me-1"></i>
+                                    <strong>Hướng dẫn:</strong> Quét mã QR trên bằng App ngân hàng. Sau khi chuyển tiền xong, bạn hãy bấm nút <strong>"Tôi Đã Chuyển Khoản Xong"</strong> bên dưới. Màn hình sẽ tự động kết nối và chuyển sang <strong>Hóa đơn mua bánh</strong> ngay khi Tiệm bánh xác nhận nhận tiền.
+                                </div>
+
+                                <div class="d-flex flex-column gap-2" id="actionBtnArea">
+                                    <button type="button"
+                                            id="btnConfirmTransfer"
+                                            class="btn btn-cake-primary py-3 fw-bold rounded-pill"
+                                            onclick="handleCustomerNotifiedTransfer()">
+                                        <i class="bi bi-check2-circle me-1"></i>Tôi Đã Chuyển Khoản Xong
+                                    </button>
+                                    <a href="/Home/MyOrders" class="btn btn-outline-cake py-2 rounded-pill fw-semibold">
+                                        <i class="bi bi-receipt me-1"></i>Xem Hóa Đơn Của Tôi
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- THÀNH PHẦN 2: TRẠNG THÁI ĐANG CHỜ THU NGÂN XÁC NHẬN NHẬN TIỀN -->
+                    <div class="card-body p-4 p-md-5 text-center d-none" id="waitingSection">
+                        <div class="my-4">
+                            <div class="spinner-grow text-cake-primary mb-3" style="width: 4rem; height: 4rem; color: #E87A90;" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <h4 class="cake-editorial-title mb-2">Đang Chờ Tiệm Bánh Xác Nhận Chuyển Khoản...</h4>
+                            <div class="badge cake-status-pending px-4 py-2 small mb-3">
+                                <i class="bi bi-clock-history me-1"></i>Đã gửi thông báo chuyển tiền tới Thu ngân Hương Cake
+                            </div>
+                            <p class="text-secondary small mx-auto mb-4" style="max-width: 520px;">
+                                Thu ngân tiệm bánh đang kiểm tra biến động số dư tài khoản ngân hàng. <br>
+                                Ngay khi Tiệm bánh bấm <strong>"Đã nhận tiền &amp; Giao Bánh"</strong>, màn hình này sẽ <strong>tự động chuyển</strong> đến <strong>Hóa đơn mua bánh điện tử</strong>.
+                            </p>
+                            <div class="cake-freeship-track mx-auto mb-4" style="max-width: 400px;">
+                                <div class="cake-freeship-bar" style="width: 100%;"></div>
+                            </div>
+                            <a href="/Home/OrderDetail/@Model.Id" class="btn btn-outline-cake rounded-pill px-4 py-2 small fw-semibold">
+                                <i class="bi bi-receipt me-1"></i>Vào trang xem hóa đơn ngay (không cần chờ)
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- THÀNH PHẦN 3: LỚP BÁO THÀNH CÔNG VÀ CHUYỂN HƯỚNG TỰ ĐỘNG -->
+                    <div class="card-body p-5 text-center d-none" id="successSection">
+                        <div class="my-4">
+                            <div class="mx-auto mb-3 rounded-circle d-inline-flex align-items-center justify-content-center pulse-pink-ring" style="width: 84px; height: 84px; background: linear-gradient(135deg, #F0859B 0%, #E87A90 100%); color: #fff;">
+                                <i class="bi bi-check-lg display-4"></i>
+                            </div>
+                            <h3 class="cake-editorial-title text-cake-primary mb-2">Thanh Toán Chuyển Khoản Thành Công!</h3>
+                            <p class="fs-6 mb-1" style="color: var(--cake-espresso);">
+                                Tiệm Bánh Hương Cake đã xác nhận nhận đủ <strong>@Model.FinalAmount.ToString("N0") đ</strong> và đang chuẩn bị bánh giao cho Shipper.
+                            </p>
+                            <p class="text-muted small mb-4">
+                                <i class="bi bi-hourglass-split me-1"></i>Đang chuyển hướng về Hóa đơn của bạn...
+                            </p>
+                            <a href="/Home/OrderDetail/@Model.Id" class="btn btn-cake-primary rounded-pill px-5 py-2 fw-bold">
+                                <i class="bi bi-receipt me-1"></i>Xem Hóa Đơn Ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/omni-qr.js"></script>
+    <script>
+        const orderId = '@Model.Id';
+        let pollTimer = null;
+        let isRedirecting = false;
+        let isQrLoaded = false;
+
+        function onQrImgLoaded() {
+            isQrLoaded = true;
+        }
+
+        function onQrImgFailed() {
+            if (isQrLoaded) return;
+            const img = document.getElementById('vietQrMainImg');
+            const fallback = document.getElementById('qrFallbackSvg');
+            if (img && fallback) {
+                img.classList.add('d-none');
+                fallback.classList.remove('d-none');
+                if (window.OmniQR) {
+                    const payload = OmniQR.buildVietQrPayload(@((long)Model.FinalAmount), 'HUONGCAKE @Model.OrderCode');
+                    fallback.innerHTML = OmniQR.generateSvg(payload, 240);
+                }
+            }
+        }
+
+        // Tự động kiểm tra sau 2 giây: Nếu ảnh không tải được do adblocker hoặc rớt mạng, chuyển sang vector SVG ngay
+        setTimeout(() => {
+            const img = document.getElementById('vietQrMainImg');
+            if (img && (!img.complete || img.naturalWidth === 0)) {
+                onQrImgFailed();
+            }
+        }, 2000);
+
+        // Bắt đầu lắng nghe trạng thái ngay khi mở trang
+        document.addEventListener('DOMContentLoaded', function () {
+            startPolling(2500);
+        });
+
+        // Khách bấm "Tôi Đã Chuyển Khoản Xong"
+        async function handleCustomerNotifiedTransfer() {
+            const btn = document.getElementById('btnConfirmTransfer');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang gửi thông báo...';
+
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                const formData = new FormData();
+                formData.append('orderId', orderId);
+                formData.append('__RequestVerificationToken', token);
+
+                await fetch('/Home/NotifyTransferred', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                document.getElementById('qrBodySection').classList.add('d-none');
+                document.getElementById('waitingSection').classList.remove('d-none');
+
+                clearInterval(pollTimer);
+                startPolling(1500);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('qrBodySection').classList.add('d-none');
+                document.getElementById('waitingSection').classList.remove('d-none');
+                clearInterval(pollTimer);
+                startPolling(1500);
+            }
+        }
+
+        // Vòng lặp kiểm tra tự động xem Tiệm bánh đã bấm "Đã nhận tiền & Giao Shipper" chưa
+        function startPolling(intervalMs) {
+            pollTimer = setInterval(async function () {
+                if (isRedirecting) return;
+                try {
+                    const response = await fetch('/Home/CheckPaymentStatus?orderId=' + orderId);
+                    if (!response.ok) return;
+                    const data = await response.json();
+
+                    if (data.isPaid || data.orderStatus === 'SHIPPING' || data.orderStatus === 'CUSTOMER_RECEIVED' || data.orderStatus === 'COMPLETED') {
+                        isRedirecting = true;
+                        clearInterval(pollTimer);
+
+                        document.getElementById('qrBodySection').classList.add('d-none');
+                        document.getElementById('waitingSection').classList.add('d-none');
+                        document.getElementById('successSection').classList.remove('d-none');
+
+                        setTimeout(function () {
+                            window.location.href = data.redirectUrl || ('/Home/OrderDetail/' + orderId);
+                        }, 1200);
+                    }
+                } catch (e) {
+                    console.log('Polling check error:', e);
+                }
+            }, intervalMs);
+        }
+
+        // Tiện ích sao chép thông tin
+        function copyText(elemId, btn) {
+            const text = document.getElementById(elemId).innerText.trim();
+            navigator.clipboard.writeText(text).then(() => {
+                showCopied(btn);
+            });
+        }
+        function copyRaw(val, btn) {
+            navigator.clipboard.writeText(val).then(() => {
+                showCopied(btn);
+            });
+        }
+        function showCopied(btn) {
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check text-cake-primary"></i>';
+            setTimeout(() => { btn.innerHTML = original; }, 1500);
+        }
+    </script>
+}

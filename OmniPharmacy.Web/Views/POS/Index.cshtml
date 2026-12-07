@@ -1,0 +1,1358 @@
+@{
+    ViewData["Title"] = "Quầy Thu Ngân Bán Bánh POS - Hương Cake";
+    Layout = "_AdminLayout";
+    var categories = ViewBag.Categories as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+}
+
+<div class="container-fluid px-2 px-md-3 py-2">
+    <!-- POS HEADER BAR -->
+    <div class="card border-0 shadow-sm rounded-4 mb-3 bg-white">
+        <div class="card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill fw-bold">
+                    <i class="bi bi-broadcast me-1"></i> POS ONLINE
+                </span>
+                <span class="text-secondary small d-none d-md-inline">
+                    <i class="bi bi-person-circle me-1"></i> Thu ngân: <strong class="text-dark">@ViewBag.CurrentUserName</strong>
+                </span>
+                <span class="text-secondary small d-none d-lg-inline">
+                    <i class="bi bi-clock me-1"></i> <span id="posLiveClock">--:--:--</span>
+                </span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="resetCart()">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Làm mới <kbd class="bg-light text-dark border ms-1">Esc</kbd>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="toggleFullscreen()">
+                    <i class="bi bi-arrows-fullscreen me-1"></i> Toàn màn hình
+                </button>
+                <a href="/Order" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                    <i class="bi bi-receipt me-1"></i> Quản lý đơn
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN POS WORKSPACE: 2 COLUMNS (60% - 40%) -->
+    <div class="row g-3">
+        <!-- LEFT COLUMN (60%): PRODUCT SEARCH & CART TABLE -->
+        <div class="col-lg-7 col-xl-7">
+            <div class="card border-0 shadow-sm rounded-4 h-100 d-flex flex-column bg-white">
+                <!-- SEARCH HEADER -->
+                <div class="card-header bg-transparent border-0 pt-3 pb-2 px-3">
+                    <div class="position-relative">
+                        <div class="input-group input-group-lg shadow-sm rounded-pill overflow-hidden border">
+                            <span class="input-group-text bg-white border-0 ps-3 text-primary">
+                                <i class="bi bi-search fs-5"></i>
+                            </span>
+                            <input type="text" id="medicineSearchInput" class="form-control border-0 shadow-none ps-2" 
+                                   placeholder="F2: Gõ tên bánh kem, hương vị, mã hoặc quét mã vạch Barcode..." 
+                                   autocomplete="off" />
+                            <button class="btn btn-white border-0 pe-3 text-muted" type="button" onclick="clearSearch()">
+                                <i class="bi bi-x-circle fs-5"></i>
+                            </button>
+                        </div>
+
+                        <!-- SEARCH RESULTS DROPDOWN -->
+                        <div id="searchResultsDropdown" class="dropdown-menu w-100 shadow-lg border-0 rounded-4 mt-2 p-2" 
+                             style="display: none; max-height: 420px; overflow-y: auto; z-index: 1050; position: absolute;">
+                            <!-- Dynamic search items will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- CATEGORY PILLS FILTER -->
+                    <div class="d-flex gap-2 overflow-auto py-2 mt-2 align-items-center" style="white-space: nowrap;" id="categoryPillsList">
+                        <button class="btn btn-sm btn-dark rounded-pill px-3 category-pill active" onclick="filterByCategory('', null, 0)">
+                            <i class="bi bi-grid me-1"></i> Tất cả
+                        </button>
+                        @foreach (var cat in categories)
+                        {
+                            var hasDisc = (cat.DiscountPercent != null && cat.DiscountPercent > 0);
+                            <button class="btn btn-sm @(hasDisc ? "btn-outline-danger fw-bold border-2 shadow-sm" : "btn-light border") rounded-pill px-3 category-pill" 
+                                    data-category-id="@cat.Id" 
+                                    data-category-name="@cat.Name" 
+                                    data-discount="@(cat.DiscountPercent ?? 0)"
+                                    onclick="filterByCategory('@cat.Name', '@cat.Id', @(cat.DiscountPercent ?? 0))"
+                                    title="@(hasDisc ? $"Đang ưu đãi giảm {cat.DiscountPercent}%" : cat.Name)">
+                                @if (hasDisc)
+                                {
+                                    <i class="bi bi-tag-fill me-1 text-danger"></i>
+                                }
+                                @cat.Name
+                                @if (hasDisc)
+                                {
+                                    <span class="badge bg-danger text-white rounded-pill ms-1">-@cat.DiscountPercent%</span>
+                                }
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- CART ITEMS TABLE (SCROLLABLE) -->
+                <div class="card-body p-0 flex-grow-1 overflow-auto" style="min-height: 400px; max-height: calc(100vh - 340px);">
+                    <div class="table-responsive h-100">
+                        <table class="table table-hover align-middle mb-0" id="cartTable">
+                            <thead class="table-light sticky-top text-secondary small text-uppercase">
+                                <tr>
+                                    <th class="ps-3" style="width: 40px;">#</th>
+                                    <th>Tên bánh &amp; Mã</th>
+                                    <th style="width: 130px;">Đơn vị</th>
+                                    <th style="width: 160px;">Lô (FEFO)</th>
+                                    <th style="width: 140px;" class="text-center">Số lượng</th>
+                                    <th style="width: 120px;" class="text-end">Đơn giá</th>
+                                    <th style="width: 130px;" class="text-end">Thành tiền</th>
+                                    <th style="width: 50px;" class="text-center pe-3"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cartTableBody">
+                                <!-- Empty Cart State -->
+                                <tr id="emptyCartRow">
+                                    <td colspan="8" class="text-center py-5 text-muted">
+                                        <div class="py-4">
+                                            <i class="bi bi-cart-x display-3 text-secondary opacity-50 mb-3 d-block"></i>
+                                            <h6 class="fw-semibold text-dark">Chưa có sản phẩm nào trong giỏ hàng</h6>
+                                            <p class="small text-muted mb-0">Nhấn phím <kbd class="bg-light text-dark border">F2</kbd> hoặc chọn danh mục để thêm bánh</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CART SUMMARY FOOTER -->
+                <div class="card-footer bg-light border-top py-2 px-3 d-flex justify-content-between align-items-center">
+                    <div class="small text-muted">
+                        Tổng số mặt hàng: <strong class="text-dark" id="totalItemsCount">0</strong> | 
+                        Tổng số lượng: <strong class="text-dark" id="totalUnitsCount">0</strong>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger border-0 rounded-pill px-3" onclick="resetCart()">
+                        <i class="bi bi-trash3 me-1"></i> Xóa hết giỏ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN (40%): CUSTOMER & CHECKOUT -->
+        <div class="col-lg-5 col-xl-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100 bg-white d-flex flex-column">
+                <!-- CUSTOMER SECTION -->
+                <div class="card-header bg-transparent border-bottom p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold text-dark fs-6">
+                            <i class="bi bi-person-badge text-primary me-2"></i>Thông Tin Khách Hàng
+                        </span>
+                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1 small">
+                            Tùy chọn
+                        </span>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input type="text" id="customerPhoneInput" class="form-control form-control-sm rounded-3" 
+                                   placeholder="Số điện thoại..." />
+                        </div>
+                        <div class="col-6">
+                            <input type="text" id="customerNameInput" class="form-control form-control-sm rounded-3" 
+                                   placeholder="Tên khách hàng..." />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAYMENT CALCULATIONS -->
+                <div class="card-body p-3 flex-grow-1 overflow-auto">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Tổng tiền hàng (gốc):</span>
+                        <span class="fw-semibold text-dark fs-6" id="totalMerchandiseDisplay">0 đ</span>
+                    </div>
+
+                    <!-- DÒNG ƯU ĐÃI GIẢM GIÁ DANH MỤC (TỰ ĐỘNG THEO DANH MỤC NHƯ BÁN ONLINE) -->
+                    <div class="d-flex justify-content-between align-items-center mb-2 text-danger fw-bold" id="autoDiscountRow" style="display: none;">
+                        <span><i class="bi bi-tag-fill me-1"></i>Ưu đãi giảm giá (Danh mục):</span>
+                        <span class="fs-6" id="autoDiscountDisplay">-0 đ</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Chiết khấu thêm:</span>
+                        <div class="input-group input-group-sm w-50">
+                            <input type="number" id="discountInput" class="form-control text-end rounded-start-3" 
+                                   value="0" min="0" step="1000" oninput="calculateTotals()" />
+                            <span class="input-group-text rounded-end-3">đ</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted">Phí giao hàng:</span>
+                        <div class="input-group input-group-sm w-50">
+                            <input type="number" id="shippingFeeInput" class="form-control text-end rounded-start-3" 
+                                   value="0" min="0" step="1000" oninput="calculateTotals()" />
+                            <span class="input-group-text rounded-end-3">đ</span>
+                        </div>
+                    </div>
+
+                    <hr class="my-2 border-secondary opacity-25">
+
+                    <!-- FINAL AMOUNT (BIG CALLOUT) -->
+                    <div class="bg-success-subtle p-3 rounded-4 border border-success border-opacity-25 mb-3 text-center">
+                        <div class="text-success small fw-bold text-uppercase mb-1">Khách cần thanh toán</div>
+                        <div class="display-6 fw-bold text-success" id="finalAmountDisplay">0 đ</div>
+                    </div>
+
+                    <!-- PAYMENT METHODS TABS -->
+                    <label class="form-label small fw-bold text-secondary mb-2">Phương Thức Thanh Toán</label>
+                    <div class="btn-group w-100 mb-3" role="group">
+                        <input type="radio" class="btn-check" name="paymentMethodRadio" id="payMethodCash" value="CASH" checked onchange="onPaymentMethodChange()">
+                        <label class="btn btn-outline-primary py-2 rounded-start-3" for="payMethodCash">
+                            <i class="bi bi-cash-stack d-block fs-5"></i> Tiền mặt
+                        </label>
+
+                        <input type="radio" class="btn-check" name="paymentMethodRadio" id="payMethodBank" value="BANK_TRANSFER" onchange="onPaymentMethodChange()">
+                        <label class="btn btn-outline-primary py-2" for="payMethodBank" onclick="handleBankTransferTabClick()">
+                            <i class="bi bi-qr-code d-block fs-5"></i> Chuyển khoản
+                        </label>
+
+                        <input type="radio" class="btn-check" name="paymentMethodRadio" id="payMethodWallet" value="E_WALLET" onchange="onPaymentMethodChange()">
+                        <label class="btn btn-outline-primary py-2 rounded-end-3" for="payMethodWallet">
+                            <i class="bi bi-wallet2 d-block fs-5"></i> Ví điện tử
+                        </label>
+                    </div>
+
+                    <!-- CASH PAYMENT DETAILS -->
+                    <div id="cashPaymentDetails" class="bg-light p-3 rounded-3 mb-3 border">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-semibold text-dark">Tiền khách đưa:</span>
+                            <div class="input-group input-group-sm w-50">
+                                <input type="number" id="amountPaidInput" class="form-control text-end fw-bold text-primary" 
+                                       value="0" min="0" step="10000" oninput="calculateChange()" />
+                                <span class="input-group-text">đ</span>
+                            </div>
+                        </div>
+
+                        <!-- QUICK CASH SHORTCUTS -->
+                        <div class="d-flex flex-wrap gap-1 mb-2 justify-content-end">
+                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="setExactCash()">Đủ tiền</button>
+                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="addCash(50000)">+50k</button>
+                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="addCash(100000)">+100k</button>
+                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="addCash(200000)">+200k</button>
+                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2" onclick="addCash(500000)">+500k</button>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <span class="small text-muted">Tiền thối lại khách:</span>
+                            <span class="fw-bold text-danger fs-6" id="changeAmountDisplay">0 đ</span>
+                        </div>
+                    </div>
+
+                    <!-- BANK TRANSFER INFO (HIDDEN INITIALLY) -->
+                    <div id="bankPaymentDetails" class="bg-white p-3 rounded-4 mb-3 border border-success-subtle shadow-sm text-center" style="display: none;">
+                        <div class="d-flex align-items-center justify-content-between pb-2 mb-2 border-bottom">
+                            <span class="badge bg-primary px-2 py-1 fw-bold">MB BANK</span>
+                            <span class="fw-bold text-dark small"><i class="bi bi-qr-code-scan text-success me-1"></i>VietQR Quầy Thu Ngân</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">Napas 247</span>
+                        </div>
+                        <div id="posQrHolder" class="p-2 bg-white rounded-3 border d-inline-block shadow-sm mb-2" style="min-width: 170px; min-height: 170px; cursor: pointer;" onclick="openBankQrModal()" title="Bấm để phóng to mã QR cho khách quét">
+                            <!-- QR SVG dynamically rendered -->
+                        </div>
+                        <div class="mb-2">
+                            <span class="small text-muted d-block">Số tiền khách cần chuyển:</span>
+                            <div class="badge bg-success text-white fs-5 w-100 py-2 rounded-3 fw-bold font-monospace shadow-xs" id="posQrAmountBadge">0 đ</div>
+                        </div>
+                        <div class="small text-muted text-start bg-light p-2 rounded-3 border mb-2">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>STK MB:</span>
+                                <strong class="text-dark font-monospace">0957586241</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Chủ TK:</span>
+                                <strong class="text-dark">TIEM BANH HUONG CAKE</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Cú pháp:</span>
+                                <strong class="text-success font-monospace">HUONG CAKE POS</strong>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-cake-outline w-100 rounded-pill py-1" onclick="openBankQrModal()">
+                            <i class="bi bi-arrows-fullscreen me-1"></i>Phóng to màn hình QR cho khách quét
+                        </button>
+                    </div>
+
+                    <!-- E-WALLET INFO (HIDDEN INITIALLY) -->
+                    <div id="walletPaymentDetails" class="bg-light p-3 rounded-3 mb-3 border text-center" style="display: none;">
+                        <i class="bi bi-phone display-6 text-warning mb-2 d-block"></i>
+                        <div class="fw-bold text-dark">Thanh toán qua Ví MoMo / VNPay</div>
+                        <div class="small text-muted">Quét mã QR tại máy POS quầy thu ngân</div>
+                    </div>
+
+                    <!-- ORDER NOTE -->
+                    <div class="mb-3">
+                        <input type="text" id="orderNoteInput" class="form-control form-control-sm rounded-3" 
+                               placeholder="Ghi chú đơn hàng (nếu có)..." />
+                    </div>
+                </div>
+
+                <!-- CHECKOUT BUTTON -->
+                <div class="card-footer bg-white border-top p-3">
+                    <button type="button" id="btnSubmitOrder" class="btn btn-success btn-lg w-100 rounded-pill py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2" 
+                            onclick="submitOrder()">
+                        <i class="bi bi-check2-circle fs-4"></i>
+                        <span class="fs-5">HOÀN TẤT ĐƠN HÀNG</span>
+                        <kbd class="bg-dark text-white border-0 ms-2">F9</kbd>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: KỆ BÁNH THEO DANH MỤC (QUICK SHELF PICKER) -->
+<div class="modal fade" id="categoryShelfModal" tabindex="-1" aria-labelledby="categoryShelfModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header py-3 px-4 border-bottom bg-light">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="avatar bg-success text-white rounded-3 p-2 d-inline-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+                        <i class="bi bi-cake2 fs-5"></i>
+                    </span>
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark mb-0" id="categoryShelfModalLabel">
+                            Danh Sách Bánh Thuộc Nhóm
+                        </h5>
+                        <div class="small text-muted" id="categoryShelfModalSub">Chọn loại bánh cần bán để đưa vào hóa đơn</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-danger fs-6 px-3 py-2 rounded-pill fw-bold d-none" id="categoryShelfDiscountBadge">
+                        <i class="bi bi-tag-fill me-1"></i>ĐANG GIẢM 20%
+                    </span>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <div class="row g-3" id="categoryShelfCardsContainer">
+                    <!-- Cards will be populated dynamically via JavaScript -->
+                </div>
+            </div>
+            <div class="modal-footer py-2 px-4 border-top bg-white d-flex justify-content-between align-items-center">
+                <div class="small text-muted">
+                    <i class="bi bi-info-circle me-1 text-success"></i>Bấm vào thẻ bánh để tự động đưa vào bill và áp dụng ưu đãi giảm giá (nếu có).
+                </div>
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: VIETQR CHUYỂN KHOẢN CHO KHÁCH QUÉT -->
+<div class="modal fade" id="bankQrPaymentModal" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+            <div class="modal-header border-bottom px-4 py-3" style="background: #FFF5F7;">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                        <i class="bi bi-qr-code-scan"></i>
+                    </span>
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark mb-0">Quét Mã VietQR Chuyển Khoản</h5>
+                        <div class="small text-muted">Đưa màn hình này cho khách quét thanh toán đúng số tiền</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 text-center bg-white">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <span class="badge bg-primary px-3 py-1 fw-bold">MB BANK</span>
+                    <span class="small fw-semibold text-secondary" id="modalQrOrderSummary">0 món bánh</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Napas 247</span>
+                </div>
+
+                <div id="modalQrHolder" class="p-3 bg-white rounded-4 border shadow-sm d-inline-flex align-items-center justify-content-center mb-3" style="min-width: 260px; min-height: 260px;">
+                    <!-- QR SVG rendered by OmniQR -->
+                </div>
+
+                <div class="mb-3">
+                    <div class="small text-muted fw-semibold mb-1">SỐ TIỀN KHÁCH CẦN CHUYỂN</div>
+                    <div class="py-2 px-3 rounded-3 bg-success text-white fw-bold fs-3 font-monospace shadow-sm" id="modalQrAmountDisplay">0 đ</div>
+                </div>
+
+                <div class="small text-start bg-light p-3 rounded-3 border">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Ngân hàng:</span>
+                        <strong class="text-dark">MB Bank (Quân Đội)</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Số tài khoản:</span>
+                        <strong class="text-dark font-monospace">0957586241</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Chủ tài khoản:</span>
+                        <strong class="text-dark">TIEM BANH HUONG CAKE</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Nội dung chuyển:</span>
+                        <strong class="text-success font-monospace">HUONG CAKE POS</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3 bg-light d-flex gap-2">
+                <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">
+                    Quay lại sửa đơn
+                </button>
+                <button type="button" id="btnConfirmBankTransfer" class="btn btn-cake-pink rounded-pill px-4 py-2 flex-grow-1 fw-bold shadow-sm" onclick="confirmBankTransferAndPrint()">
+                    <i class="bi bi-check2-circle me-1"></i> Đã nhận tiền &amp; In Bill (K80)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: ORDER SUCCESS & PRINT -->
+<div class="modal fade" id="orderSuccessModal" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-body p-4 text-center">
+                <div class="avatar bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 72px; height: 72px;">
+                    <i class="bi bi-check-lg display-4"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-1">Thanh Toán Thành Công!</h4>
+                <p class="text-muted small mb-3">Mã đơn hàng: <strong class="text-primary fs-5" id="modalOrderCode">DH-...</strong></p>
+
+                <div class="bg-light p-3 rounded-4 mb-4 text-start">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted small">Phương thức:</span>
+                        <strong class="text-primary small" id="modalPaymentMethod">Tiền mặt</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted small">Tổng thanh toán:</span>
+                        <strong class="text-dark" id="modalFinalAmount">0 đ</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted small" id="modalPaidLabel">Tiền khách đưa:</span>
+                        <strong class="text-dark" id="modalPaidAmount">0 đ</strong>
+                    </div>
+                    <div class="d-flex justify-content-between pt-2 border-top">
+                        <span class="text-muted small">Tiền thừa trả khách:</span>
+                        <strong class="text-danger fs-6" id="modalChangeAmount">0 đ</strong>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-primary rounded-pill py-2 flex-grow-1 fw-bold" onclick="printCurrentOrder()">
+                        <i class="bi bi-printer me-1"></i> In Hóa Đơn (K80)
+                    </button>
+                    <button type="button" class="btn btn-light border rounded-pill py-2 flex-grow-1" onclick="startNewOrder()">
+                        <i class="bi bi-plus-lg me-1"></i> Đơn Hàng Mới
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/omni-qr.js"></script>
+<script>
+    // State management
+    let cart = []; // Array of cart items
+    let currentCategoryFilter = '';
+    let activeCategoryId = null;
+    let activeCategoryName = '';
+    let activeCategoryDiscount = 0;
+    let cachedCategoryMedicines = [];
+    let searchDebounceTimer = null;
+    let currentCreatedOrderId = null;
+
+    // Live Clock
+    function updateClock() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('vi-VN');
+        const clockEl = document.getElementById('posLiveClock');
+        if (clockEl) clockEl.textContent = timeStr;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Keyboard Shortcuts (F2: Search, F9: Checkout, Esc: Clear/Modal)
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'F2') {
+            e.preventDefault();
+            document.getElementById('medicineSearchInput').focus();
+            document.getElementById('medicineSearchInput').select();
+        } else if (e.key === 'F9') {
+            e.preventDefault();
+            submitOrder();
+        } else if (e.key === 'Escape') {
+            closeSearchDropdown();
+        }
+    });
+
+    // Search input handler with Debounce
+    const searchInput = document.getElementById('medicineSearchInput');
+    const searchDropdown = document.getElementById('searchResultsDropdown');
+
+    searchInput.addEventListener('input', function () {
+        clearTimeout(searchDebounceTimer);
+        const query = this.value.trim();
+        if (query.length === 0) {
+            if (!activeCategoryId) {
+                searchDropdown.style.display = 'none';
+                return;
+            } else {
+                // If in category mode, re-fetch category items
+                fetchMedicines('', activeCategoryId, activeCategoryName, activeCategoryDiscount);
+                return;
+            }
+        }
+
+        searchDebounceTimer = setTimeout(() => {
+            fetchMedicines(query, activeCategoryId, activeCategoryName, activeCategoryDiscount);
+        }, 250);
+    });
+
+    searchInput.addEventListener('focus', function () {
+        if (this.value.trim().length > 0) {
+            fetchMedicines(this.value.trim(), activeCategoryId, activeCategoryName, activeCategoryDiscount);
+        } else if (activeCategoryId) {
+            fetchMedicines('', activeCategoryId, activeCategoryName, activeCategoryDiscount);
+        }
+    });
+
+    // Close dropdown on click outside
+    document.addEventListener('click', function (e) {
+        if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target) && !e.target.closest('.category-pill')) {
+            searchDropdown.style.display = 'none';
+        }
+    });
+
+    function clearSearch() {
+        searchInput.value = '';
+        if (activeCategoryId) {
+            fetchMedicines('', activeCategoryId, activeCategoryName, activeCategoryDiscount);
+        } else {
+            searchDropdown.style.display = 'none';
+        }
+        searchInput.focus();
+    }
+
+    function closeSearchDropdown() {
+        if (searchDropdown) {
+            searchDropdown.style.display = 'none';
+        }
+    }
+
+    // =========================================================================
+    // 1. CHỌN DANH MỤC BÁNH
+    // =========================================================================
+    async function filterByCategory(catName, categoryId = null, discountPercent = 0) {
+        currentCategoryFilter = catName;
+        activeCategoryId = categoryId;
+        activeCategoryName = catName;
+        activeCategoryDiscount = discountPercent || 0;
+
+        // Highlight category pill
+        document.querySelectorAll('.category-pill').forEach(btn => {
+            const btnCat = btn.getAttribute('data-category-name') || '';
+            const isAll = (catName === '' && (!btnCat || btn.textContent.includes('Tất cả')));
+            if (isAll || (btnCat && btnCat === catName)) {
+                btn.classList.add('btn-dark', 'text-white');
+                btn.classList.remove('btn-light', 'btn-outline-danger');
+            } else {
+                btn.classList.remove('btn-dark', 'text-white');
+                const hasDisc = parseInt(btn.getAttribute('data-discount') || '0') > 0;
+                if (hasDisc) {
+                    btn.classList.add('btn-outline-danger');
+                } else {
+                    btn.classList.add('btn-light');
+                }
+            }
+        });
+
+        // Xóa text ô tìm kiếm để người bán thấy rõ danh sách bánh của danh mục được chọn
+        searchInput.value = '';
+
+        // Tải và hiển thị ngay các sản phẩm bánh thuộc danh mục
+        await fetchMedicines('', categoryId, catName, discountPercent);
+    }
+
+    async function fetchMedicines(term = '', categoryId = null, catName = '', discountPercent = 0) {
+        try {
+            let url = `/POS/SearchMedicine?`;
+            const params = [];
+            if (term) params.push(`q=${encodeURIComponent(term)}`);
+            if (categoryId) params.push(`categoryId=${encodeURIComponent(categoryId)}`);
+            url += params.join('&');
+
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Search failed');
+            const data = await res.json();
+
+            cachedCategoryMedicines = data || [];
+            renderSearchResults(data, catName, discountPercent);
+        } catch (err) {
+            console.error('Error fetching medicines:', err);
+        }
+    }
+
+    // =========================================================================
+    // 2. HIỂN THỊ DANH SÁCH BÁNH CỦA DANH MỤC
+    // =========================================================================
+    function renderSearchResults(items, catName = '', discountPercent = 0) {
+        if (!items || items.length === 0) {
+            const emptyLabel = catName 
+                ? `Danh mục "<strong>${escapeHtml(catName)}</strong>" hiện chưa có loại bánh nào.`
+                : 'Không tìm thấy bánh phù hợp';
+            searchDropdown.innerHTML = `
+                <div class="p-3 text-center text-muted small">
+                    <i class="bi bi-emoji-frown me-1 fs-5 d-block mb-1"></i>
+                    ${emptyLabel}
+                </div>
+            `;
+            searchDropdown.style.display = 'block';
+            return;
+        }
+
+        let headerHtml = '';
+        if (catName) {
+            const discBadge = discountPercent > 0
+                ? `<span class="badge bg-danger rounded-pill px-2 py-1 ms-2">
+                       <i class="bi bi-tag-fill me-1"></i>ƯU ĐÃI GIẢM ${discountPercent}%
+                   </span>`
+                : '';
+
+            headerHtml = `
+                <div class="p-2 mb-2 bg-light rounded-3 border d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong class="text-dark"><i class="bi bi-grid-fill text-success me-1"></i> Danh mục: ${escapeHtml(catName)}</strong>
+                        ${discBadge}
+                        <span class="text-muted small ms-2">(${items.length} loại bánh)</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-2 py-1 small fw-semibold" onclick="openCategoryShelfModal()" title="Xem dạng kệ bánh">
+                            <i class="bi bi-grid-3x3-gap me-1"></i>Xem dạng kệ
+                        </button>
+                        <button type="button" class="btn btn-sm btn-link text-muted p-0 ms-1" onclick="closeSearchDropdown()">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        let itemsHtml = '';
+        items.forEach(item => {
+            const hasStock = item.totalAvailableQuantity > 0;
+            const rxBadge = item.isPrescription ? '<span class="badge bg-danger ms-1">Rx</span>' : '';
+            const stockBadge = hasStock 
+                ? `<span class="badge bg-success-subtle text-success">Còn ${Number(item.totalAvailableQuantity).toLocaleString('vi-VN')} ${item.baseUnitName}</span>`
+                : '<span class="badge bg-danger-subtle text-danger">Hết hàng</span>';
+
+            const hasDisc = (item.discountPercent && item.discountPercent > 0);
+            const discBadge = hasDisc
+                ? `<span class="badge bg-danger rounded-pill px-2 py-0 ms-1" style="font-size:0.7rem;">-${item.discountPercent}% Ưu đãi</span>`
+                : '';
+
+            const origPrice = item.originalPrice || item.defaultPrice;
+            const discPrice = item.defaultPrice;
+
+            const priceHtml = hasDisc
+                ? `<div>
+                       <strong class="text-danger fs-6">${Number(discPrice).toLocaleString('vi-VN')} đ</strong> 
+                       <span class="small text-muted">/${item.baseUnitName}</span>
+                   </div>
+                   <del class="text-muted small">${Number(origPrice).toLocaleString('vi-VN')} đ</del>`
+                : `<div>
+                       <strong class="text-primary fs-6">${Number(discPrice).toLocaleString('vi-VN')} đ</strong> 
+                       <span class="small text-muted">/${item.baseUnitName}</span>
+                   </div>`;
+
+            const itemJson = JSON.stringify(item).replace(/'/g, "&#39;");
+
+            itemsHtml += `
+                <div class="p-2 border-bottom result-item d-flex justify-content-between align-items-center rounded-3 ${hasStock ? 'cursor-pointer hover-bg' : 'opacity-50'}"
+                     style="cursor: ${hasStock ? 'pointer' : 'not-allowed'};"
+                     onclick='${hasStock ? `addToCartFromSearch(${itemJson})` : ''}'>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="rounded-2 p-1 border bg-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:46px;height:46px;">
+                            <img src="${item.imageUrl || '/images/medicines/medicine-default.svg'}" alt="${escapeHtml(item.name)}" style="max-width:100%;max-height:100%;object-fit:contain;" onerror="this.onerror=null; this.src='/images/medicines/medicine-default.svg';" />
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark mb-0">
+                                ${escapeHtml(item.name)} 
+                                ${discBadge}
+                                <span class="badge bg-secondary-subtle text-secondary small">${escapeHtml(item.code)}</span>
+                                ${rxBadge}
+                            </div>
+                            <div class="small text-muted">
+                                ${item.activeIngredient ? `Vị bánh: ${escapeHtml(item.activeIngredient)} | ` : ''}
+                                ${stockBadge}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-end ps-2">
+                        ${priceHtml}
+                        ${hasStock
+                            ? `<button class="btn btn-xs btn-outline-success rounded-pill px-2 py-0 mt-1 d-inline-flex align-items-center gap-1"><i class="bi bi-cart-plus"></i> Chọn bánh</button>`
+                            : `<button class="btn btn-xs btn-outline-danger rounded-pill px-2 py-0 mt-1 d-inline-flex align-items-center gap-1" disabled><i class="bi bi-x-circle"></i> Hết hàng</button>`}
+                    </div>
+                </div>
+            `;
+        });
+
+        searchDropdown.innerHTML = headerHtml + itemsHtml;
+        searchDropdown.style.display = 'block';
+    }
+
+    // =========================================================================
+    // 3. KỆ BÁNH MODAL (NẾU NGƯỜI BÁN MUỐN XEM DẠNG LƯỚI KỆ TRỰC QUAN)
+    // =========================================================================
+    function openCategoryShelfModal() {
+        const modalTitle = document.getElementById('categoryShelfModalLabel');
+        const modalSub = document.getElementById('categoryShelfModalSub');
+        const discountBadge = document.getElementById('categoryShelfDiscountBadge');
+        const container = document.getElementById('categoryShelfCardsContainer');
+
+        modalTitle.textContent = activeCategoryName ? `Danh Mục: ${activeCategoryName}` : 'Danh Mục Bánh';
+        modalSub.textContent = `Chọn loại bánh cần bán (${cachedCategoryMedicines.length} sản phẩm)`;
+
+        if (activeCategoryDiscount > 0) {
+            discountBadge.classList.remove('d-none');
+            discountBadge.innerHTML = `<i class="bi bi-tag-fill me-1"></i>ĐANG GIẢM ${activeCategoryDiscount}%`;
+        } else {
+            discountBadge.classList.add('d-none');
+        }
+
+        if (!cachedCategoryMedicines || cachedCategoryMedicines.length === 0) {
+            container.innerHTML = `
+                <div class="col-12 text-center py-5 text-muted">
+                    <i class="bi bi-cake2 fs-1 opacity-50 d-block mb-2"></i>
+                    <p class="fw-semibold mb-0">Danh mục này hiện chưa có bánh khả dụng</p>
+                </div>
+            `;
+        } else {
+            container.innerHTML = cachedCategoryMedicines.map(item => {
+                const hasStock = item.totalAvailableQuantity > 0;
+                const hasDisc = (item.discountPercent && item.discountPercent > 0);
+                const rxBadge = item.isPrescription ? '<span class="badge bg-danger ms-1">Rx</span>' : '';
+                const origPrice = item.originalPrice || item.defaultPrice;
+                const discPrice = item.defaultPrice;
+                const itemJson = JSON.stringify(item).replace(/'/g, "&#39;");
+
+                return `
+                    <div class="col-sm-6 col-md-4 col-lg-3">
+                        <div class="card h-100 border rounded-4 shadow-sm p-3 bg-white position-relative ${hasStock ? 'cursor-pointer' : 'opacity-50'}"
+                             style="cursor:${hasStock ? 'pointer' : 'not-allowed'};"
+                             onclick='${hasStock ? `addToCartFromModal(${itemJson})` : ''}'>
+                            ${hasDisc ? `<span class="badge bg-danger position-absolute top-0 end-0 m-2 rounded-pill px-2 py-1"><i class="bi bi-tag-fill me-1"></i>-${item.discountPercent}%</span>` : ''}
+                            <div class="rounded-3 p-2 border bg-light d-flex align-items-center justify-content-center mb-2" style="height:110px;">
+                                <img src="${item.imageUrl || '/images/medicines/medicine-default.svg'}" alt="${escapeHtml(item.name)}" style="max-height:100px;max-width:100%;object-fit:contain;" onerror="this.onerror=null; this.src='/images/medicines/medicine-default.svg';" />
+                            </div>
+                            <div class="fw-bold text-dark fs-6 text-truncate mb-1" title="${escapeHtml(item.name)}">
+                                ${escapeHtml(item.name)} ${rxBadge}
+                            </div>
+                            <div class="small text-muted mb-2 font-monospace">${escapeHtml(item.code)}</div>
+                            <div class="d-flex justify-content-between align-items-end mt-auto pt-2 border-top">
+                                <div>
+                                    ${hasDisc 
+                                        ? `<div class="fw-bold text-danger fs-6">${Number(discPrice).toLocaleString('vi-VN')} đ</div>
+                                           <del class="text-muted small">${Number(origPrice).toLocaleString('vi-VN')} đ</del>`
+                                        : `<div class="fw-bold text-primary fs-6">${Number(discPrice).toLocaleString('vi-VN')} đ</div>`
+                                    }
+                                    <div class="small text-success">${hasStock ? `Còn ${Number(item.totalAvailableQuantity).toLocaleString('vi-VN')} ${item.baseUnitName}` : '<span class="text-danger">Hết hàng</span>'}</div>
+                                </div>
+                                ${hasStock
+                                    ? `<button type="button" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold"><i class="bi bi-plus-lg me-1"></i>Chọn</button>`
+                                    : `<button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" disabled><i class="bi bi-x-circle me-1"></i>Hết hàng</button>`}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const modal = new bootstrap.Modal(document.getElementById('categoryShelfModal'));
+        modal.show();
+    }
+
+    function addToCartFromModal(medicine) {
+        addToCartFromSearch(medicine);
+        // Toast indicator
+        const toastEl = document.createElement('div');
+        toastEl.className = 'position-fixed bottom-0 end-0 m-3 p-3 bg-success text-white rounded-3 shadow-lg';
+        toastEl.style.zIndex = '9999';
+        toastEl.innerHTML = `<i class="bi bi-check-circle-fill me-2"></i>Đã thêm <strong>${escapeHtml(medicine.name)}</strong> vào hóa đơn!`;
+        document.body.appendChild(toastEl);
+        setTimeout(() => toastEl.remove(), 1800);
+    }
+
+    // =========================================================================
+    // 4. THÊM BÁNH VÀO HÓA ĐƠN (ÁP DỤNG MÃ GIẢM GIÁ NHƯ ONLINE)
+    // =========================================================================
+    function addToCartFromSearch(medicine) {
+        if (!medicine || Number(medicine.totalAvailableQuantity || 0) <= 0) {
+            return;
+        }
+        searchDropdown.style.display = 'none';
+        searchInput.value = '';
+
+        const defaultUnit = medicine.units.find(u => u.isBaseUnit) || medicine.units[0];
+        const discPercent = medicine.discountPercent || defaultUnit.discountPercent || 0;
+        const origPrice = defaultUnit.originalPrice || defaultUnit.price;
+        const discPrice = discPercent > 0 
+            ? Math.round(origPrice * (100 - discPercent) / 100) 
+            : origPrice;
+        const discAmountPerUnit = Math.max(0, origPrice - discPrice);
+
+        const existingIdx = cart.findIndex(c => c.medicineId === medicine.medicineId && c.unitId === defaultUnit.unitId);
+
+        if (existingIdx !== -1) {
+            cart[existingIdx].quantity += 1;
+        } else {
+            const defaultBatch = medicine.availableBatches.length > 0 ? medicine.availableBatches[0] : null;
+
+            cart.push({
+                medicineId: medicine.medicineId,
+                code: medicine.code,
+                name: medicine.name,
+                categoryId: medicine.categoryId,
+                categoryName: medicine.categoryName,
+                discountPercent: discPercent,
+                imageUrl: medicine.imageUrl || '/images/medicines/medicine-default.svg',
+                isPrescription: medicine.isPrescription,
+                units: medicine.units,
+                unitId: defaultUnit.unitId,
+                unitName: defaultUnit.unitName,
+                conversionRate: defaultUnit.conversionRate,
+                originalUnitPrice: origPrice,
+                unitPrice: discPrice,
+                discountPerUnit: discAmountPerUnit,
+                availableBatches: medicine.availableBatches,
+                batchId: defaultBatch ? defaultBatch.batchId : null,
+                batchNumber: defaultBatch ? defaultBatch.batchNumber : 'Tự động (FEFO)',
+                expDate: defaultBatch ? defaultBatch.expDate : null,
+                totalAvailableQuantity: medicine.totalAvailableQuantity,
+                quantity: 1
+            });
+        }
+
+        renderCart();
+        searchInput.focus();
+    }
+
+    // =========================================================================
+    // 5. RENDER BẢNG HÓA ĐƠN (CART TABLE)
+    // =========================================================================
+    function renderCart() {
+        const tbody = document.getElementById('cartTableBody');
+
+        if (cart.length === 0) {
+            tbody.innerHTML = `
+                <tr id="emptyCartRow">
+                    <td colspan="8" class="text-center py-5 text-muted">
+                        <div class="py-4">
+                            <i class="bi bi-cart-x display-3 text-secondary opacity-50 mb-3 d-block"></i>
+                            <h6 class="fw-semibold text-dark">Chưa có sản phẩm nào trong giỏ hàng</h6>
+                            <p class="small text-muted mb-0">Nhấn phím <kbd class="bg-light text-dark border">F2</kbd> hoặc click vào danh mục phía trên để chọn bánh</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            calculateTotals();
+            return;
+        }
+
+        let html = '';
+        cart.forEach((item, index) => {
+            const baseQtyRequired = item.quantity * item.conversionRate;
+            const isOverStock = baseQtyRequired > item.totalAvailableQuantity;
+            const hasDisc = (item.discountPercent && item.discountPercent > 0);
+            
+            const origLineTotal = item.originalUnitPrice * item.quantity;
+            const lineTotal = item.unitPrice * item.quantity;
+            const lineSavings = Math.max(0, origLineTotal - lineTotal);
+
+            // Unit options
+            let unitOptions = '';
+            item.units.forEach(u => {
+                unitOptions += `<option value="${u.unitId}" ${u.unitId === item.unitId ? 'selected' : ''}>${escapeHtml(u.unitName)}</option>`;
+            });
+
+            // Batch options (FEFO)
+            let batchOptions = '<option value="">Tự động FEFO</option>';
+            item.availableBatches.forEach(b => {
+                const expDateFormatted = b.expDate ? new Date(b.expDate).toLocaleDateString('vi-VN') : '';
+                batchOptions += `<option value="${b.batchId}" ${b.batchId === item.batchId ? 'selected' : ''}>${escapeHtml(b.batchNumber)} (HSD: ${expDateFormatted})</option>`;
+            });
+
+            const discBadge = hasDisc
+                ? `<span class="badge bg-danger ms-1 small"><i class="bi bi-tag-fill me-1"></i>-${item.discountPercent}% Ưu đãi</span>`
+                : '';
+
+            const unitPriceHtml = hasDisc
+                ? `<div class="fw-bold text-danger">${Number(item.unitPrice).toLocaleString('vi-VN')} đ</div>
+                   <del class="text-muted small">${Number(item.originalUnitPrice).toLocaleString('vi-VN')} đ</del>`
+                : `<div class="fw-semibold text-dark">${Number(item.unitPrice).toLocaleString('vi-VN')} đ</div>`;
+
+            const lineTotalHtml = hasDisc
+                ? `<div class="fw-bold text-success">${Number(lineTotal).toLocaleString('vi-VN')} đ</div>
+                   <div class="text-danger small" style="font-size:0.75rem;">(Tiết kiệm -${Number(lineSavings).toLocaleString('vi-VN')} đ)</div>`
+                : `<div class="fw-bold text-primary">${Number(lineTotal).toLocaleString('vi-VN')} đ</div>`;
+
+            html += `
+                <tr class="${isOverStock ? 'table-danger' : ''}">
+                    <td class="ps-3 text-muted small">${index + 1}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-2 p-1 border bg-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:38px;height:38px;">
+                                <img src="${item.imageUrl || '/images/medicines/medicine-default.svg'}" alt="${escapeHtml(item.name)}" style="max-width:100%;max-height:100%;object-fit:contain;" onerror="this.onerror=null; this.src='/images/medicines/medicine-default.svg';" />
+                            </div>
+                            <div>
+                                <div class="fw-bold text-dark">
+                                    ${escapeHtml(item.name)}
+                                    ${discBadge}
+                                    ${item.isPrescription ? '<span class="badge bg-danger ms-1 small">Rx</span>' : ''}
+                                </div>
+                                <div class="small text-muted font-monospace">${escapeHtml(item.code)}</div>
+                                ${isOverStock ? `<div class="small text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> Vượt tồn (${Number(item.totalAvailableQuantity).toLocaleString('vi-VN')} sp)</div>` : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <select class="form-select form-select-sm rounded-3" onchange="changeItemUnit(${index}, this.value)">
+                            ${unitOptions}
+                        </select>
+                    </td>
+                    <td>
+                        <select class="form-select form-select-sm rounded-3 small" onchange="changeItemBatch(${index}, this.value)">
+                            ${batchOptions}
+                        </select>
+                    </td>
+                    <td class="text-center">
+                        <div class="input-group input-group-sm justify-content-center">
+                            <button class="btn btn-outline-secondary px-2" type="button" onclick="adjustQty(${index}, -1)">-</button>
+                            <input type="number" class="form-control text-center px-1 fw-bold" style="max-width: 60px;" 
+                                   value="${item.quantity}" min="1" onchange="setQty(${index}, this.value)" />
+                            <button class="btn btn-outline-secondary px-2" type="button" onclick="adjustQty(${index}, 1)">+</button>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        ${unitPriceHtml}
+                    </td>
+                    <td class="text-end">
+                        ${lineTotalHtml}
+                    </td>
+                    <td class="text-center pe-3">
+                        <button class="btn btn-sm btn-link text-danger p-0" onclick="removeFromCart(${index})" title="Xóa dòng">
+                            <i class="bi bi-trash3 fs-6"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tbody.innerHTML = html;
+        calculateTotals();
+    }
+
+    function changeItemUnit(index, unitId) {
+        const item = cart[index];
+        const selectedUnit = item.units.find(u => u.unitId === unitId);
+        if (selectedUnit) {
+            item.unitId = selectedUnit.unitId;
+            item.unitName = selectedUnit.unitName;
+            item.conversionRate = selectedUnit.conversionRate;
+            const orig = selectedUnit.originalPrice || selectedUnit.price;
+            item.originalUnitPrice = orig;
+            item.unitPrice = item.discountPercent > 0 
+                ? Math.round(orig * (100 - item.discountPercent) / 100) 
+                : orig;
+            item.discountPerUnit = Math.max(0, orig - item.unitPrice);
+            renderCart();
+        }
+    }
+
+    function changeItemBatch(index, batchId) {
+        cart[index].batchId = batchId ? batchId : null;
+    }
+
+    function adjustQty(index, delta) {
+        const item = cart[index];
+        const newQty = item.quantity + delta;
+        if (newQty > 0) {
+            item.quantity = newQty;
+            renderCart();
+        }
+    }
+
+    function setQty(index, value) {
+        const val = parseFloat(value);
+        if (!isNaN(val) && val > 0) {
+            cart[index].quantity = val;
+        } else {
+            cart[index].quantity = 1;
+        }
+        renderCart();
+    }
+
+    function removeFromCart(index) {
+        cart.splice(index, 1);
+        renderCart();
+    }
+
+    function resetCart() {
+        if (cart.length > 0 && !confirm('Bạn có chắc chắn muốn xóa toàn bộ giỏ hàng hiện tại?')) {
+            return;
+        }
+        cart = [];
+        document.getElementById('discountInput').value = 0;
+        document.getElementById('shippingFeeInput').value = 0;
+        document.getElementById('amountPaidInput').value = 0;
+        document.getElementById('customerPhoneInput').value = '';
+        document.getElementById('customerNameInput').value = '';
+        document.getElementById('orderNoteInput').value = '';
+        const autoDiscRow = document.getElementById('autoDiscountRow');
+        if (autoDiscRow) autoDiscRow.style.display = 'none';
+        renderCart();
+        onPaymentMethodChange();
+    }
+
+    function formatCurrency(value) {
+        return Number(value || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    // =========================================================================
+    // 6. TÍNH TOÁN TỔNG TIỀN & ƯU ĐÃI GIẢM GIÁ (TỰ TRỪ VÀO BILL)
+    // =========================================================================
+    function calculateTotals() {
+        let totalMerchandise = 0;
+        let totalUnits = 0;
+        let autoDiscount = 0;
+
+        cart.forEach(item => {
+            const origLine = (item.originalUnitPrice || item.unitPrice) * item.quantity;
+            const actualLine = item.unitPrice * item.quantity;
+            totalMerchandise += origLine;
+            autoDiscount += Math.max(0, origLine - actualLine);
+            totalUnits += item.quantity;
+        });
+
+        const manualDiscount = Math.max(0, parseFloat(document.getElementById('discountInput').value) || 0);
+        const totalDiscount = autoDiscount + manualDiscount;
+        const shippingFee = Math.max(0, parseFloat(document.getElementById('shippingFeeInput').value) || 0);
+        const finalAmount = Math.max(0, totalMerchandise - totalDiscount + shippingFee);
+
+        document.getElementById('totalItemsCount').textContent = cart.length;
+        document.getElementById('totalUnitsCount').textContent = totalUnits;
+        document.getElementById('totalMerchandiseDisplay').textContent = Number(totalMerchandise).toLocaleString('vi-VN') + ' đ';
+
+        // Hiển thị dòng ưu đãi danh mục tự động
+        const autoDiscRow = document.getElementById('autoDiscountRow');
+        const autoDiscDisp = document.getElementById('autoDiscountDisplay');
+        if (autoDiscRow && autoDiscDisp) {
+            if (autoDiscount > 0) {
+                autoDiscRow.style.display = 'flex';
+                autoDiscDisp.textContent = `-${Number(autoDiscount).toLocaleString('vi-VN')} đ`;
+            } else {
+                autoDiscRow.style.display = 'none';
+            }
+        }
+
+        document.getElementById('finalAmountDisplay').textContent = Number(finalAmount).toLocaleString('vi-VN') + ' đ';
+
+        const activeMethod = document.querySelector('input[name="paymentMethodRadio"]:checked')?.value || 'CASH';
+        if (activeMethod !== 'CASH') {
+            document.getElementById('amountPaidInput').value = finalAmount;
+        }
+        if (activeMethod === 'BANK_TRANSFER') {
+            renderPosVietQr();
+        }
+
+        calculateChange();
+    }
+
+    function calculateChange() {
+        const finalAmount = getFinalAmountValue();
+        const amountPaid = parseFloat(document.getElementById('amountPaidInput').value) || 0;
+        const change = Math.max(0, amountPaid - finalAmount);
+
+        document.getElementById('changeAmountDisplay').textContent = Number(change).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function getFinalAmountValue() {
+        let totalMerchandise = 0;
+        let autoDiscount = 0;
+        cart.forEach(item => {
+            const origLine = (item.originalUnitPrice || item.unitPrice) * item.quantity;
+            const actualLine = item.unitPrice * item.quantity;
+            totalMerchandise += origLine;
+            autoDiscount += Math.max(0, origLine - actualLine);
+        });
+        const manualDiscount = Math.max(0, parseFloat(document.getElementById('discountInput').value) || 0);
+        const shippingFee = Math.max(0, parseFloat(document.getElementById('shippingFeeInput').value) || 0);
+        return Math.max(0, totalMerchandise - (autoDiscount + manualDiscount) + shippingFee);
+    }
+
+    function setExactCash() {
+        const finalAmount = getFinalAmountValue();
+        document.getElementById('amountPaidInput').value = finalAmount;
+        calculateChange();
+    }
+
+    function addCash(amount) {
+        const currentPaid = parseFloat(document.getElementById('amountPaidInput').value) || 0;
+        document.getElementById('amountPaidInput').value = currentPaid + amount;
+        calculateChange();
+    }
+
+    function renderPosVietQr() {
+        const holder = document.getElementById('posQrHolder');
+        const badge = document.getElementById('posQrAmountBadge');
+        const modalHolder = document.getElementById('modalQrHolder');
+        const modalBadge = document.getElementById('modalQrAmountDisplay');
+        const total = getFinalAmountValue();
+
+        if (badge) badge.textContent = formatCurrency(total);
+        if (modalBadge) modalBadge.textContent = formatCurrency(total);
+
+        const summaryEl = document.getElementById('modalQrOrderSummary');
+        if (summaryEl) {
+            const totalUnits = cart.reduce((sum, x) => sum + (Number(x.quantity) || 0), 0);
+            summaryEl.textContent = `${cart.length} loại bánh (${totalUnits} phần)`;
+        }
+
+        if (window.OmniQR) {
+            const payload = OmniQR.buildVietQrPayload(total, 'HUONG CAKE POS');
+            if (holder) {
+                holder.innerHTML = OmniQR.generateSvg(payload, 175);
+            }
+            if (modalHolder) {
+                modalHolder.innerHTML = OmniQR.generateSvg(payload, 240);
+            }
+        }
+    }
+
+    function handleBankTransferTabClick() {
+        setTimeout(() => {
+            if (cart.length > 0 && getFinalAmountValue() > 0) {
+                openBankQrModal();
+            }
+        }, 40);
+    }
+
+    function openBankQrModal() {
+        if (!validatePosCartBeforeCheckout()) {
+            return;
+        }
+        setExactCash();
+        renderPosVietQr();
+        const modalEl = document.getElementById('bankQrPaymentModal');
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+    }
+
+    function onPaymentMethodChange() {
+        const method = document.querySelector('input[name="paymentMethodRadio"]:checked')?.value || 'CASH';
+        const cashDiv = document.getElementById('cashPaymentDetails');
+        const bankDiv = document.getElementById('bankPaymentDetails');
+        const walletDiv = document.getElementById('walletPaymentDetails');
+
+        cashDiv.style.display = method === 'CASH' ? 'block' : 'none';
+        bankDiv.style.display = method === 'BANK_TRANSFER' ? 'block' : 'none';
+        walletDiv.style.display = method === 'E_WALLET' ? 'block' : 'none';
+
+        if (method !== 'CASH') {
+            setExactCash();
+        }
+        if (method === 'BANK_TRANSFER') {
+            renderPosVietQr();
+        }
+    }
+
+    function validatePosCartBeforeCheckout() {
+        if (cart.length === 0) {
+            alert('Giỏ hàng đang trống! Vui lòng chọn ít nhất 1 mặt hàng.');
+            document.getElementById('medicineSearchInput').focus();
+            return false;
+        }
+
+        for (const item of cart) {
+            const baseQty = item.quantity * item.conversionRate;
+            if (baseQty > item.totalAvailableQuantity) {
+                alert(`Bánh "${item.name}" vượt quá tồn kho khả dụng! Vui lòng kiểm tra lại số lượng.`);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // =========================================================================
+    // 7. HOÀN TẤT ĐƠN HÀNG POS (SUBMIT ORDER) & IN BILL
+    // =========================================================================
+    function submitOrder() {
+        if (!validatePosCartBeforeCheckout()) {
+            return;
+        }
+
+        const paymentMethod = document.querySelector('input[name="paymentMethodRadio"]:checked')?.value || 'CASH';
+        if (paymentMethod === 'BANK_TRANSFER') {
+            openBankQrModal();
+            return;
+        }
+
+        executeCreateOrder(false, null);
+    }
+
+    function confirmBankTransferAndPrint() {
+        if (!validatePosCartBeforeCheckout()) {
+            return;
+        }
+        setExactCash();
+        const printWin = window.open('', '_blank', 'width=820,height=900');
+        if (printWin) {
+            printWin.document.write('<div style="font-family:sans-serif;padding:24px;text-align:center;">Đang tạo hóa đơn thanh toán chuyển khoản...</div>');
+        }
+        executeCreateOrder(true, printWin);
+    }
+
+    async function executeCreateOrder(autoPrintReceipt, preOpenedPrintWin) {
+        const btnSubmit = document.getElementById('btnSubmitOrder');
+        const btnConfirmQr = document.getElementById('btnConfirmBankTransfer');
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang xử lý thanh toán...';
+        if (btnConfirmQr) {
+            btnConfirmQr.disabled = true;
+            btnConfirmQr.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang chốt đơn &amp; mở hóa đơn...';
+        }
+
+        const paymentMethod = document.querySelector('input[name="paymentMethodRadio"]:checked')?.value || 'CASH';
+
+        let autoDiscount = 0;
+        cart.forEach(item => {
+            const origLine = (item.originalUnitPrice || item.unitPrice) * item.quantity;
+            const actualLine = item.unitPrice * item.quantity;
+            autoDiscount += Math.max(0, origLine - actualLine);
+        });
+
+        const manualDiscount = Math.max(0, parseFloat(document.getElementById('discountInput').value) || 0);
+        const totalDiscount = autoDiscount + manualDiscount;
+        const shippingFee = Math.max(0, parseFloat(document.getElementById('shippingFeeInput').value) || 0);
+        const finalAmount = getFinalAmountValue();
+        const amountPaid = paymentMethod === 'CASH'
+            ? (parseFloat(document.getElementById('amountPaidInput').value) || 0)
+            : finalAmount;
+        const customerPhone = document.getElementById('customerPhoneInput').value.trim();
+        const customerName = document.getElementById('customerNameInput').value.trim();
+        const note = document.getElementById('orderNoteInput').value.trim();
+
+        const payload = {
+            customerName: customerName || null,
+            customerPhone: customerPhone || null,
+            discountAmount: totalDiscount,
+            shippingFee: shippingFee,
+            paymentMethod: paymentMethod,
+            amountPaid: amountPaid,
+            note: note || null,
+            items: cart.map(item => ({
+                medicineId: item.medicineId,
+                unitId: item.unitId,
+                batchId: item.batchId || null,
+                quantity: item.quantity,
+                originalUnitPrice: item.originalUnitPrice || item.unitPrice,
+                unitPrice: item.unitPrice,
+                discountAmount: Math.max(0, ((item.originalUnitPrice || item.unitPrice) - item.unitPrice) * item.quantity),
+                discountPercent: item.discountPercent || 0
+            }))
+        };
+
+        try {
+            const res = await fetch('/POS/CreateOrder', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await res.json();
+            if (!res.ok || !result.success) {
+                throw new Error(result.message || 'Lỗi khi tạo đơn hàng.');
+            }
+
+            const qrModalEl = document.getElementById('bankQrPaymentModal');
+            const qrModal = bootstrap.Modal.getInstance(qrModalEl);
+            if (qrModal) qrModal.hide();
+
+            currentCreatedOrderId = result.orderId;
+            document.getElementById('modalOrderCode').textContent = result.orderCode;
+            document.getElementById('modalPaymentMethod').textContent =
+                paymentMethod === 'BANK_TRANSFER'
+                    ? 'Chuyển khoản (VietQR - MB Bank)'
+                    : (paymentMethod === 'E_WALLET' ? 'Ví điện tử' : 'Tiền mặt');
+            document.getElementById('modalPaidLabel').textContent =
+                paymentMethod === 'BANK_TRANSFER' ? 'Đã chuyển khoản:' : 'Tiền khách đưa:';
+            document.getElementById('modalFinalAmount').textContent = Number(result.finalAmount).toLocaleString('vi-VN') + ' đ';
+            document.getElementById('modalPaidAmount').textContent = Number(amountPaid).toLocaleString('vi-VN') + ' đ';
+            document.getElementById('modalChangeAmount').textContent = Number(result.changeAmount).toLocaleString('vi-VN') + ' đ';
+
+            if (autoPrintReceipt) {
+                const printUrl = `/POS/Print/${result.orderId}`;
+                if (preOpenedPrintWin && !preOpenedPrintWin.closed) {
+                    preOpenedPrintWin.location.href = printUrl;
+                } else {
+                    window.open(printUrl, '_blank', 'width=820,height=900');
+                }
+            }
+
+            const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('orderSuccessModal'));
+            modal.show();
+        } catch (err) {
+            if (preOpenedPrintWin && !preOpenedPrintWin.closed) {
+                preOpenedPrintWin.close();
+            }
+            alert('Thanh toán thất bại: ' + err.message);
+        } finally {
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = '<i class="bi bi-check2-circle fs-4"></i><span class="fs-5">HOÀN TẤT ĐƠN HÀNG</span><kbd class="bg-dark text-white border-0 ms-2">F9</kbd>';
+            if (btnConfirmQr) {
+                btnConfirmQr.disabled = false;
+                btnConfirmQr.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Đã nhận tiền &amp; In Bill (K80)';
+            }
+        }
+    }
+
+    function printCurrentOrder() {
+        if (currentCreatedOrderId) {
+            const printUrl = `/POS/Print/${currentCreatedOrderId}`;
+            window.open(printUrl, '_blank', 'width=820,height=900');
+        }
+    }
+
+    function startNewOrder() {
+        const modalEl = document.getElementById('orderSuccessModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+
+        resetCart();
+        searchInput.focus();
+    }
+
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => {
+                console.error(`Error attempting to enable full-screen mode: ${err.message}`);
+            });
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+</script>
+}

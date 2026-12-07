@@ -1,0 +1,190 @@
+@model List<OmniPharmacy.Domain.Entities.AuditLog>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Nhật Ký Kiểm Toán (Audit Trail)";
+    var currentAction = ViewBag.CurrentAction as string ?? "ALL";
+    var currentSearch = ViewBag.CurrentSearch as string ?? "";
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-clipboard-data text-danger me-2"></i>Nhật Ký Kiểm Toán Hệ Thống (Audit Trail)
+            </h4>
+            <div class="text-muted small">Truy vết toàn bộ lịch sử thao tác hệ thống tiệm bánh: Sửa giá bánh, duyệt đơn đặt bánh theo mẫu, hủy nhập kho nguyên liệu bơ sữa, IP và giá trị thay đổi.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fs-6">
+                <i class="bi bi-shield-check me-1"></i>Hệ Thống Tiệm Bánh Hương Cake: An Toàn & Minh Bạch
+            </span>
+        </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">TỔNG LƯỢT GHI VẾT</div>
+                <div class="fs-3 fw-bold text-dark mt-1">@Model.Count</div>
+                <div class="text-success small mt-1"><i class="bi bi-clock-history"></i> Cơ sở dữ liệu thực tế</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-primary border-4">
+                <div class="text-muted small fw-semibold">HÀNH ĐỘNG HỆ THỐNG</div>
+                <div class="fs-3 fw-bold text-primary mt-1">@Model.Select(m => m.Action).Distinct().Count() loại</div>
+                <div class="text-muted small mt-1">Phân loại thao tác</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4">
+                <div class="text-muted small fw-semibold">BẢNG DỮ LIỆU GIÁM SÁT</div>
+                <div class="fs-3 fw-bold text-warning mt-1">@Model.Select(m => m.TableName).Distinct().Count() bảng</div>
+                <div class="text-muted small mt-1">Bảng trong CSDL</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-success border-4">
+                <div class="text-muted small fw-semibold">TIÊU CHUẨN LƯU TRỮ DỮ LIỆU</div>
+                <div class="fs-3 fw-bold text-success mt-1">Bất biến</div>
+                <div class="text-muted small mt-1">Không thể can thiệp lịch sử</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter toolbar -->
+    <div class="card border-0 shadow-sm rounded-3 p-3 mb-4 bg-white">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" value="@currentSearch" class="form-control border-start-0" placeholder="Tìm theo tên bảng, người thực hiện, mã bản ghi..." />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="actionFilter" class="form-select" onchange="this.form.submit()">
+                    <option value="ALL" selected="@(currentAction == "ALL")">Tất cả hành động</option>
+                    <option value="INSERT" selected="@(currentAction == "INSERT")">INSERT (Thêm mới)</option>
+                    <option value="UPDATE" selected="@(currentAction == "UPDATE")">UPDATE (Cập nhật)</option>
+                    <option value="DELETE" selected="@(currentAction == "DELETE")">DELETE (Xóa)</option>
+                    <option value="SEED" selected="@(currentAction == "SEED")">SEED (Khởi tạo hệ thống)</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-filter me-1"></i>Lọc</button>
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-list-ul me-2"></i>Chi Tiết Nhật Ký Thao Tác Gần Đây</h6>
+            <button class="btn btn-sm btn-outline-secondary" onclick="window.location.reload();">
+                <i class="bi bi-arrow-clockwise me-1"></i>Làm Mới
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th style="width: 170px;">Thời Gian</th>
+                        <th>Người Thực Hiện</th>
+                        <th>Hành Động</th>
+                        <th>Bảng Dữ Liệu</th>
+                        <th>Mã Bản Ghi</th>
+                        <th>Địa Chỉ IP</th>
+                        <th class="text-center" style="width: 130px;">Chi Tiết Diff</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">Không tìm thấy bản ghi kiểm toán phù hợp.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="small text-muted font-monospace">@item.ChangedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                <td>
+                                    <div class="fw-semibold text-dark">@(item.User?.FullName ?? item.User?.Username ?? "Hệ thống / Admin")</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace">@item.Action</span>
+                                </td>
+                                <td class="font-monospace small text-secondary">@item.TableName</td>
+                                <td class="font-monospace small text-truncate" style="max-width: 150px;">@item.RecordId</td>
+                                <td class="small text-muted font-monospace">@(string.IsNullOrEmpty(item.IpAddress) ? "127.0.0.1" : item.IpAddress)</td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="showDiffModal('@item.Action', '@item.TableName', '@item.RecordId', '@(item.OldValues?.Replace("'", "\\'") ?? "")', '@(item.NewValues?.Replace("'", "\\'") ?? "")')">
+                                        <i class="bi bi-eye me-1"></i>Xem Diff
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Xem Chi Tiết Diff -->
+<div class="modal fade" id="diffModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white py-3">
+                <h5 class="modal-title fw-bold"><i class="bi bi-file-diff me-2"></i>Chi Tiết Thay Đổi Dữ Liệu (Audit Diff)</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="text-muted small">Hành Động:</div>
+                        <div class="fw-bold text-primary font-monospace" id="mAction"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">Bảng Dữ Liệu:</div>
+                        <div class="fw-bold text-dark font-monospace" id="mTable"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">Mã Bản Ghi:</div>
+                        <div class="fw-bold text-secondary font-monospace small text-truncate" id="mRecord"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-danger"><i class="bi bi-dash-circle me-1"></i>Dữ Liệu Trước Khi Đổi (Old Values):</label>
+                    <pre class="bg-light p-3 rounded border text-muted font-monospace small mb-0" id="mOld" style="max-height: 150px; overflow-y: auto; white-space: pre-wrap;"></pre>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold text-success"><i class="bi bi-plus-circle me-1"></i>Dữ Liệu Sau Khi Đổi (New Values):</label>
+                    <pre class="bg-light p-3 rounded border text-dark font-monospace small mb-0" id="mNew" style="max-height: 150px; overflow-y: auto; white-space: pre-wrap;"></pre>
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-2">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showDiffModal(action, table, record, oldVal, newVal) {
+        document.getElementById('mAction').innerText = action;
+        document.getElementById('mTable').innerText = table;
+        document.getElementById('mRecord').innerText = record;
+        document.getElementById('mOld').innerText = oldVal || '(Không có dữ liệu cũ - Thao tác INSERT)';
+        document.getElementById('mNew').innerText = newVal || '(Không có dữ liệu mới - Thao tác DELETE)';
+
+        new bootstrap.Modal(document.getElementById('diffModal')).show();
+    }
+</script>

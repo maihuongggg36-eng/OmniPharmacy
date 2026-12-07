@@ -1,0 +1,20 @@
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\bin\Debug\net8.0\OmniPharmacy.Infrastructure.deps.json
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\bin\Debug\net8.0\OmniPharmacy.Infrastructure.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\bin\Debug\net8.0\OmniPharmacy.Infrastructure.pdb
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\bin\Debug\net8.0\OmniPharmacy.Application.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\bin\Debug\net8.0\OmniPharmacy.Domain.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\bin\Debug\net8.0\OmniPharmacy.Application.pdb
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\bin\Debug\net8.0\OmniPharmacy.Domain.pdb
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\obj\Debug\net8.0\OmniPharmacy.Infrastructure.csproj.AssemblyReference.cache
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\obj\Debug\net8.0\OmniPharmacy.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\obj\Debug\net8.0\OmniPharmacy.Infrastructure.AssemblyInfoInputs.cache
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\obj\Debug\net8.0\OmniPharmacy.Infrastructure.AssemblyInfo.cs
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\obj\Debug\net8.0\OmniPharmacy.Infrastructure.csproj.CoreCompileInputs.cache
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\obj\Debug\net8.0\OmniPhar.C9B54A27.Up2Date
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\obj\Debug\net8.0\OmniPharmacy.Infrastructure.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\obj\Debug\net8.0\refint\OmniPharmacy.Infrastructure.dll
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\obj\Debug\net8.0\OmniPharmacy.Infrastructure.pdb
+D:\OOP B1\OmniPharmacy\OmniPharmacy.Infrastructure\obj\Debug\net8.0\ref\OmniPharmacy.Infrastructure.dll
+C:\Users\PC\.gemini\antigravity\brain\c6b3bef5-b572-4fbd-bea6-55104884df38\scratch\webbuild\OmniPharmacy.Infrastructure.deps.json
+C:\Users\PC\.gemini\antigravity\brain\c6b3bef5-b572-4fbd-bea6-55104884df38\scratch\webbuild\OmniPharmacy.Infrastructure.dll
+C:\Users\PC\.gemini\antigravity\brain\c6b3bef5-b572-4fbd-bea6-55104884df38\scratch\webbuild\OmniPharmacy.Infrastructure.pdb

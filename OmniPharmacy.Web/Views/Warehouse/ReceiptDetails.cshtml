@@ -1,0 +1,201 @@
+@model OmniPharmacy.Application.DTOs.WarehouseReceiptDetailDto
+@{
+    ViewData["Title"] = "Chi tiết phiếu nhập kho - " + Model.ReceiptCode;
+    Layout = "_AdminLayout";
+    var isInHouseBake = string.Equals(Model.ReceiptType, "IN_HOUSE_BAKE", StringComparison.OrdinalIgnoreCase);
+}
+
+<!-- Style in ấn chuyên nghiệp -->
+<style>
+    @@media print {
+        #sidebar, #topbar, .no-print {
+            display: none !important;
+        }
+        #main-content {
+            margin-left: 0 !important;
+            padding: 0 !important;
+        }
+        body {
+            background-color: #fff !important;
+            font-size: 13px !important;
+        }
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #dee2e6 !important;
+        }
+        .table-bordered th, .table-bordered td {
+            border: 1px solid #000 !important;
+        }
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h4 class="mb-0 text-dark fw-bold">Phiếu nhập kho: @Model.ReceiptCode</h4>
+            <span class="badge bg-success">@Model.Status</span>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a asp-controller="Account" asp-action="Workspace">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Receipts">Phiếu nhập kho</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.ReceiptCode</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>In phiếu nhập
+        </button>
+        <a asp-action="CreateReceipt" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Lập phiếu mới
+        </a>
+        <a asp-action="Inventory" class="btn btn-outline-success">
+            <i class="bi bi-boxes me-1"></i>Về tồn kho
+        </a>
+        <a asp-action="Receipts" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Danh sách
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4 no-print" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-3 p-4 bg-white" id="printableArea">
+    <!-- Header phiếu in ấn -->
+    <div class="row align-items-center mb-4 pb-3 border-bottom">
+        <div class="col-sm-7">
+            <div class="d-flex align-items-center mb-2">
+                <i class="bi bi-cake2-fill text-danger fs-2 me-2"></i>
+                <h4 class="fw-bold mb-0 text-danger">HỆ THỐNG TIỆM BÁNH HƯƠNG CAKE</h4>
+            </div>
+            <p class="mb-0 text-muted small">Tiệm Bánh Ngọt &amp; Bánh Kem Cao Cấp - Chuẩn ATVSTP</p>
+            <p class="mb-0 text-muted small">Địa chỉ: 123 Đường Bánh Ngọt, Quận 1, TP. Hồ Chí Minh</p>
+            <p class="mb-0 text-muted small">Hotline: 1900 6868 | Email: contact@huongcake.vn</p>
+        </div>
+        <div class="col-sm-5 text-sm-end mt-3 mt-sm-0">
+            <h4 class="fw-bold text-dark text-uppercase mb-1">@(isInHouseBake ? "PHIẾU NHẬP BÁNH TỰ LÀM" : "PHIẾU NHẬP KHO")</h4>
+            <div class="font-monospace text-muted small">Mã số: <strong class="text-dark fs-6">@Model.ReceiptCode</strong></div>
+            <div class="text-muted small">Ngày lập: @Model.ReceiptDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+            <div class="text-muted small">Người nhập: <strong>@(string.IsNullOrWhiteSpace(Model.ImporterName) ? Model.CreatorName : Model.ImporterName)</strong></div>
+        </div>
+    </div>
+
+    <!-- Thông tin đối tác nhà cung cấp -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3">
+                <h6 class="fw-bold text-dark mb-2">
+                    <i class="bi @(isInHouseBake ? "bi-fire text-danger" : "bi-building text-primary") me-2"></i>
+                    @(isInHouseBake ? "NGUỒN BÁNH NƯỚNG NỘI BỘ" : "ĐƠN VỊ CUNG CẤP")
+                </h6>
+                <div class="mb-1"><strong>@(isInHouseBake ? "Bếp sản xuất:" : "Tên NCC:")</strong> @Model.SupplierName</div>
+                @if (!isInHouseBake)
+                {
+                    <div class="mb-1"><strong>Điện thoại:</strong> @(string.IsNullOrEmpty(Model.SupplierPhone) ? "—" : Model.SupplierPhone)</div>
+                    <div class="mb-1"><strong>Mã số thuế:</strong> @(string.IsNullOrEmpty(Model.SupplierTaxCode) ? "—" : Model.SupplierTaxCode)</div>
+                    <div><strong>Địa chỉ:</strong> @(string.IsNullOrEmpty(Model.SupplierAddress) ? "—" : Model.SupplierAddress)</div>
+                }
+                else
+                {
+                    <div class="text-muted small">Bánh do tiệm Hương Cake trực tiếp nướng mới và nhập kho bán trong ngày.</div>
+                }
+            </div>
+        </div>
+        <div class="col-md-6 mt-3 mt-md-0">
+            <div class="p-3 bg-light rounded-3 h-100">
+                <h6 class="fw-bold text-dark mb-2"><i class="bi bi-file-earmark-text me-2 text-primary"></i>GHI CHÚ CHỨNG TỪ</h6>
+                <p class="mb-0 text-muted">
+                    @(string.IsNullOrEmpty(Model.Note) ? "Không có ghi chú thêm." : Model.Note)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách mặt hàng nhập kho -->
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light text-center">
+                <tr>
+                    <th style="width: 40px;">STT</th>
+                    <th style="width: 110px;">Mã sản phẩm</th>
+                    <th>Tên bánh / Nguyên liệu</th>
+                    <th style="width: 90px;">ĐVT</th>
+                    <th style="width: 100px;">Số lô</th>
+                    <th style="width: 100px;">NSX</th>
+                    <th style="width: 100px;">HSD</th>
+                    <th style="width: 80px;" class="text-end">Số lượng</th>
+                    <th style="width: 120px;" class="text-end">Đơn giá</th>
+                    <th style="width: 140px;" class="text-end">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int stt = 1; }
+                @foreach (var d in Model.Details)
+                {
+                    <tr>
+                        <td class="text-center">@(stt++)</td>
+                        <td class="font-monospace text-center">@d.MedicineCode</td>
+                        <td>
+                            <strong class="text-dark d-block">@d.MedicineName</strong>
+                            @if (d.ConversionRate > 1)
+                            {
+                                <small class="text-muted">Quy đổi: 1 @d.UnitName = @d.ConversionRate.ToString("G29") ĐVCS</small>
+                            }
+                        </td>
+                        <td class="text-center">@d.UnitName</td>
+                        <td class="text-center font-monospace fw-semibold">@d.BatchNumber</td>
+                        <td class="text-center font-monospace">@d.MfgDate.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center font-monospace">@d.ExpDate.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end fw-bold">@d.Quantity.ToString("N0")</td>
+                        <td class="text-end font-monospace">@d.UnitPrice.ToString("N0") đ</td>
+                        <td class="text-end fw-bold text-dark font-monospace">@d.LineTotal.ToString("N0") đ</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="9" class="text-end fw-bold py-2">TỔNG CỘNG TIỀN HÀNG (VNĐ):</td>
+                    <td class="text-end fw-bold text-success py-2 font-monospace fs-6">
+                        @Model.TotalAmount.ToString("N0") đ
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <!-- Chữ ký xác nhận các bên -->
+    <div class="row text-center mt-5 pt-3">
+        <div class="col-4">
+            <h6 class="fw-bold text-dark mb-1">@(isInHouseBake ? "Người Làm Bánh / Nhập Kho" : "Người Nhập Kho")</h6>
+            <small class="text-muted d-block mb-2">(Đã ký xác nhận)</small>
+            @if (!string.IsNullOrWhiteSpace(Model.ImporterSignature))
+            {
+                <div class="mb-2 d-flex justify-content-center">
+                    <img src="@Model.ImporterSignature" alt="Chữ ký người nhập" style="max-height: 76px; max-width: 210px; object-fit: contain;" />
+                </div>
+            }
+            else
+            {
+                <div class="mb-4"></div>
+            }
+            <p class="fw-semibold text-dark mb-0">@(string.IsNullOrWhiteSpace(Model.ImporterName) ? Model.CreatorName : Model.ImporterName)</p>
+        </div>
+        <div class="col-4">
+            <h6 class="fw-bold text-dark mb-1">Thủ Kho</h6>
+            <small class="text-muted d-block mb-5">(Ký, ghi rõ họ tên)</small>
+            <p class="text-muted mb-0">@Model.CreatorName</p>
+        </div>
+        <div class="col-4">
+            <h6 class="fw-bold text-dark mb-1">@(isInHouseBake ? "Bếp Trưởng Hương Cake" : "Đại Diện Giao Hàng")</h6>
+            <small class="text-muted d-block mb-5">(Ký, ghi rõ họ tên)</small>
+            <p class="text-muted mb-0">................................................</p>
+        </div>
+    </div>
+</div>

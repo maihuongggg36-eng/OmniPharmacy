@@ -1,0 +1,383 @@
+@model List<OmniPharmacy.Web.Controllers.CategoryPromotionItemDto>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản Lý Ưu Đãi & Nút Giảm Giá (1-100%)";
+    int activeCount = ViewBag.ActivePromotionsCount ?? 0;
+    int birthdayTodayCount = ViewBag.BirthdayTodayCount ?? 0;
+    int birthdayClaimedCount = ViewBag.BirthdayClaimedCount ?? 0;
+}
+
+<div class="container-fluid px-3 px-md-4 py-4">
+    <!-- Breadcrumb & Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1 small">
+                    <li class="breadcrumb-item"><a href="/Admin/Dashboard" class="text-decoration-none text-muted">Quản trị</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Ưu Đãi &amp; Giảm Giá Danh Mục</li>
+                </ol>
+            </nav>
+            <h3 class="fw-extrabold text-dark mb-0">
+                <i class="bi bi-percent text-danger me-2"></i>Quản Lý Ưu Đãi &amp; Nút Giảm Giá (1% – 100%)
+            </h3>
+            <p class="text-secondary small mb-0 mt-1">
+                Người bán thiết lập mức giảm giá cho từng danh mục. Khách hàng mua sản phẩm trong nhóm ưu đãi sẽ tự động được trừ trên Bill thanh toán.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/Medicine" class="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                <i class="bi bi-cake2 me-1"></i>Danh Mục Bánh
+            </a>
+            <a href="/danh-muc/banh-kem-sinh-nhat" target="_blank" class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Xem Menu Bánh (Khách)
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2 fs-5"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Banner hướng dẫn logic người bán -> khách hàng (Pastel Pink) -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-white" style="background: linear-gradient(135deg, #E87A90 0%, #F4A6B8 100%);">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-white p-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 56px; height: 56px; color: #E87A90;">
+                    <i class="bi bi-stars fs-3"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-1 text-white">Quy Trình Ưu Đãi Tự Động Phía Người Bán &amp; Khách Hàng</h5>
+                    <p class="text-white-50 small mb-0" style="max-width: 780px;">
+                        1. Người bán chọn nhóm bánh (ví dụ: <strong>Bánh Mousse &amp; Cheesecake</strong>) &rarr; tích chọn nút giảm giá (ví dụ: <strong>Giảm 20%</strong>). <br>
+                        2. Phía khách hàng: Khi chọn mua bánh trong nhóm ưu đãi, <strong>Bill sẽ tự động hiển thị ưu đãi giảm 20% và tự trừ vào tổng tiền thanh toán</strong>. <br>
+                        3. Các dòng bánh thuộc danh mục khác vẫn <strong>giữ nguyên 100% đơn giá gốc</strong>.
+                    </p>
+                </div>
+            </div>
+            <div class="text-end bg-white bg-opacity-10 p-3 rounded-4 border border-white border-opacity-25">
+                <div class="small text-white-50">Danh mục đang giảm giá</div>
+                <div class="fs-2 fw-extrabold text-white">@activeCount / @Model.Count</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thẻ Ưu Đãi Sinh Nhật Thành Viên Tự Động -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #FFF5F7 0%, #FFFFFF 60%, #FDE8ED 100%); border: 1.5px solid #F2B5C3 !important;">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-start gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 52px; height: 52px; background-color: #FFFFFF; color: #E87A90; border: 1.5px solid #F2B5C3;">
+                    <i class="bi bi-cake2-fill fs-3"></i>
+                </div>
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <h5 class="fw-bold mb-0" style="color: #3B2D2C;">Ưu Đãi Sinh Nhật Thành Viên (Tự Động Tích Hợp Khi Thanh Toán)</h5>
+                        <span class="badge rounded-pill px-2 py-1" style="background-color: #E87A90; color: #FFFFFF;">Dùng 1 lần / năm</span>
+                    </div>
+                    <p class="small text-secondary mb-0">
+                        • <strong>Hạng Bạc:</strong> Giảm thẳng <strong>50.000đ</strong> hoặc <strong>Tặng 1 bánh bất kỳ (0đ)</strong> đúng ngày sinh nhật.<br />
+                        • <strong>Hạng Vàng trở lên (Vàng &amp; Kim Cương):</strong> Tự động <strong>Giảm 40% giá trị đơn hàng</strong> khi thanh toán giỏ hàng đúng ngày sinh nhật; tự động hết hạn sau 1 lần sử dụng.
+                    </p>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="bg-white rounded-3 px-3 py-2 border text-center" style="border-color: #F2B5C3 !important;">
+                    <div class="text-muted" style="font-size: 0.7rem;">SINH NHẬT HÔM NAY</div>
+                    <div class="fw-bold fs-6" style="color: #E87A90;">@birthdayTodayCount khách</div>
+                </div>
+                <div class="bg-white rounded-3 px-3 py-2 border text-center" style="border-color: #F2B5C3 !important;">
+                    <div class="text-muted" style="font-size: 0.7rem;">ĐÃ DÙNG @DateTime.Now.Year</div>
+                    <div class="fw-bold fs-6 text-dark">@birthdayClaimedCount lượt</div>
+                </div>
+                <a href="/LoyaltyAdmin" class="btn rounded-pill px-4 py-2 fw-semibold text-white shadow-sm" style="background-color: #E87A90;">
+                    <i class="bi bi-award me-1"></i>Quản Lý Sinh Nhật &amp; Hạng TV
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- DANH SÁCH DANH MỤC & CÁC NÚT GIẢM GIÁ 1-100% -->
+    <div class="row g-4">
+        @foreach (var cat in Model)
+        {
+            var isTpcn = (cat.Slug == "banh-kem-sinh-nhat" || cat.Slug == "thuc-pham-chuc-nang");
+            var isDiscounted = (cat.DiscountPercent > 0);
+
+            <div class="col-12 col-xl-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden bg-white @(isTpcn ? "border-success border-2 shadow" : "")" id="card_@cat.Id">
+                    @if (isTpcn)
+                    {
+                        <div class="bg-success text-white py-1 px-3 small fw-bold text-uppercase d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-star-fill me-1 text-warning"></i>Danh mục trọng tâm: Bánh Kem Sinh Nhật</span>
+                            <span class="badge bg-white text-success rounded-pill px-2">Ưu tiên trải nghiệm</span>
+                        </div>
+                    }
+
+                    <div class="card-body p-4">
+                        <!-- Tiêu đề danh mục & Huy hiệu phần trăm hiện tại -->
+                        <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">
+                                    <i class="bi bi-folder-check text-success me-2"></i>@cat.Name
+                                </h5>
+                                <div class="text-muted small">
+                                    <span class="font-monospace">/@cat.Slug</span> • <strong>@cat.MedicineCount</strong> sản phẩm đang kinh doanh
+                                </div>
+                            </div>
+                            <div class="text-end" id="statusBadgeContainer_@cat.Id">
+                                @if (isDiscounted)
+                                {
+                                    <span class="badge bg-danger text-white fs-6 px-3 py-2 rounded-pill fw-bold shadow-sm animate__animated animate__pulse animate__infinite">
+                                        <i class="bi bi-tag-fill me-1"></i>ĐANG GIẢM @cat.DiscountPercent%
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-secondary border fs-6 px-3 py-2 rounded-pill fw-semibold">
+                                        Giá gốc (Không giảm)
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Sản phẩm tiêu biểu trong danh mục -->
+                        @if (cat.SampleMedicineNames.Any())
+                        {
+                            <div class="small text-secondary mb-3 p-2 bg-light rounded-3">
+                                <span class="text-muted">Sản phẩm tiêu biểu:</span>
+                                @string.Join(", ", cat.SampleMedicineNames)
+                            </div>
+                        }
+
+                        <hr class="my-3 opacity-25">
+
+                        <!-- FORM CẤU HÌNH NÚT GIẢM GIÁ 1 - 100% -->
+                        <form method="post" asp-action="UpdateDiscount" id="form_@cat.Id" onsubmit="handleDiscountSubmit(event, '@cat.Id')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="categoryId" value="@cat.Id" />
+
+                            <label class="form-label small fw-bold text-dark d-flex justify-content-between align-items-center mb-2">
+                                <span><i class="bi bi-sliders me-1 text-success"></i>Chọn Mức Giảm Giá (1% – 100%):</span>
+                                <span class="fs-5 fw-extrabold text-danger" id="sliderValueText_@cat.Id">@cat.DiscountPercent%</span>
+                            </label>
+
+                            <!-- HÀNG CÁC NÚT BẤM NHANH (QUICK BUTTONS) TỪ 1 - 100% -->
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                @{
+                                    int[] quickPercentages = new int[] { 0, 5, 10, 15, 20, 25, 30, 40, 50, 70, 100 };
+                                }
+                                @foreach (var p in quickPercentages)
+                                {
+                                    var isSelected = (cat.DiscountPercent == p);
+                                    var btnLabel = p == 0 ? "0% (Tắt)" : $"{p}%";
+                                    var btnClass = isSelected
+                                        ? (p == 0 ? "btn-secondary text-white fw-bold shadow-sm" : "btn-danger text-white fw-bold shadow")
+                                        : (p == 20 && isTpcn ? "btn-outline-danger fw-bold border-2" : "btn-outline-secondary");
+
+                                    <button type="button"
+                                            class="btn btn-sm rounded-pill px-2 py-1 quick-btn-@cat.Id @btnClass"
+                                            onclick="selectQuickDiscount('@cat.Id', @p)"
+                                            title="Tích vào nút giảm @p%">
+                                        @if (isSelected && p > 0)
+                                        {
+                                            <i class="bi bi-check-circle-fill me-1"></i>
+                                        }
+                                        @btnLabel
+                                    </button>
+                                }
+                            </div>
+
+                            <!-- THANH TRƯỢT RANGE SLIDER VÀ Ô NHẬP SỐ TỪ 1 ĐẾN 100% -->
+                            <div class="row g-2 align-items-center mb-3">
+                                <div class="col-8 col-sm-9">
+                                    <input type="range"
+                                           class="form-range"
+                                           min="0"
+                                           max="100"
+                                           step="1"
+                                           id="slider_@cat.Id"
+                                           name="discountPercent"
+                                           value="@cat.DiscountPercent"
+                                           oninput="syncDiscountInputs('@cat.Id', this.value)" />
+                                    <div class="d-flex justify-content-between text-muted fs-xs">
+                                        <span>0% (Gốc)</span>
+                                        <span>20% (Ưu đãi)</span>
+                                        <span>50%</span>
+                                        <span>100% (Free)</span>
+                                    </div>
+                                </div>
+                                <div class="col-4 col-sm-3">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number"
+                                               class="form-control text-center fw-bold text-danger"
+                                               min="0"
+                                               max="100"
+                                               id="numberInput_@cat.Id"
+                                               value="@cat.DiscountPercent"
+                                               oninput="syncDiscountInputs('@cat.Id', this.value)" />
+                                        <span class="input-group-text fw-bold">%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Nút Lưu / Áp dụng -->
+                            <div class="d-flex justify-content-between align-items-center pt-2">
+                                <span class="small text-muted" id="ajaxMsg_@cat.Id">
+                                    @if (isDiscounted)
+                                    {
+                                        <span class="text-success"><i class="bi bi-check2 me-1"></i>Đang áp dụng tự trừ trên bill</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Đang bán đúng giá niêm yết</span>
+                                    }
+                                </span>
+                                <button type="submit"
+                                        id="btnSave_@cat.Id"
+                                        class="btn btn-sm rounded-pill px-4 fw-bold @(isTpcn ? "btn-success" : "btn-primary") shadow-sm">
+                                    <i class="bi bi-cloud-arrow-up me-1"></i>Áp Dụng Ưu Đãi
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- TOAST THÔNG BÁO TỨC THÌ -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+    <div id="promoToast" class="toast align-items-center text-white bg-success border-0 rounded-4 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body fs-sm">
+                <i class="bi bi-check-circle-fill me-2 fs-5 align-middle"></i>
+                <span id="promoToastMessage">Đã lưu ưu đãi thành công!</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Đồng bộ giá trị giữa Range Slider và Input Number
+        function syncDiscountInputs(catId, val) {
+            let num = parseInt(val) || 0;
+            num = Math.max(0, Math.min(100, num));
+
+            document.getElementById('slider_' + catId).value = num;
+            document.getElementById('numberInput_' + catId).value = num;
+            document.getElementById('sliderValueText_' + catId).textContent = num + '%';
+
+            // Cập nhật trạng thái active cho các nút bấm nhanh
+            const btns = document.querySelectorAll('.quick-btn-' + catId);
+            btns.forEach(btn => {
+                const label = btn.textContent.trim().replace('%', '').replace('0 (Tắt)', '0');
+                if (parseInt(label) === num) {
+                    btn.className = `btn btn-sm rounded-pill px-2 py-1 quick-btn-${catId} ${num === 0 ? 'btn-secondary text-white fw-bold shadow-sm' : 'btn-danger text-white fw-bold shadow'}`;
+                } else {
+                    btn.className = `btn btn-sm rounded-pill px-2 py-1 quick-btn-${catId} btn-outline-secondary`;
+                }
+            });
+        }
+
+        // Người bán bấm vào nút phần trăm nhanh (ví dụ tích nút 20%)
+        async function selectQuickDiscount(catId, percent) {
+            syncDiscountInputs(catId, percent);
+
+            // Tự động lưu tức thì qua API Ajax
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                const response = await fetch('/PromotionAdmin/UpdateDiscount', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: `categoryId=${catId}&discountPercent=${percent}&__RequestVerificationToken=${encodeURIComponent(token)}`
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    updateCategoryUI(catId, data.discountPercent, data.message);
+                    showToast(data.message);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Xử lý khi bấm nút "Áp Dụng Ưu Đãi"
+        async function handleDiscountSubmit(e, catId) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSave_' + catId);
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang lưu...';
+
+            const form = document.getElementById('form_' + catId);
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('/PromotionAdmin/UpdateDiscount', {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: new URLSearchParams(formData)
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    updateCategoryUI(catId, data.discountPercent, data.message);
+                    showToast(data.message);
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        function updateCategoryUI(catId, percent, message) {
+            const badgeContainer = document.getElementById('statusBadgeContainer_' + catId);
+            const msgArea = document.getElementById('ajaxMsg_' + catId);
+
+            if (percent > 0) {
+                badgeContainer.innerHTML = `
+                    <span class="badge bg-danger text-white fs-6 px-3 py-2 rounded-pill fw-bold shadow-sm animate__animated animate__pulse animate__infinite">
+                        <i class="bi bi-tag-fill me-1"></i>ĐANG GIẢM ${percent}%
+                    </span>
+                `;
+                msgArea.innerHTML = `<span class="text-success fw-semibold"><i class="bi bi-check2-circle me-1"></i>Đã kích hoạt giảm ${percent}% trên bill khách</span>`;
+            } else {
+                badgeContainer.innerHTML = `
+                    <span class="badge bg-light text-secondary border fs-6 px-3 py-2 rounded-pill fw-semibold">
+                        Giá gốc (Không giảm)
+                    </span>
+                `;
+                msgArea.innerHTML = `<span class="text-muted">Đang bán đúng giá niêm yết</span>`;
+            }
+        }
+
+        function showToast(msg) {
+            document.getElementById('promoToastMessage').textContent = msg;
+            const toastEl = document.getElementById('promoToast');
+            const toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+            toast.show();
+        }
+    </script>
+}
+

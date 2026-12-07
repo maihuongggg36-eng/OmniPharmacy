@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1100" width="100%" height="100%">
+  <defs>
+    <linearGradient id="paperBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#FBFBF9" />
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.1" />
+    </filter>
+  </defs>
+
+  <!-- Paper background -->
+  <rect x="20" y="20" width="760" height="1060" rx="8" fill="url(#paperBg)" stroke="#D1D5DB" stroke-width="2" filter="url(#shadow)" />
+
+  <!-- Hospital Header -->
+  <g transform="translate(60, 60)">
+    <!-- Red Cross Emblem -->
+    <rect x="0" y="0" width="48" height="48" rx="8" fill="#DC2626" />
+    <path d="M19 10 h10 v9 h9 v10 h-9 v9 h-10 v-9 h-9 v-10 h9 z" fill="#FFFFFF" />
+
+    <text x="65" y="20" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="bold" fill="#1E3A8A">BỆNH VIỆN ĐA KHOA QUỐC TẾ TRUNG ƯƠNG</text>
+    <text x="65" y="38" font-family="'Segoe UI', Arial, sans-serif" font-size="12" fill="#6B7280">Khoa Khám Bệnh - Phòng khám Nội Tổng Quát 204</text>
+    <text x="65" y="52" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#6B7280">Địa chỉ: 78 Giải Phóng, Đống Đa, Hà Nội | Hotline: (024) 3869 3731</text>
+  </g>
+
+  <!-- Title & Barcode -->
+  <line x1="60" y1="135" x2="740" y2="135" stroke="#2563EB" stroke-width="2" />
+  
+  <text x="400" y="175" font-family="'Segoe UI', Arial, sans-serif" font-size="26" font-weight="900" fill="#1E293B" text-anchor="middle" letter-spacing="1">ĐƠN THUỐC BÁC SĨ (Rx)</text>
+  <text x="400" y="195" font-family="'Segoe UI', Arial, sans-serif" font-size="12" fill="#64748B" text-anchor="middle">Mã số đơn: BV-2026-89214 | Ngày kê: 04/11/2026 14:30</text>
+
+  <!-- Patient Info Box -->
+  <rect x="60" y="215" width="680" height="110" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <g transform="translate(80, 245)" font-family="'Segoe UI', Arial, sans-serif" font-size="14" fill="#334155">
+    <text x="0" y="0">Họ và tên bệnh nhân: <tspan font-weight="bold" fill="#0F172A">Nguyễn Văn An</tspan></text>
+    <text x="420" y="0">Tuổi: <tspan font-weight="bold">38</tspan>    Giới tính: <tspan font-weight="bold">Nam</tspan></text>
+    
+    <text x="0" y="28">Số thẻ BHYT / CCCD: <tspan font-weight="bold">001088019234</tspan></text>
+    <text x="420" y="28">Điện thoại: <tspan font-weight="bold">0901 234 567</tspan></text>
+
+    <text x="0" y="56">Địa chỉ: <tspan font-weight="bold">Số 25 Lạc Trung, P. Vĩnh Tuy, Hai Bà Trưng, Hà Nội</tspan></text>
+  </g>
+
+  <!-- Diagnosis Box -->
+  <rect x="60" y="340" width="680" height="50" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1" />
+  <text x="80" y="371" font-family="'Segoe UI', Arial, sans-serif" font-size="14" fill="#1E40AF">
+    <tspan font-weight="bold">Chẩn đoán (ICD-10):</tspan> Viêm họng cấp do vi khuẩn / Trào ngược dạ dày thực quản (J02.9 - K21.0)
+  </text>
+
+  <!-- Prescribed Medicines Section -->
+  <g transform="translate(60, 425)" font-family="'Segoe UI', Arial, sans-serif">
+    <!-- Big Rx Symbol -->
+    <text x="0" y="25" font-size="36" font-weight="bold" fill="#DC2626" font-style="italic">℞</text>
+    <text x="45" y="20" font-size="16" font-weight="bold" fill="#1E293B">CHỈ ĐỊNH THUỐC ĐIỀU TRỊ:</text>
+
+    <!-- Drug 1 -->
+    <g transform="translate(20, 50)">
+      <text x="0" y="0" font-size="15" font-weight="bold" fill="#0F172A">1. Augmentin 1g (Amoxicillin 875mg + Acid Clavulanic 125mg)</text>
+      <text x="560" y="0" font-size="15" font-weight="bold" fill="#166534" text-anchor="end">SL: 14 Viên (01 Hộp)</text>
+      <text x="20" y="22" font-size="13" font-style="italic" fill="#475569">Uống ngày 2 lần, mỗi lần 1 viên sau ăn sáng - tối.</text>
+    </g>
+
+    <!-- Line divider -->
+    <line x1="20" y1="130" x2="660" y2="130" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4" />
+
+    <!-- Drug 2 -->
+    <g transform="translate(20, 150)">
+      <text x="0" y="0" font-size="15" font-weight="bold" fill="#0F172A">2. Omeprazol 20mg Pharimex</text>
+      <text x="560" y="0" font-size="15" font-weight="bold" fill="#166534" text-anchor="end">SL: 14 Viên (01 Lọ)</text>
+      <text x="20" y="22" font-size="13" font-style="italic" fill="#475569">Uống ngày 1 lần, mỗi lần 1 viên trước ăn sáng 30 phút.</text>
+    </g>
+
+    <!-- Line divider -->
+    <line x1="20" y1="230" x2="660" y2="230" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4" />
+
+    <!-- Drug 3 -->
+    <g transform="translate(20, 250)">
+      <text x="0" y="0" font-size="15" font-weight="bold" fill="#0F172A">3. Paracetamol 500mg DHG</text>
+      <text x="560" y="0" font-size="15" font-weight="bold" fill="#166534" text-anchor="end">SL: 10 Viên (01 Vỉ)</text>
+      <text x="20" y="22" font-size="13" font-style="italic" fill="#475569">Uống khi sốt trên 38.5°C hoặc đau họng nhiều, mỗi lần 1 viên, cách nhau 4-6 giờ.</text>
+    </g>
+  </g>
+
+  <!-- Doctor Advice & Warning -->
+  <rect x="60" y="780" width="680" height="90" rx="6" fill="#FEF3C7" stroke="#FDE68A" stroke-width="1" />
+  <g transform="translate(80, 805)" font-family="'Segoe UI', Arial, sans-serif" font-size="13" fill="#92400E">
+    <text x="0" y="0" font-weight="bold">⚠️ LỜI DẶN CỦA BÁC SĨ ĐIỀU TRỊ:</text>
+    <text x="0" y="22">- Uống thuốc đúng liều, đủ thời gian chỉ định (ít nhất 5-7 ngày đối với kháng sinh).</text>
+    <text x="0" y="42">- Kiêng rượu bia, đồ cay nóng. Tái khám sau 7 ngày hoặc khi có dấu hiệu bất thường.</text>
+  </g>
+
+  <!-- Doctor Signature & Stamp Area -->
+  <g transform="translate(480, 900)" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">
+    <text x="120" y="0" font-size="13" fill="#64748B">Hà Nội, ngày 04 tháng 11 năm 2026</text>
+    <text x="120" y="20" font-size="15" font-weight="bold" fill="#1E293B">BÁC SĨ ĐIỀU TRỊ</text>
+    <text x="120" y="38" font-size="12" font-style="italic" fill="#94A3B8">(Ký, ghi rõ họ tên và đóng dấu)</text>
+
+    <!-- Simulated doctor signature in blue ink -->
+    <path d="M 60 75 Q 90 40 120 70 T 170 65 T 200 80" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round" />
+    <text x="120" y="110" font-size="16" font-weight="bold" fill="#1E3A8A">BS.CKII. Trần Đình Nam</text>
+    <text x="120" y="126" font-size="11" fill="#64748B">CCHN: 004812/HN-CCHN</text>
+  </g>
+
+  <!-- Round Red Hospital Seal -->
+  <circle cx="680" cy="980" r="45" fill="none" stroke="#DC2626" stroke-width="2.5" opacity="0.85" />
+  <circle cx="680" cy="980" r="41" fill="none" stroke="#DC2626" stroke-width="1" stroke-dasharray="3" opacity="0.85" />
+  <text x="680" y="975" font-family="'Segoe UI', Arial, sans-serif" font-size="9" font-weight="bold" fill="#DC2626" text-anchor="middle" opacity="0.9">BỆNH VIỆN ĐKQT</text>
+  <text x="680" y="990" font-family="'Segoe UI', Arial, sans-serif" font-size="8" font-weight="bold" fill="#DC2626" text-anchor="middle" opacity="0.9">TRUNG ƯƠNG</text>
+</svg>
+

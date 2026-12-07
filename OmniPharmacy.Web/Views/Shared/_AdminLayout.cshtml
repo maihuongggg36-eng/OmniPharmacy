@@ -1,0 +1,803 @@
+@{
+    var roleCodes = User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
+    var userFullName = User.FindFirst("FullName")?.Value ?? "";
+    bool isSuperAdminUser = roleCodes.Contains("SUPER_ADMIN") ||
+                            string.Equals(User.Identity?.Name, "admin", StringComparison.OrdinalIgnoreCase) ||
+                            userFullName.Contains("Hoàng Mai Hương");
+    string roleDisplayLabel = isSuperAdminUser
+        ? "Admin Tổng"
+        : (roleCodes.Contains("ADMIN")
+            ? "Quản trị viên hệ thống"
+            : roleCodes.Contains("PHARMACIST")
+                ? "Thợ làm bánh chính"
+                : roleCodes.Contains("CASHIER")
+                    ? "Nhân viên bán bánh"
+                    : roleCodes.Contains("CUSTOMER")
+                        ? "Khách hàng mua bánh"
+                        : "Thành viên tiệm bánh");
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Tiệm Bánh Hương Cake</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        :root {
+            --sidebar-width: 275px;
+            --topbar-height: 66px;
+            --cake-pink-primary: #E87A90;
+            --cake-pink-dark: #D6687E;
+            --cake-pink-deep: #C4536C;
+            --cake-pink-light: #FDE8ED;
+            --cake-pink-subtle: #FFF5F7;
+            --cake-pink-canvas: #FFF9FA;
+            --cake-pink-border: #F5D5DD;
+            --cake-espresso: #3B2D2C;
+            --cake-muted: #846B6D;
+        }
+        body {
+            background-color: var(--cake-pink-canvas);
+            color: var(--cake-espresso);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF7F9 58%, #FDECEF 100%);
+            color: var(--cake-espresso);
+            border-right: 1px solid var(--cake-pink-border);
+            box-shadow: 4px 0 24px rgba(232, 122, 144, 0.07);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            transition: all 0.3s;
+            scrollbar-width: thin;
+            scrollbar-color: #F3C2CD #FFF5F7;
+        }
+        #sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+        #sidebar::-webkit-scrollbar-thumb {
+            background-color: #F3C2CD;
+            border-radius: 4px;
+        }
+        .sidebar-brand-header {
+            background: linear-gradient(135deg, #FFF5F7 0%, #FFFFFF 100%);
+            border-bottom: 1px solid var(--cake-pink-border) !important;
+        }
+        .brand-avatar-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FDE8ED 0%, #FAD4DC 100%);
+            border: 1.5px solid #E87A90;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #D65772;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(232, 122, 144, 0.22);
+            flex-shrink: 0;
+        }
+        .brand-title-text {
+            font-size: 0.96rem;
+            font-weight: 800;
+            letter-spacing: 0.05rem;
+            color: var(--cake-espresso);
+            line-height: 1.15;
+            text-transform: uppercase;
+        }
+        .brand-subtitle-badge {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.11rem;
+            color: var(--cake-pink-primary);
+            text-transform: uppercase;
+        }
+        #sidebar .sidebar-heading {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08rem;
+            color: #B67D88;
+            padding: 1.05rem 1.25rem 0.38rem;
+            font-weight: 800;
+        }
+        #sidebar .nav-link {
+            color: #5C494A;
+            font-size: 0.89rem;
+            padding: 0.56rem 0.95rem;
+            border-radius: 12px;
+            margin: 0.15rem 0.75rem;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+        #sidebar .nav-link:hover {
+            color: var(--cake-pink-deep);
+            background-color: #FFF0F3;
+            border-color: #FAD4DC;
+            transform: translateX(3px);
+        }
+        #sidebar .nav-link.active {
+            color: #FFFFFF;
+            background: linear-gradient(135deg, #F28BA0 0%, #E87A90 100%);
+            border: 1px solid #D6687E;
+            box-shadow: 0 6px 16px rgba(232, 122, 144, 0.28);
+            font-weight: 700;
+        }
+        #sidebar .nav-link i {
+            font-size: 1.08rem;
+            margin-right: 0.72rem;
+            width: 22px;
+            text-align: center;
+            flex-shrink: 0;
+            color: #C78290 !important;
+            transition: color 0.2s;
+        }
+        #sidebar .nav-link:hover i {
+            color: var(--cake-pink-primary) !important;
+        }
+        #sidebar .nav-link.active i {
+            color: #FFFFFF !important;
+        }
+        .sidebar-badge {
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            letter-spacing: 0.03rem;
+            line-height: 1.25;
+            text-transform: uppercase;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .sidebar-badge.badge-live {
+            background-color: #FDE8ED;
+            color: #C4536C;
+            border: 1px solid #F5BAC7;
+        }
+        .sidebar-badge.badge-ai {
+            background-color: #E87A90;
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(232, 122, 144, 0.3);
+        }
+        .sidebar-badge.badge-default {
+            background-color: #FFF0F3;
+            color: #9C5A68;
+            border: 1px solid #F5CFD8;
+        }
+        #sidebar .nav-link.active .sidebar-badge {
+            background-color: rgba(255, 255, 255, 0.26);
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+        #main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+        }
+        #topbar {
+            height: var(--topbar-height);
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--cake-pink-border);
+            box-shadow: 0 2px 12px rgba(232, 122, 144, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 990;
+        }
+        .card-stat {
+            border-radius: 1.15rem;
+            border: 1px solid var(--cake-pink-border) !important;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-stat:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 26px rgba(232, 122, 144, 0.14) !important;
+        }
+        /* Cohesive Pastel Pink & White Admin UI Helpers */
+        .btn-cake-pink {
+            background: linear-gradient(135deg, #F0859B 0%, #E87A90 100%);
+            border: 1px solid #D6687E;
+            color: #FFFFFF !important;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .btn-cake-pink:hover {
+            background: linear-gradient(135deg, #E87A90 0%, #D6687E 100%);
+            color: #FFFFFF !important;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(232, 122, 144, 0.3);
+        }
+        .btn-cake-outline {
+            background: #FFFFFF;
+            border: 1.5px solid #F0B6C2;
+            color: #C4536C !important;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .btn-cake-outline:hover {
+            background: #FFF0F3;
+            border-color: #E87A90;
+            color: #B03E57 !important;
+        }
+        .badge-cake-soft {
+            background-color: #FDE8ED;
+            color: #C4536C;
+            border: 1px solid #F5C2CF;
+        }
+        .card-pink-border {
+            border: 1px solid var(--cake-pink-border) !important;
+            box-shadow: 0 6px 20px rgba(232, 122, 144, 0.07) !important;
+        }
+        .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+            background-color: #E87A90;
+            color: #FFFFFF;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #E87A90;
+            box-shadow: 0 0 0 0.2rem rgba(232, 122, 144, 0.18);
+        }
+        .form-check-input:checked {
+            background-color: #E87A90;
+            border-color: #E87A90;
+        }
+        .form-range::-webkit-slider-thumb {
+            background: #E87A90;
+        }
+        .form-range::-moz-range-thumb {
+            background: #E87A90;
+        }
+        .sidebar-superadmin-bar {
+            background: #FFF0F3;
+            border: 1px dashed #F2B8C6;
+        }
+        .btn-sidebar-tool {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #7D535C;
+            background: #FFFFFF;
+            border: 1px solid #F2D2DA;
+            border-radius: 999px;
+            padding: 2px 9px;
+            line-height: 1.4;
+        }
+        .btn-sidebar-tool:hover, .btn-sidebar-tool.active {
+            background: #E87A90;
+            border-color: #D6687E;
+            color: #FFFFFF;
+        }
+        .btn-sidebar-tool-primary {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: #E87A90;
+            border: 1px solid #D6687E;
+            border-radius: 999px;
+            padding: 2px 9px;
+            line-height: 1.4;
+        }
+        .btn-sidebar-tool-primary:hover {
+            background: #D6687E;
+            color: #FFFFFF;
+        }
+        .sidebar-heading-wrap {
+            position: relative;
+        }
+        .sidebar-item-row .sidebar-quick-actions {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #F3CBD5;
+            box-shadow: 0 2px 8px rgba(232, 122, 144, 0.18);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.16s ease;
+            z-index: 5;
+        }
+        .sidebar-heading-wrap .sidebar-quick-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.16s ease;
+        }
+        .sidebar-item-row:hover .sidebar-quick-actions,
+        .sidebar-heading-wrap:hover .sidebar-quick-actions,
+        #sidebar.sidebar-edit-mode .sidebar-quick-actions {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .sidebar-qa-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1px solid #F2D2DA;
+            background: #FFFFFF;
+            color: #7A545D;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            padding: 0;
+            line-height: 1;
+            transition: all 0.15s ease;
+        }
+        .sidebar-qa-btn.qa-add:hover {
+            background: #E8F5E9;
+            border-color: #66BB6A;
+            color: #2E7D32;
+        }
+        .sidebar-qa-btn.qa-edit:hover {
+            background: #FFF0F3;
+            border-color: #E87A90;
+            color: #C4536C;
+        }
+        .sidebar-qa-btn.qa-delete:hover {
+            background: #FDECEA;
+            border-color: #E53935;
+            color: #C62828;
+        }
+        @@media (max-width: 992px) {
+            #sidebar {
+                margin-left: calc(-1 * var(--sidebar-width));
+            }
+            #sidebar.active {
+                margin-left: 0;
+            }
+            #main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR ĐỘNG THEO PHÂN QUYỀN (PASTEL PINK & WHITE) -->
+    <aside id="sidebar">
+        <div class="d-flex align-items-center justify-content-between px-3 py-3 sidebar-brand-header">
+            <a asp-controller="Account" asp-action="Workspace" class="text-decoration-none d-flex align-items-center gap-2">
+                <div class="brand-avatar-box">
+                    <i class="bi bi-cake2-fill"></i>
+                </div>
+                <div>
+                    <div class="brand-title-text">HƯƠNG CAKE</div>
+                    <div class="brand-subtitle-badge">
+                        @(roleCodes.Contains("ADMIN") || roleCodes.Contains("SUPER_ADMIN") ? "BAKERY CONTROL PANEL" : "PREMIUM BAKERY SUITE")
+                    </div>
+                </div>
+            </a>
+            <button class="btn btn-sm btn-cake-outline d-lg-none rounded-circle" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+        </div>
+
+        @await Component.InvokeAsync("AdminSidebar")
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div id="main-content">
+        <!-- TOPBAR -->
+        <header id="topbar" class="d-flex align-items-center justify-content-between px-3 px-lg-4">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-light border d-lg-none me-1" id="sidebarToggleBtn" style="border-color: var(--cake-pink-border) !important;">
+                    <i class="bi bi-list fs-5 text-cake-primary"></i>
+                </button>
+                <span class="rounded-circle d-none d-sm-inline-flex align-items-center justify-content-center" style="width: 30px; height: 30px; background: #FFF0F3; color: #E87A90;">
+                    <i class="bi bi-cake2"></i>
+                </span>
+                <h5 class="mb-0 fw-bold d-none d-sm-block" style="color: var(--cake-espresso);">@ViewData["Title"]</h5>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center text-dark text-decoration-none dropdown-toggle" id="adminUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="avatar text-white rounded-circle d-flex align-items-center justify-content-center me-2 shadow-xs" style="width: 38px; height: 38px; font-weight: 700; background: linear-gradient(135deg, #F0859B 0%, #E87A90 100%) !important;">
+                            @((User.Identity?.Name ?? "U").Substring(0, 1).ToUpper())
+                        </div>
+                        <div class="d-none d-md-block text-start">
+                            <div class="fw-semibold small leading-tight">@(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">
+                                @if (isSuperAdminUser)
+                                {
+                                    <span class="badge rounded-pill py-0 px-2 fw-bold" style="font-size: 0.68rem; background: #FDE8ED; color: #C4536C; border: 1px solid #F5BAC7;"><i class="bi bi-star-fill me-1"></i>Admin Tổng</span>
+                                }
+                                else
+                                {
+                                    @roleDisplayLabel
+                                }
+                            </div>
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2 py-1" style="min-width: 210px;" aria-labelledby="adminUserDropdown">
+                        <li>
+                            <a class="dropdown-item py-2 fw-semibold text-dark d-flex align-items-center gap-2" asp-controller="Account" asp-action="Profile">
+                                <i class="bi bi-person text-success"></i>
+                                <span>@(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</span>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1" /></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item text-danger py-2 d-flex align-items-center gap-2">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>Đăng xuất</span>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE BODY -->
+        <main class="flex-grow-1 p-3 p-lg-4">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2 fs-5 align-middle"></i>
+                    <span class="align-middle fw-medium">@TempData["SuccessMessage"]</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2 fs-5 align-middle"></i>
+                    <span class="align-middle fw-medium">@TempData["ErrorMessage"]</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-white border-top py-3 px-4 text-muted small d-flex justify-content-between">
+            <span>&copy; 2026 - <strong>Tiệm Bánh Hương Cake</strong> - Hệ Thống Quản Lý Bán Bánh Hương Cake.</span>
+            <span>Phiên bản 2.0 RBAC</span>
+        </footer>
+    </div>
+
+    <!-- TOAST CONTAINER FOR AJAX -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
+        <div id="liveToast" class="toast align-items-center text-white border-0 rounded-3 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center" id="toastMessage">
+                    <i class="bi bi-info-circle me-2 fs-5"></i> Thông báo
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $('#sidebarToggleBtn').on('click', function () {
+            $('#sidebar').toggleClass('active');
+        });
+        $('#sidebarCloseBtn').on('click', function () {
+            $('#sidebar').removeClass('active');
+        });
+
+        function showToast(message, type = 'success') {
+            const toastEl = document.getElementById('liveToast');
+            const toastMessageEl = document.getElementById('toastMessage');
+
+            toastEl.className = 'toast align-items-center text-white border-0 rounded-3 shadow bg-' + type;
+            const icon = type === 'success'
+                ? 'bi-check-circle-fill'
+                : (type === 'danger' ? 'bi-exclamation-triangle-fill' : 'bi-info-circle-fill');
+            toastMessageEl.innerHTML = '';
+            const iconEl = document.createElement('i');
+            iconEl.className = `bi ${icon} me-2 fs-5`;
+            toastMessageEl.appendChild(iconEl);
+            toastMessageEl.appendChild(document.createTextNode(' ' + message));
+
+            const toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+            toast.show();
+        }
+    </script>
+    @if (isSuperAdminUser)
+    {
+        <div class="modal fade" id="sidebarQuickMenuModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+                    <div class="modal-header border-bottom px-4 py-3" style="background: #FFF5F7;">
+                        <h6 class="modal-title fw-bold mb-0" style="color: #3B2D2C;">
+                            <i class="bi bi-layout-sidebar-inset me-2" style="color: #E87A90;"></i>
+                            <span id="sbMenuModalTitle">Thêm đầu mục Sidebar</span>
+                        </h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="sbMenuId" />
+                        <input type="hidden" id="sbMenuMenuId" />
+                        <input type="hidden" id="sbMenuRequiredPermission" />
+                        <input type="hidden" id="sbMenuIsGroup" value="0" />
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Tên hiển thị đầu mục <span class="text-danger">*</span></label>
+                            <input type="text" id="sbMenuTitle" class="form-control" maxlength="150" placeholder="vd: Bánh Kem Thiết Kế Riêng" />
+                        </div>
+
+                        <div class="mb-3" id="sbMenuParentWrap">
+                            <label class="form-label small fw-bold">Thuộc nhóm trên Sidebar</label>
+                            <select id="sbMenuParentId" class="form-select"></select>
+                        </div>
+
+                        <div class="mb-3" id="sbMenuUrlWrap">
+                            <label class="form-label small fw-bold">Đường dẫn URL <span class="text-danger">*</span></label>
+                            <input type="text" id="sbMenuUrl" class="form-control font-monospace" list="sbMenuUrlSuggestions" placeholder="vd: /Medicine hoặc /BannerAdmin" />
+                            <datalist id="sbMenuUrlSuggestions">
+                                <option value="/Report/Dashboard">Tổng Quan Tiệm Bánh</option>
+                                <option value="/POS">Quầy Thu Ngân (POS)</option>
+                                <option value="/Order">Quản Lý Đơn Hàng &amp; Chốt Đơn</option>
+                                <option value="/PrescriptionAdmin">Đặt Bánh Theo Mẫu</option>
+                                <option value="/Medicine">Danh Mục Bánh Hương Cake</option>
+                                <option value="/CrmAdmin">Khách Hàng (CRM)</option>
+                                <option value="/LoyaltyAdmin">Thành Viên &amp; Loyalty</option>
+                                <option value="/PromotionAdmin">Khuyến Mãi &amp; Voucher</option>
+                                <option value="/BatchAdmin">Kho Bánh &amp; Hạn Lô FEFO</option>
+                                <option value="/Warehouse/Inventory">Kho Nguyên Liệu &amp; Nhập Kho</option>
+                                <option value="/Supplier">Nhà Cung Cấp Nguyên Liệu</option>
+                                <option value="/BannerAdmin">Chỉnh Sửa Banner</option>
+                                <option value="/MediaAdmin">Thư Viện Media Ảnh Bánh</option>
+                                <option value="/Admin/Menus">Sửa Menu Bên Trái (Sidebar)</option>
+                                <option value="/UserAdmin">Quản Lý Quản Trị Viên</option>
+                                <option value="/RbacAdmin">Ma Trận Phân Quyền (RBAC)</option>
+                            </datalist>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Icon (Bootstrap Icon)</label>
+                                <input type="text" id="sbMenuIcon" class="form-control font-monospace" placeholder="bi-cake2" />
+                            </div>
+                            <div class="col-3">
+                                <label class="form-label small fw-bold">Nhãn Badge</label>
+                                <input type="text" id="sbMenuBadge" class="form-control" maxlength="50" placeholder="Mới" />
+                            </div>
+                            <div class="col-3">
+                                <label class="form-label small fw-bold">Thứ tự</label>
+                                <input type="number" id="sbMenuSortOrder" class="form-control" min="0" value="0" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3 bg-light">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                        <button type="button" class="btn btn-cake-pink rounded-pill px-4" onclick="submitSidebarQuickSave()">
+                            <i class="bi bi-check2-circle me-1"></i>Lưu thay đổi
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function getSidebarMenuId() {
+                const sbContainer = document.getElementById('adminSidebarContainer');
+                return sbContainer ? (sbContainer.getAttribute('data-sidebar-menu-id') || '') : '';
+            }
+
+            function getSidebarAntiForgeryToken() {
+                return document.querySelector('#sidebarMenuTokenHost input[name="__RequestVerificationToken"]')?.value
+                    || document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                    || '';
+            }
+
+            async function callSidebarMenuApi(url, payload) {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': getSidebarAntiForgeryToken()
+                    },
+                    body: JSON.stringify(payload)
+                });
+                let data = null;
+                try {
+                    data = await res.json();
+                } catch {
+                    data = null;
+                }
+                if (!res.ok) {
+                    return {
+                        success: false,
+                        message: (data && data.message) ? data.message : `Lỗi máy chủ (${res.status}).`
+                    };
+                }
+                return data || { success: false, message: 'Không đọc được phản hồi từ máy chủ.' };
+            }
+
+            function syncSidebarEditModeUi(enabled) {
+                const sb = document.getElementById('sidebar');
+                const btn = document.getElementById('sidebarEditToggleBtn');
+                if (sb) sb.classList.toggle('sidebar-edit-mode', enabled);
+                if (btn) {
+                    btn.classList.toggle('active', enabled);
+                    const label = btn.querySelector('span');
+                    if (label) label.textContent = enabled ? 'Đang sửa' : 'Sửa menu';
+                }
+            }
+
+            function toggleSidebarEditMode() {
+                const sb = document.getElementById('sidebar');
+                const next = !(sb && sb.classList.contains('sidebar-edit-mode'));
+                localStorage.setItem('huongcake_sidebar_edit_mode', next ? '1' : '0');
+                syncSidebarEditModeUi(next);
+            }
+
+            function populateSidebarParentSelect(selectedParentId) {
+                const select = document.getElementById('sbMenuParentId');
+                if (!select) return;
+                select.innerHTML = '<option value="">-- Nhóm cấp 1 (Tiêu đề khu vực) --</option>';
+                document.querySelectorAll('#adminSidebarContainer .sidebar-group-block').forEach(grp => {
+                    const gid = grp.getAttribute('data-sidebar-group-id');
+                    const gtitle = grp.getAttribute('data-group-title') || '';
+                    if (!gid) return;
+                    const opt = document.createElement('option');
+                    opt.value = gid;
+                    opt.textContent = gtitle;
+                    select.appendChild(opt);
+                });
+                select.value = selectedParentId || '';
+            }
+
+            function openSidebarCreateModal(parentId, isGroup) {
+                document.getElementById('sbMenuModalTitle').textContent = isGroup
+                    ? 'Thêm nhóm menu mới trên Sidebar'
+                    : 'Thêm đầu mục mới vào Sidebar';
+                document.getElementById('sbMenuId').value = '';
+                document.getElementById('sbMenuMenuId').value = getSidebarMenuId();
+                document.getElementById('sbMenuRequiredPermission').value = '';
+                document.getElementById('sbMenuIsGroup').value = isGroup ? '1' : '0';
+                document.getElementById('sbMenuTitle').value = '';
+                document.getElementById('sbMenuUrl').value = isGroup ? '#' : '/';
+                document.getElementById('sbMenuIcon').value = isGroup ? 'bi-folder2-open' : 'bi-cake2';
+                document.getElementById('sbMenuBadge').value = '';
+                document.getElementById('sbMenuSortOrder').value = '0';
+
+                populateSidebarParentSelect(isGroup ? '' : (parentId || ''));
+                document.getElementById('sbMenuParentWrap').style.display = isGroup ? 'none' : '';
+                document.getElementById('sbMenuUrlWrap').style.display = isGroup ? 'none' : '';
+
+                new bootstrap.Modal(document.getElementById('sidebarQuickMenuModal')).show();
+            }
+
+            function openSidebarEditModal(btn, ev) {
+                if (ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                }
+                const item = JSON.parse(btn.getAttribute('data-item'));
+                const isGroup = !item.parentId && item.url === '#';
+
+                document.getElementById('sbMenuModalTitle').textContent = isGroup
+                    ? `Sửa nhóm: ${item.title}`
+                    : `Sửa đầu mục: ${item.title}`;
+                document.getElementById('sbMenuId').value = item.id || '';
+                document.getElementById('sbMenuMenuId').value = item.menuId || getSidebarMenuId();
+                document.getElementById('sbMenuRequiredPermission').value = item.requiredPermission || '';
+                document.getElementById('sbMenuIsGroup').value = isGroup ? '1' : '0';
+                document.getElementById('sbMenuTitle').value = item.title || '';
+                document.getElementById('sbMenuUrl').value = item.url || '/';
+                document.getElementById('sbMenuIcon').value = item.icon || '';
+                document.getElementById('sbMenuBadge').value = item.badgeText || '';
+                document.getElementById('sbMenuSortOrder').value = item.sortOrder || 0;
+
+                populateSidebarParentSelect(item.parentId || '');
+                document.getElementById('sbMenuParentWrap').style.display = isGroup ? 'none' : '';
+                document.getElementById('sbMenuUrlWrap').style.display = isGroup ? 'none' : '';
+
+                new bootstrap.Modal(document.getElementById('sidebarQuickMenuModal')).show();
+            }
+
+            async function submitSidebarQuickSave() {
+                const title = (document.getElementById('sbMenuTitle').value || '').trim();
+                if (!title) {
+                    showToast('Vui lòng nhập tên đầu mục menu.', 'warning');
+                    document.getElementById('sbMenuTitle').focus();
+                    return;
+                }
+
+                const isGroup = document.getElementById('sbMenuIsGroup').value === '1';
+                const parentVal = isGroup ? null : (document.getElementById('sbMenuParentId').value || null);
+                let urlVal = isGroup ? '#' : (document.getElementById('sbMenuUrl').value || '').trim();
+                if (!parentVal && !urlVal) urlVal = '#';
+
+                const idVal = document.getElementById('sbMenuId').value;
+                const payload = {
+                    id: idVal ? idVal : null,
+                    menuId: document.getElementById('sbMenuMenuId').value || getSidebarMenuId(),
+                    parentId: parentVal,
+                    title: title,
+                    targetType: 'CUSTOM_URL',
+                    targetId: null,
+                    customUrl: urlVal,
+                    icon: (document.getElementById('sbMenuIcon').value || '').trim(),
+                    badgeText: (document.getElementById('sbMenuBadge').value || '').trim(),
+                    sortOrder: parseInt(document.getElementById('sbMenuSortOrder').value || '0', 10) || 0,
+                    isActive: true,
+                    requiredPermission: document.getElementById('sbMenuRequiredPermission').value || null
+                };
+
+                try {
+                    const res = await callSidebarMenuApi('/Admin/Menus/Save', payload);
+                    if (!res.success) {
+                        showToast(res.message || 'Không thể lưu đầu mục menu.', 'danger');
+                        return;
+                    }
+                    const modalEl = document.getElementById('sidebarQuickMenuModal');
+                    bootstrap.Modal.getInstance(modalEl)?.hide();
+                    showToast(res.message || 'Đã lưu đầu mục menu!', 'success');
+                    setTimeout(() => window.location.reload(), 350);
+                } catch {
+                    showToast('Lỗi kết nối máy chủ khi lưu đầu mục menu.', 'danger');
+                }
+            }
+
+            async function deleteSidebarMenuItem(btn, ev) {
+                if (ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                }
+                const id = btn.getAttribute('data-id');
+                const title = btn.getAttribute('data-title') || '';
+                const childCount = parseInt(btn.getAttribute('data-children') || '0', 10) || 0;
+                const deletedUrl = (btn.getAttribute('data-url') || '').toLowerCase();
+
+                const msg = childCount > 0
+                    ? `Xác nhận xóa nhóm "${title}" cùng ${childCount} đầu mục con khỏi thanh Sidebar?`
+                    : `Xác nhận xóa đầu mục "${title}" khỏi thanh Sidebar?`;
+                if (!confirm(msg)) return;
+
+                try {
+                    const res = await callSidebarMenuApi('/Admin/Menus/Delete', { id });
+                    if (!res.success) {
+                        showToast(res.message || 'Không thể xóa đầu mục.', 'danger');
+                        return;
+                    }
+
+                    document.querySelectorAll(`[data-sidebar-item-id="${id}"], [data-sidebar-group-id="${id}"]`).forEach(el => el.remove());
+                    const tableCard = document.getElementById(`group-card-${id}`);
+                    if (tableCard) tableCard.remove();
+
+                    showToast(res.message || `Đã xóa "${title}".`, 'success');
+
+                    const pathNow = window.location.pathname.toLowerCase();
+                    if (pathNow.includes('/menu') || (deletedUrl && deletedUrl !== '#' && pathNow === deletedUrl)) {
+                        setTimeout(() => window.location.reload(), 350);
+                    }
+                } catch {
+                    showToast('Lỗi kết nối máy chủ khi xóa đầu mục.', 'danger');
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                if (localStorage.getItem('huongcake_sidebar_edit_mode') === '1') {
+                    syncSidebarEditModeUi(true);
+                }
+            });
+        </script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

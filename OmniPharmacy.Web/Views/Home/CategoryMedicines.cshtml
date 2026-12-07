@@ -1,0 +1,538 @@
+@model List<OmniPharmacy.Application.DTOs.ClientMedicineCardDto>
+@{
+    Layout = "_LayoutClient";
+    var category = ViewBag.CurrentCategory as OmniPharmacy.Domain.Entities.Category;
+    ViewData["Title"] = $"Danh Mục Bánh: {category?.Name ?? "Hương Cake"}";
+    var totalItems = Model?.Count ?? 0;
+}
+
+<style>
+    .cat-hero-banner {
+        position: relative;
+        overflow: hidden;
+        border-radius: 26px;
+        background: linear-gradient(135deg, #FFF0F3 0%, #FDE2E9 55%, #FAD4DC 100%);
+        border: 1px solid #F4C4D0;
+        box-shadow: 0 14px 34px rgba(232, 122, 144, 0.14);
+        color: #3B2D2C;
+    }
+    .cat-hero-arch-1,
+    .cat-hero-arch-2 {
+        position: absolute;
+        border-radius: 999px;
+        pointer-events: none;
+        background: rgba(255, 255, 255, 0.45);
+    }
+    .cat-hero-arch-1 {
+        width: 240px;
+        height: 240px;
+        top: -80px;
+        right: -40px;
+    }
+    .cat-hero-arch-2 {
+        width: 150px;
+        height: 150px;
+        bottom: -55px;
+        right: 160px;
+        background: rgba(255, 255, 255, 0.32);
+    }
+    .cat-breadcrumb-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(255, 255, 255, 0.78);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid #F4CED8;
+        border-radius: 9999px;
+        padding: 0.35rem 0.95rem;
+        font-size: 0.78rem;
+    }
+
+    /* Instant Filter Toolbar */
+    .cat-filter-toolbar {
+        background: #FFFFFF;
+        border: 1.5px solid #F4D4DC;
+        border-radius: 22px;
+        padding: 1rem 1.2rem;
+        box-shadow: 0 10px 26px rgba(232, 122, 144, 0.08);
+    }
+    .cat-pills-scroll {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 0.45rem;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 2px;
+    }
+    .cat-pills-scroll::-webkit-scrollbar {
+        display: none;
+    }
+    .cat-filter-pill {
+        border: 1.5px solid #F4DCE2;
+        background: #FFF9FA;
+        color: #5C494A;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border-radius: 9999px;
+        padding: 0.45rem 0.95rem;
+        min-height: 38px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .cat-filter-pill:hover,
+    .cat-filter-pill.active {
+        background: linear-gradient(135deg, #F0859B 0%, #E87A90 100%);
+        border-color: #E87A90;
+        color: #FFFFFF;
+        box-shadow: 0 6px 14px rgba(232, 122, 144, 0.24);
+    }
+    .cat-quick-search-pill {
+        display: flex;
+        align-items: center;
+        background: #FFF9FA;
+        border: 1.5px solid #F2CED8;
+        border-radius: 9999px;
+        padding: 0 0.85rem;
+        height: 40px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cat-quick-search-pill:focus-within {
+        background: #FFFFFF;
+        border-color: #E87A90;
+        box-shadow: 0 0 0 3px rgba(232, 122, 144, 0.14);
+    }
+    .cat-quick-search-pill input {
+        border: none;
+        background: transparent;
+        outline: none;
+        font-size: 0.84rem;
+        color: #3B2D2C;
+        width: 100%;
+        padding-left: 0.45rem;
+    }
+
+    /* Product Cards */
+    .cat-card-col {
+        transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cat-card-col.is-filtering-out {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    .cat-prod-card {
+        background: #FFFFFF;
+        border: 1px solid #F4DCE2;
+        border-radius: 22px;
+        padding: 0.9rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 8px 22px rgba(232, 122, 144, 0.06);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.25s ease;
+    }
+    .cat-thumb-box {
+        position: relative;
+        height: 155px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #FFF9FA;
+        border: 1px solid #F8E5EA;
+        margin-bottom: 0.85rem;
+    }
+    @@media (min-width: 768px) {
+        .cat-thumb-box {
+            height: 200px;
+        }
+    }
+    .cat-thumb-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cat-quickview-pill {
+        position: absolute;
+        left: 50%;
+        bottom: 10px;
+        transform: translate(-50%, 10px);
+        opacity: 0;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        color: #C4536C;
+        border: 1px solid #F2BAC7;
+        border-radius: 9999px;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        z-index: 3;
+        transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+    .cat-wishlist-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 4;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid #F4DCE2;
+        color: #E87A90;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.92rem;
+        box-shadow: 0 4px 10px rgba(59, 45, 44, 0.08);
+    }
+    @@media (hover: hover) and (pointer: fine) {
+        .cat-prod-card:hover {
+            transform: translateY(-6px);
+            border-color: #F2B5C3;
+            box-shadow: 0 18px 36px rgba(232, 122, 144, 0.16);
+        }
+        .cat-prod-card:hover .cat-thumb-box img {
+            transform: scale(1.07);
+        }
+        .cat-prod-card:hover .cat-quickview-pill {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Category Hero Banner (Pastel Pink Multi-Layer) -->
+    <div class="cat-hero-banner p-4 p-lg-5 mb-4 hero-reveal">
+        <span class="cat-hero-arch-1" aria-hidden="true"></span>
+        <span class="cat-hero-arch-2" aria-hidden="true"></span>
+
+        <div class="position-relative" style="z-index: 2;">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb mb-0 cat-breadcrumb-pill">
+                    <li class="breadcrumb-item"><a href="/" class="text-cake-primary text-decoration-none fw-semibold">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a href="/Home/Search" class="text-cake-primary text-decoration-none fw-semibold">Menu Bánh</a></li>
+                    <li class="breadcrumb-item active fw-bold" style="color: #3B2D2C;" aria-current="page">@(category?.Name ?? "Tất cả")</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0 shadow-xs"
+                         style="width: 62px; height: 62px; background-color: #FFFFFF; color: #E87A90; border: 1.5px solid #F4C4D0;">
+                        <i class="bi bi-cake2-fill fs-2"></i>
+                    </div>
+                    <div>
+                        <h1 class="fw-bold mb-1 font-serif" style="color: #3B2D2C; font-size: clamp(1.45rem, 3vw, 2.15rem);">
+                            @(category?.Name ?? "Danh Mục Bánh Hương Cake")
+                        </h1>
+                        <p class="mb-0 small" style="color: #6E5B59;">
+                            Tổng hợp các dòng bánh ngọt, bánh kem tươi hảo hạng nướng mới mỗi ngày từ Bếp Bánh Hương Cake.
+                        </p>
+                    </div>
+                </div>
+
+                @if ((category?.DiscountPercent ?? 0) > 0)
+                {
+                    <div class="flex-shrink-0">
+                        <span class="badge rounded-pill px-3 py-2 fw-bold shadow-xs"
+                              style="background: #FFFFFF; color: #C4536C; border: 1.5px solid #E87A90; font-size: 0.78rem;">
+                            <i class="bi bi-tag-fill me-1" style="color: #E87A90;"></i>ƯU ĐÃI ĐẶC BIỆT: GIẢM @category!.DiscountPercent% DANH MỤC NÀY
+                        </span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <!-- Instant Filter & Sort Toolbar (Image 6 Harmony) -->
+        <div class="cat-filter-toolbar mb-4 reveal-on-scroll reveal-up">
+            <div class="row g-3 align-items-center">
+                <div class="col-12 col-lg-5">
+                    <div class="cat-pills-scroll" id="catFilterPills">
+                        <button type="button" class="cat-filter-pill active" data-filter="all">Tất cả (@totalItems)</button>
+                        <button type="button" class="cat-filter-pill" data-filter="ready">Có sẵn trong ngày</button>
+                        <button type="button" class="cat-filter-pill" data-filter="custom">Bánh đặt theo mẫu</button>
+                        <button type="button" class="cat-filter-pill" data-filter="sale">Đang giảm giá</button>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-7 col-lg-4">
+                    <div class="cat-quick-search-pill">
+                        <i class="bi bi-search text-cake-primary"></i>
+                        <input type="text" id="catQuickSearch" placeholder="Lọc nhanh tên bánh hoặc hương vị..." oninput="applyCatFilters()" />
+                    </div>
+                </div>
+                <div class="col-12 col-sm-5 col-lg-3 d-flex align-items-center gap-2">
+                    <select id="catSortSelect" class="form-select form-select-sm rounded-pill" style="border-color: #F2CED8; height: 40px; color: #3B2D2C;" onchange="applyCatFilters()" aria-label="Sắp xếp sản phẩm">
+                        <option value="default">Sắp xếp: Mặc định</option>
+                        <option value="price_asc">Giá thấp &rarr; cao</option>
+                        <option value="price_desc">Giá cao &rarr; thấp</option>
+                        <option value="discount_desc">Khuyến mãi tốt nhất</option>
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top fs-xs text-muted" style="border-color: #F9E6EB !important;">
+                <span>Đang hiển thị <strong class="text-cake-primary" id="catVisibleCount">@totalItems</strong> / @totalItems sản phẩm</span>
+                <button type="button" class="btn btn-link btn-sm p-0 text-cake-primary text-decoration-none fw-semibold d-none" id="catResetBtn" onclick="resetCatFilters()">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Đặt lại bộ lọc
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-3 g-lg-4" id="catProductsGrid">
+            @{
+                int idx = 0;
+            }
+            @foreach (var med in Model)
+            {
+                var effPrice = med.DiscountPercent > 0 ? med.DiscountedPrice : med.SalePrice;
+                var flavorText = string.IsNullOrWhiteSpace(med.ActiveIngredient) ? "Kem tươi & bơ Pháp hảo hạng" : med.ActiveIngredient;
+                var delayCls = $"stagger-{(idx % 4) + 1}";
+                <div class="col-6 col-md-4 col-lg-3 cat-card-col reveal-on-scroll reveal-up @delayCls"
+                     data-order="@idx"
+                     data-name="@med.Name.ToLowerInvariant()"
+                     data-flavor="@flavorText.ToLowerInvariant()"
+                     data-price="@effPrice"
+                     data-discount="@med.DiscountPercent"
+                     data-rx="@(med.IsPrescription ? "1" : "0")"
+                     data-instock="@(med.InStock ? "1" : "0")">
+                    <div class="cat-prod-card @(med.InStock ? "" : "cake-card-out-of-stock")" data-spotlight="true">
+                        <div class="cat-thumb-box">
+                            @if (!med.InStock)
+                            {
+                                <span class="badge badge-out-of-stock position-absolute top-0 start-0 m-2 rounded-pill fs-xs" style="z-index: 4;">
+                                    <i class="bi bi-x-circle me-1"></i>Hết hàng
+                                </span>
+                            }
+                            else if (med.DiscountPercent > 0)
+                            {
+                                <span class="badge position-absolute top-0 start-0 m-2 rounded-pill fs-xs fw-bold shadow-xs"
+                                      style="background-color: #C4536C; color: #FFFFFF; z-index: 4;">
+                                    -@med.DiscountPercent%
+                                </span>
+                            }
+                            else if (med.IsPrescription)
+                            {
+                                <span class="badge position-absolute top-0 start-0 m-2 rounded-pill fs-xs fw-bold"
+                                      style="background-color: #E87A90; color: #FFFFFF; z-index: 4;">Bánh Đặt</span>
+                            }
+                            else
+                            {
+                                <span class="badge position-absolute top-0 start-0 m-2 rounded-pill fs-xs fw-bold"
+                                      style="background-color: #FDE8ED; color: #C4536C; border: 1px solid #F4C4D0; z-index: 4;">Nướng Mới</span>
+                            }
+
+                            <button type="button"
+                                    class="cat-wishlist-btn"
+                                    aria-label="Yêu thích @med.Name"
+                                    onclick="if (window.BakeryMotion) window.BakeryMotion.popHeart(this);">
+                                <i class="bi bi-heart"></i>
+                            </button>
+
+                            <a href="/Home/Detail/@med.Id" class="d-block w-100 h-100 text-decoration-none">
+                                <img src="@(string.IsNullOrWhiteSpace(med.ImageUrl) ? "/images/medicines/medicine-default.svg" : med.ImageUrl)"
+                                     alt="@med.Name"
+                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80';" />
+                            </a>
+
+                            @if (!med.InStock)
+                            {
+                                <div class="cake-soldout-overlay">
+                                    <span class="cake-soldout-pill">Hết hàng</span>
+                                </div>
+                            }
+
+                            <a href="/Home/Detail/@med.Id" class="cat-quickview-pill d-none d-lg-inline-flex align-items-center gap-1">
+                                <i class="bi bi-eye"></i><span>Xem chi tiết</span>
+                            </a>
+                        </div>
+
+                        <div class="flex-grow-1 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fs-xs text-uppercase fw-bold" style="color: #E87A90;">@med.CategoryName</span>
+                                @if (!med.InStock)
+                                {
+                                    <span class="badge badge-out-of-stock" style="font-size: 0.62rem;">Hết hàng</span>
+                                }
+                                else if (med.IsPrescription && med.DiscountPercent > 0)
+                                {
+                                    <span class="badge badge-cake" style="font-size: 0.62rem;">Bánh Đặt</span>
+                                }
+                            </div>
+
+                            <h6 class="fw-bold mb-1 line-clamp-2">
+                                <a href="/Home/Detail/@med.Id" class="text-decoration-none" style="color: #3B2D2C;">@med.Name</a>
+                            </h6>
+                            <div class="text-muted fs-xs mb-2 line-clamp-1">Vị: @flavorText</div>
+
+                            <div class="mt-auto pt-2 border-top" style="border-color: #F6DCE2 !important;">
+                                <div class="d-flex justify-content-between align-items-baseline mb-2">
+                                    @if (med.DiscountPercent > 0)
+                                    {
+                                        <div>
+                                            <span class="fs-5 fw-extrabold" style="color: #C4536C;">@med.DiscountedPrice.ToString("N0") đ</span>
+                                            <del class="text-muted small ms-1">@med.SalePrice.ToString("N0") đ</del>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="fs-5 fw-extrabold" style="color: #E87A90;">@med.SalePrice.ToString("N0") đ</span>
+                                    }
+                                    <span class="text-muted fs-xs">/@med.PrimaryUnitName</span>
+                                </div>
+
+                                @if (med.InStock)
+                                {
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <button type="button" class="btn btn-outline-cake flex-fill rounded-pill py-1-5 fw-bold btn-sm"
+                                                onclick="handleCatAddToCart(this, '@med.Id', '@med.PrimaryUnitId', 1)">
+                                            <i class="bi bi-cart-plus me-1"></i>Thêm giỏ
+                                        </button>
+                                        <button type="button" class="btn btn-cake-primary flex-fill rounded-pill py-1-5 fw-bold btn-sm"
+                                                onclick="buyNow(this, '@med.Id', '@med.PrimaryUnitId', 1)">
+                                            <i class="bi bi-bag-check me-1"></i>Mua ngay
+                                        </button>
+                                        @if (med.IsPrescription)
+                                        {
+                                            <button type="button" class="btn btn-outline-cake rounded-pill px-2 py-1-5 btn-sm" data-bs-toggle="modal" data-bs-target="#rxUploadModal" title="Đặt mẫu riêng">
+                                                <i class="bi bi-cake2"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn-out-of-stock-cake" disabled aria-disabled="true">
+                                        <i class="bi bi-x-circle"></i>
+                                        <span>Tạm hết hàng</span>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                idx++;
+            }
+        </div>
+
+        <div id="catEmptyFilterState" class="card border-0 rounded-4 p-5 text-center bg-white mt-3 d-none" style="border: 1px solid #F4DCE2 !important; box-shadow: var(--cake-shadow-pink);">
+            <i class="bi bi-search-heart fs-1 d-block mb-3 text-cake-primary"></i>
+            <h5 class="fw-bold" style="color: #3B2D2C;">Không tìm thấy mẫu bánh khớp bộ lọc</h5>
+            <p class="text-muted fs-sm mb-3">Thử thay đổi từ khóa hoặc chọn lại bộ lọc để xem toàn bộ bánh trong danh mục.</p>
+            <div>
+                <button type="button" class="btn btn-cake-primary rounded-pill px-4" onclick="resetCatFilters()">Xem tất cả bánh</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 rounded-4 p-5 text-center bg-white" style="border: 1px solid #F4DCE2 !important; box-shadow: var(--cake-shadow-pink);">
+            <i class="bi bi-cake2 fs-1 d-block mb-3 text-cake-primary"></i>
+            <h5 class="fw-bold" style="color: #3B2D2C;">Chưa có sản phẩm bánh trong danh mục này</h5>
+            <p class="text-muted fs-sm mb-3">Vui lòng quay lại sau hoặc liên hệ Hotline Hương Cake để được tư vấn đặt bánh.</p>
+            <div>
+                <a href="/" class="btn btn-cake-primary rounded-pill px-4 fw-bold">Về Trang Chủ</a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        let currentCatFilter = 'all';
+
+        document.querySelectorAll('#catFilterPills .cat-filter-pill').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('#catFilterPills .cat-filter-pill').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentCatFilter = this.getAttribute('data-filter') || 'all';
+                applyCatFilters();
+            });
+        });
+
+        function applyCatFilters() {
+            const grid = document.getElementById('catProductsGrid');
+            if (!grid) return;
+
+            const kw = (document.getElementById('catQuickSearch')?.value || '').trim().toLowerCase();
+            const sortBy = document.getElementById('catSortSelect')?.value || 'default';
+            const cols = Array.from(grid.querySelectorAll('.cat-card-col'));
+
+            cols.sort(function (a, b) {
+                const pa = Number(a.dataset.price || 0);
+                const pb = Number(b.dataset.price || 0);
+                const da = Number(a.dataset.discount || 0);
+                const db = Number(b.dataset.discount || 0);
+                const oa = Number(a.dataset.order || 0);
+                const ob = Number(b.dataset.order || 0);
+
+                if (sortBy === 'price_asc') return pa - pb;
+                if (sortBy === 'price_desc') return pb - pa;
+                if (sortBy === 'discount_desc') return db - da || pa - pb;
+                return oa - ob;
+            });
+
+            let visibleCount = 0;
+            cols.forEach(function (col) {
+                grid.appendChild(col);
+                const name = col.dataset.name || '';
+                const flavor = col.dataset.flavor || '';
+                const isRx = col.dataset.rx === '1';
+                const disc = Number(col.dataset.discount || 0);
+
+                let matchFilter = true;
+                if (currentCatFilter === 'ready') matchFilter = !isRx;
+                else if (currentCatFilter === 'custom') matchFilter = isRx;
+                else if (currentCatFilter === 'sale') matchFilter = disc > 0;
+
+                const matchKw = !kw || name.includes(kw) || flavor.includes(kw);
+
+                if (matchFilter && matchKw) {
+                    visibleCount++;
+                    col.classList.remove('d-none');
+                    col.classList.add('is-filtering-out');
+                    window.requestAnimationFrame(function () {
+                        col.classList.remove('is-filtering-out');
+                    });
+                } else {
+                    col.classList.add('d-none');
+                }
+            });
+
+            const countEl = document.getElementById('catVisibleCount');
+            if (countEl) countEl.textContent = visibleCount;
+
+            const emptyEl = document.getElementById('catEmptyFilterState');
+            if (emptyEl) emptyEl.classList.toggle('d-none', visibleCount > 0);
+
+            const resetBtn = document.getElementById('catResetBtn');
+            if (resetBtn) {
+                const isDirty = currentCatFilter !== 'all' || kw.length > 0 || sortBy !== 'default';
+                resetBtn.classList.toggle('d-none', !isDirty);
+            }
+        }
+
+        function resetCatFilters() {
+            currentCatFilter = 'all';
+            document.querySelectorAll('#catFilterPills .cat-filter-pill').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+            const qInput = document.getElementById('catQuickSearch');
+            if (qInput) qInput.value = '';
+            const sSelect = document.getElementById('catSortSelect');
+            if (sSelect) sSelect.value = 'default';
+            applyCatFilters();
+        }
+
+        async function handleCatAddToCart(btn, medicineId, unitId, qty) {
+            const ok = await addToCart(medicineId, unitId, qty);
+            if (ok && window.BakeryMotion) {
+                window.BakeryMotion.flyToCart(btn);
+            }
+        }
+    </script>
+}

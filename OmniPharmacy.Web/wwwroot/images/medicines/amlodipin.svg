@@ -1,0 +1,22 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <defs>
+    <filter id="amloShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#DC2626" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="320" height="240" rx="16" fill="#FFF1F2"/>
+  <g filter="url(#amloShadow)">
+    <rect x="45" y="32" width="230" height="155" rx="12" fill="#FFFFFF" stroke="#FECDD3" stroke-width="2"/>
+    <rect x="45" y="32" width="230" height="38" rx="12" fill="#E11D48"/>
+    <rect x="45" y="55" width="230" height="15" fill="#E11D48"/>
+    <text x="62" y="58" fill="#FFFFFF" font-family="'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="bold">Amlodipin</text>
+    <rect x="200" y="40" width="55" height="22" rx="6" fill="#FFE4E6"/>
+    <text x="212" y="56" fill="#BE123C" font-family="Arial, sans-serif" font-size="14" font-weight="900">5 mg</text>
+    <rect x="62" y="85" width="70" height="18" rx="4" fill="#FEE2E2"/>
+    <text x="66" y="98" fill="#DC2626" font-family="Arial, sans-serif" font-size="10" font-weight="bold">Rx KĂ ÄÆ N</text>
+    <text x="62" y="122" fill="#1F2937" font-family="Arial, sans-serif" font-size="12" font-weight="bold">Thuá»‘c Ä‘iá»u trá»‹ TÄƒng huyáº¿t Ă¡p</text>
+    <text x="62" y="140" fill="#6B7280" font-family="Arial, sans-serif" font-size="11">DHG Pharma &bull; Há»™p 3 vá»‰ x 10 viĂªn</text>
+    <path d="M190 140 L205 140 L212 125 L218 150 L225 135 L232 140 L250 140" fill="none" stroke="#E11D48" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="45" y="180" width="230" height="7" rx="3" fill="#E11D48"/>
+  </g>
+</svg>

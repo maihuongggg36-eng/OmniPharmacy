@@ -1,0 +1,199 @@
+@model List<OmniPharmacy.Application.DTOs.SupplierDebtDto>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Công Nợ Nhà Cung Cấp";
+    var currentStatus = ViewBag.CurrentStatus as string ?? "ALL";
+
+    var totalDebt = Model.Sum(d => d.RemainingDebt);
+    var nearDueDebt = Model.Where(d => d.DaysRemaining <= 7 && d.RemainingDebt > 0).Sum(d => d.RemainingDebt);
+    var totalPaid = Model.Sum(d => d.TotalPaid);
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-file-earmark-ruled text-warning me-2"></i>Quản Lý Công Nợ Nhà Cung Cấp
+            </h4>
+            <div class="text-muted small">Theo dõi công nợ tiền mua nguyên liệu làm bánh với các nhà cung cấp (Fonterra / Anchor, Puratos Grand-Place, Elle &amp; Vire Vietnam), đối chiếu hạn trả và phiếu nhập kho FEFO.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-primary" onclick="openPaymentModal('', '', 0)">
+                <i class="bi bi-credit-card me-1"></i>Lập Phiếu Trả Nợ Nhà Cung Cấp
+            </button>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-danger border-4">
+                <div class="text-muted small fw-semibold">TỔNG CÔNG NỢ CÒN PHẢI TRẢ</div>
+                <div class="fs-3 fw-bold text-danger mt-1">@totalDebt.ToString("N0") đ</div>
+                <div class="text-muted small mt-1">@Model.Count(d => d.RemainingDebt > 0) nhà cung cấp nguyên liệu</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4">
+                <div class="text-muted small fw-semibold">NỢ ĐẾN HẠN (&le; 7 NGÀY)</div>
+                <div class="fs-3 fw-bold text-warning mt-1">@nearDueDebt.ToString("N0") đ</div>
+                <div class="text-warning small mt-1"><i class="bi bi-exclamation-triangle"></i> Cần ưu tiên thanh toán</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-success border-4">
+                <div class="text-muted small fw-semibold">TỔNG TIỀN ĐÃ TRẢ HÃNG</div>
+                <div class="fs-3 fw-bold text-success mt-1">@totalPaid.ToString("N0") đ</div>
+                <div class="text-success small mt-1"><i class="bi bi-check2-circle"></i> Đã giải ngân đúng hạn</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">NỢ QUÁ HẠN (OVERDUE)</div>
+                <div class="fs-3 fw-bold text-dark mt-1">0 đ</div>
+                <div class="text-success small mt-1"><i class="bi bi-shield-check"></i> Uy tín tín dụng loại A</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter toolbar -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a asp-action="SupplierDebt" asp-route-statusFilter="ALL" class="btn btn-sm @(currentStatus == "ALL" ? "btn-dark" : "btn-outline-secondary")">Tất cả nhà cung cấp (@Model.Count)</a>
+        <a asp-action="SupplierDebt" asp-route-statusFilter="NEAR_DUE" class="btn btn-sm @(currentStatus == "NEAR_DUE" ? "btn-warning text-dark" : "btn-outline-secondary")">
+            <i class="bi bi-clock-history me-1"></i>Sắp đến hạn (&le; 7 ngày)
+        </a>
+        <a asp-action="SupplierDebt" asp-route-statusFilter="CLEARED" class="btn btn-sm @(currentStatus == "CLEARED" ? "btn-success" : "btn-outline-secondary")">
+            <i class="bi bi-check-all me-1"></i>Đã tất toán nợ
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th>Nhà Cung Cấp &amp; Nguyên Liệu Chính</th>
+                        <th>Mã NCC</th>
+                        <th class="text-end">Tổng Tiền Nhập Hàng</th>
+                        <th class="text-end">Đã Thanh Toán</th>
+                        <th class="text-end">Công Nợ Còn Lại</th>
+                        <th>Hạn Trả Tiền</th>
+                        <th>Trạng Thái Hạn</th>
+                        <th class="text-center" style="width: 140px;">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-dark">@d.SupplierName</div>
+                                <div class="text-muted small"><i class="bi bi-box-seam me-1"></i>@d.SpecializedProducts</div>
+                            </td>
+                            <td class="font-monospace small text-muted">@d.SupplierCode</td>
+                            <td class="text-end fw-semibold text-dark font-monospace">@d.TotalPurchased.ToString("N0") đ</td>
+                            <td class="text-end text-success font-monospace">@d.TotalPaid.ToString("N0") đ</td>
+                            <td class="text-end font-monospace fs-6 fw-bold @(d.RemainingDebt > 0 ? "text-danger" : "text-muted")">
+                                @d.RemainingDebt.ToString("N0") đ
+                            </td>
+                            <td class="font-monospace small text-primary">@d.DueDate.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <span class="badge @d.StatusBadgeClass py-1 px-2 rounded-pill small">
+                                    @d.StatusText
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                @if (d.RemainingDebt > 0)
+                                {
+                                    <button class="btn btn-sm btn-primary py-1 px-2" onclick="openPaymentModal('@d.Id', '@d.SupplierName', @d.RemainingDebt)">
+                                        <i class="bi bi-credit-card me-1"></i>Trả nợ
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-muted border">Hết nợ</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thanh Toán Công Nợ -->
+<div class="modal fade" id="paymentDebtModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form asp-action="PaySupplierDebt" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header bg-primary text-white py-3">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-credit-card me-2"></i>Lập Phiếu Trả Tiền Cho Nhà Cung Cấp Nguyên Liệu</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Nhà Cung Cấp Cần Thanh Toán</label>
+                        <select name="supplierId" class="form-select" id="mSupplierSelect" onchange="updateMaxDebt(this)" required>
+                            @foreach (var d in Model.Where(x => x.RemainingDebt > 0))
+                            {
+                                <option value="@d.Id" data-debt="@d.RemainingDebt">@d.SupplierName (Còn nợ @d.RemainingDebt.ToString("N0") đ)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Phương Thức Thanh Toán</label>
+                        <select name="paymentMethod" class="form-select">
+                            <option value="VietinBank VietQR">Chuyển khoản VietinBank VietQR</option>
+                            <option value="Tiền mặt">Tiền mặt tại két</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Số Tiền Thanh Toán (đ)</label>
+                        <input type="number" name="amount" id="mAmountInput" class="form-control font-monospace fs-5 fw-bold" placeholder="Nhập số tiền..." required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Ghi Chú Đợt Trả / Số Ủy Nhiệm Chi</label>
+                        <input type="text" name="note" class="form-control" placeholder="Ví dụ: Trả đợt 1 tiền nhập bơ lạt Anchor và whipping cream..." />
+                    </div>
+                    <div class="alert alert-info py-2 small mb-0">
+                        <i class="bi bi-info-circle me-1"></i>Hệ thống sẽ tự động ghi giảm công nợ và tự động sinh 1 Phiếu Chi vào Sổ Cái Tài Chính.
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Xác Nhận Thanh Toán</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateMaxDebt(sel) {
+        const debt = sel.options[sel.selectedIndex].getAttribute('data-debt');
+        document.getElementById('mAmountInput').value = debt;
+    }
+
+    function openPaymentModal(id, name, debt) {
+        const select = document.getElementById('mSupplierSelect');
+        if (id) {
+            select.value = id;
+            document.getElementById('mAmountInput').value = debt;
+        } else if (select.options.length > 0) {
+            updateMaxDebt(select);
+        }
+        new bootstrap.Modal(document.getElementById('paymentDebtModal')).show();
+    }
+</script>

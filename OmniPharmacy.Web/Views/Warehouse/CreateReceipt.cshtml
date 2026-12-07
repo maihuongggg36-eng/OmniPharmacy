@@ -1,0 +1,940 @@
+@model OmniPharmacy.Application.DTOs.WarehouseReceiptCreateDto
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Tạo phiếu nhập kho bánh & nguyên liệu";
+    Layout = "_AdminLayout";
+    var preselectedJson = Model.PreselectedMedicine != null
+        ? JsonSerializer.Serialize(Model.PreselectedMedicine, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })
+        : "null";
+}
+
+<style>
+    .sig-pad-wrap {
+        border: 1.5px dashed #E87A90;
+        border-radius: 14px;
+        background: #FFFDFE;
+        position: relative;
+        overflow: hidden;
+    }
+    .sig-pad-canvas {
+        width: 100%;
+        height: 150px;
+        display: block;
+        cursor: crosshair;
+        touch-action: none;
+    }
+    .sig-pad-placeholder {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        color: #C9B2B6;
+        font-size: 0.86rem;
+        font-style: italic;
+    }
+    .inhouse-card-header {
+        background: linear-gradient(135deg, #FFF5F7 0%, #FDE8ED 100%);
+        border-bottom: 1px solid #F4DCE2;
+    }
+    .inhouse-row-preselected {
+        background-color: #FFF0F3 !important;
+    }
+    .inhouse-row-out {
+        background-color: #FFF8F9;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1 text-dark fw-bold"><i class="bi bi-box-arrow-in-down me-2 text-primary"></i>Lập phiếu nhập kho bánh &amp; nguyên liệu</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a asp-controller="Account" asp-action="Workspace">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Inventory">Tồn kho</a></li>
+                <li class="breadcrumb-item"><a asp-action="Receipts">Phiếu nhập kho</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Lập phiếu mới</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="#inHouseBakeSection" class="btn btn-outline-danger">
+            <i class="bi bi-fire me-1"></i>Bảng bánh Hương Cake tự làm
+        </a>
+        <a asp-action="Inventory" class="btn btn-outline-secondary">
+            <i class="bi bi-boxes me-1"></i>Về tồn kho
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (Model.PreselectedMedicine != null)
+{
+    var pm = Model.PreselectedMedicine;
+    <div class="alert border rounded-4 p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3 shadow-xs"
+         style="background: linear-gradient(135deg, #FFF5F7 0%, #FFFFFF 100%); border-color: #F2BAC7 !important;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                 style="width: 44px; height: 44px; background-color: #FDE8ED; color: #C4536C;">
+                <i class="bi bi-cake2-fill fs-5"></i>
+            </div>
+            <div>
+                <div class="small text-muted fw-semibold">Đang chọn nhập hàng cho sản phẩm:</div>
+                <div class="fw-bold text-dark fs-6">
+                    <span class="badge bg-light text-dark border font-monospace me-1">@pm.Code</span>
+                    @pm.Name
+                    @if (pm.CurrentStock <= 0)
+                    {
+                        <span class="badge bg-danger ms-1">Đang hết hàng (0 @pm.BaseUnitName)</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-info text-dark ms-1">Tồn hiện tại: @pm.CurrentStock.ToString("N0") @pm.BaseUnitName</span>
+                    }
+                </div>
+            </div>
+        </div>
+        @if (pm.IsInHouseBaked)
+        {
+            <a href="#inHouseBakeSection" class="btn btn-danger rounded-pill px-3 fw-semibold shadow-xs">
+                <i class="bi bi-arrow-down-circle me-1"></i>Hoặc nhập nhanh bánh tự làm vừa nướng bên dưới
+            </a>
+        }
+    </div>
+}
+
+<form asp-action="CreateReceipt" method="post" id="receiptForm">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="PreselectedMedicineId" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4" role="alert"></div>
+
+    <!-- Thông tin chung phiếu nhập -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-header bg-white py-3 border-0">
+            <h5 class="card-title fw-bold mb-0 text-primary">
+                <i class="bi bi-info-circle me-2"></i>Thông tin nhà cung cấp &amp; Thời gian nhập
+            </h5>
+        </div>
+        <div class="card-body pt-0">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label asp-for="SupplierId" class="form-label fw-semibold">Nhà cung cấp <span class="text-danger">*</span></label>
+                    <select asp-for="SupplierId" class="form-select" required>
+                        <option value="">-- Chọn nhà cung cấp nguyên liệu / bánh --</option>
+                        @foreach (var s in Model.AvailableSuppliers)
+                        {
+                            <option value="@s.Id">[@s.SupplierCode] @s.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="SupplierId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="ReceiptDate" class="form-label fw-semibold">Ngày nhập kho <span class="text-danger">*</span></label>
+                    <input asp-for="ReceiptDate" type="date" class="form-control" required />
+                    <span asp-validation-for="ReceiptDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Note" class="form-label fw-semibold">Ghi chú chứng từ / Hóa đơn đỏ</label>
+                    <input asp-for="Note" class="form-control" placeholder="VD: Nhập bổ sung hàng hết tồn..." />
+                    <span asp-validation-for="Note" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng chi tiết mặt hàng nhập kho (Dynamic rows) -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title fw-bold mb-0 text-primary">
+                    <i class="bi bi-list-check me-2"></i>Danh sách bánh &amp; nguyên liệu nhập kho
+                </h5>
+                <small class="text-muted">Chọn loại bánh, điền số lượng cần lấy, số lô và hạn sử dụng</small>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addReceiptRow()">
+                <i class="bi bi-plus-circle me-1"></i>Thêm dòng hàng (+)
+            </button>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0" id="receiptTable">
+                    <thead class="table-light small">
+                        <tr>
+                            <th style="min-width: 260px;">Sản phẩm / Loại bánh <span class="text-danger">*</span></th>
+                            <th style="width: 140px;">Đơn vị nhập <span class="text-danger">*</span></th>
+                            <th style="width: 140px;">Số lô (Batch) <span class="text-danger">*</span></th>
+                            <th style="width: 130px;">NSX <span class="text-danger">*</span></th>
+                            <th style="width: 130px;">HSD <span class="text-danger">*</span></th>
+                            <th style="width: 120px;">Số lượng lấy <span class="text-danger">*</span></th>
+                            <th style="width: 130px;">Đơn giá nhập <span class="text-danger">*</span></th>
+                            <th style="width: 140px;" class="text-end">Thành tiền (VNĐ)</th>
+                            <th style="width: 50px;" class="text-center">#</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receiptRowsBody">
+                        <!-- Các dòng mặt hàng sẽ được thêm linh hoạt bằng JavaScript -->
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="7" class="text-end fw-bold py-3 fs-6">TỔNG TIỀN PHIẾU NHẬP:</td>
+                            <td class="text-end fw-bold text-success py-3 fs-5 font-monospace" id="receiptGrandTotal">
+                                0 đ
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Xác nhận đơn & Ký tên người nhập -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title fw-bold mb-0 text-primary">
+                    <i class="bi bi-pen-fill me-2"></i>Xác nhận đơn &amp; Ký tên người nhập kho
+                </h5>
+                <small class="text-muted">Người nhập kiểm tra số lượng thực nhận, tích xác nhận và ký tên điện tử trước khi hoàn tất phiếu</small>
+            </div>
+            <span class="badge bg-light text-secondary border" id="sigStatusBadge">Chưa ký tên</span>
+        </div>
+        <div class="card-body pt-0">
+            <div class="row g-4 align-items-start">
+                <div class="col-md-5">
+                    <label asp-for="ImporterName" class="form-label fw-semibold">Họ và tên người nhập <span class="text-danger">*</span></label>
+                    <input asp-for="ImporterName" id="importerNameInput" class="form-control mb-2" placeholder="Nhập họ tên người kiểm nhận kho..." required />
+                    <span asp-validation-for="ImporterName" class="text-danger small d-block mb-3"></span>
+
+                    <div class="form-check p-3 rounded-3 border bg-light">
+                        <input class="form-check-input ms-0 me-2" type="checkbox" id="chkConfirmReceipt" required />
+                        <label class="form-check-label small fw-semibold text-dark" for="chkConfirmReceipt">
+                            Tôi xác nhận đã kiểm đủ số lượng, hạn sử dụng và tình trạng sản phẩm nhập kho theo đúng phiếu này.
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label fw-semibold mb-0">Chữ ký người nhập <span class="text-danger">*</span></label>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1" onclick="autoSignByName('importerSignatureCanvas', 'importerNameInput', 'sigStatusBadge')">
+                                <i class="bi bi-magic me-1"></i>Ký tự động theo tên
+                            </button>
+                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-1" onclick="clearSignaturePad('importerSignatureCanvas', 'sigStatusBadge')">
+                                <i class="bi bi-eraser me-1"></i>Xóa ký lại
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sig-pad-wrap">
+                        <canvas id="importerSignatureCanvas" class="sig-pad-canvas"></canvas>
+                        <div class="sig-pad-placeholder" id="importerSignatureCanvas-placeholder">
+                            Dùng chuột hoặc ngón tay ký trực tiếp vào khung này...
+                        </div>
+                    </div>
+                    <input type="hidden" asp-for="ImporterSignature" id="importerSignatureInput" />
+                    <span asp-validation-for="ImporterSignature" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nút hành động -->
+    <div class="d-flex justify-content-between align-items-center mb-5 pb-2 border-bottom">
+        <span class="text-muted small">
+            <i class="bi bi-shield-check text-success me-1"></i>Tự động cập nhật số lượng tồn kho và lô hàng theo quy tắc FEFO ngay khi xác nhận
+        </span>
+        <div class="d-flex gap-2">
+            <a asp-action="Inventory" class="btn btn-light px-4">Hủy bỏ</a>
+            <button type="submit" class="btn btn-primary btn-lg px-4 shadow-sm" id="btnSubmitReceipt">
+                <i class="bi bi-check-circle me-2"></i>Xác nhận đơn &amp; Ký hoàn tất
+            </button>
+        </div>
+    </div>
+</form>
+
+<!-- ========================================================================= -->
+<!-- BẢNG 2: NHẬP NHANH BÁNH DO TIỆM HƯƠNG CAKE TỰ LÀM VỪA NƯỚNG XONG           -->
+<!-- ========================================================================= -->
+<section id="inHouseBakeSection" class="mt-4 mb-5">
+    <form asp-action="CreateInHouseBakeReceipt" method="post" id="inHouseBakeForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="SingleMedicineId" id="singleBakeMedId" value="" />
+        <input type="hidden" name="BakerSignature" id="bakerSignatureInput" value="" />
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header inhouse-card-header py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill px-2 py-1 text-white" style="background-color: #E87A90;">
+                            <i class="bi bi-fire me-1"></i>Bếp Bánh Hương Cake
+                        </span>
+                        <h5 class="card-title fw-bold mb-0" style="color: #3B2D2C;">
+                            Bánh của quán Hương Cake tự làm — Nhập số lượng vừa nướng xong
+                        </h5>
+                    </div>
+                    <small class="text-muted">Không cần chọn nhà cung cấp hay đơn giá — người làm bánh chỉ cần nhập số lượng vừa ra lò để mở bán ngay</small>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="form-check form-switch mb-0 me-2">
+                        <input class="form-check-input" type="checkbox" id="chkInHouseOutOnly" onchange="filterInHouseTable()" />
+                        <label class="form-check-label small fw-semibold text-danger" for="chkInHouseOutOnly">Chỉ hiện bánh đang hết</label>
+                    </div>
+                    <input type="text" id="inHouseSearchInput" class="form-control form-control-sm" style="width: 220px;"
+                           placeholder="Tìm tên / mã bánh tự làm..." oninput="filterInHouseTable()" />
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="inHouseBakeTable">
+                        <thead class="table-light small">
+                            <tr>
+                                <th class="ps-4" style="width: 110px;">Mã bánh</th>
+                                <th style="min-width: 240px;">Tên bánh Hương Cake tự làm</th>
+                                <th class="text-end" style="width: 130px;">Tồn hiện tại</th>
+                                <th style="width: 145px;">HSD mẻ nướng</th>
+                                <th style="width: 240px;">Số lượng vừa nướng xong</th>
+                                <th class="text-center pe-4" style="width: 145px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.InHouseCakes.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        Chưa có sản phẩm bánh tự làm nào đang hoạt động.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @for (int k = 0; k < Model.InHouseCakes.Count; k++)
+                                {
+                                    var cake = Model.InHouseCakes[k];
+                                    var rowCls = cake.IsPreselected
+                                        ? "inhouse-row-preselected"
+                                        : (cake.IsOutOfStock ? "inhouse-row-out" : "");
+
+                                    <tr class="inhouse-cake-row @rowCls"
+                                        data-name="@cake.Name.ToLowerInvariant()"
+                                        data-code="@cake.Code.ToLowerInvariant()"
+                                        data-out="@(cake.IsOutOfStock ? "1" : "0")">
+                                        <td class="ps-4">
+                                            <span class="badge bg-light text-dark border font-monospace">@cake.Code</span>
+                                            <input type="hidden" name="Items[@k].MedicineId" value="@cake.MedicineId" />
+                                            <input type="hidden" name="Items[@k].BaseUnitId" value="@cake.BaseUnitId" />
+                                            <input type="hidden" name="Items[@k].Code" value="@cake.Code" />
+                                            <input type="hidden" name="Items[@k].Name" value="@cake.Name" />
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-dark">
+                                                @cake.Name
+                                                @if (cake.IsPreselected)
+                                                {
+                                                    <span class="badge bg-primary ms-1">Vừa chọn từ kho</span>
+                                                }
+                                                @if (cake.IsOutOfStock)
+                                                {
+                                                    <span class="badge bg-danger ms-1">Hết hàng</span>
+                                                }
+                                            </div>
+                                            <small class="text-muted">@cake.CategoryName &bull; ĐVT: @cake.BaseUnitName</small>
+                                        </td>
+                                        <td class="text-end">
+                                            <span class="fw-bold @(cake.IsOutOfStock ? "text-danger" : "text-success")">
+                                                @cake.CurrentStock.ToString("N0")
+                                            </span>
+                                            <small class="text-muted d-block">@cake.BaseUnitName</small>
+                                        </td>
+                                        <td>
+                                            <input type="date"
+                                                   name="Items[@k].ExpDate"
+                                                   class="form-control form-control-sm"
+                                                   value="@cake.ExpDate.ToString("yyyy-MM-dd")" />
+                                        </td>
+                                        <td>
+                                            <div class="input-group input-group-sm">
+                                                <input type="number"
+                                                       name="Items[@k].BakedQuantity"
+                                                       class="form-control text-end fw-bold bake-qty-input @(cake.IsPreselected ? "border-danger" : "")"
+                                                       id="bakeQty-@cake.MedicineId"
+                                                       min="0"
+                                                       step="1"
+                                                       value="0"
+                                                       onfocus="this.select()" />
+                                                <span class="input-group-text">@cake.BaseUnitName</span>
+                                                <button type="button" class="btn btn-outline-secondary" onclick="quickAddBakeQty('@cake.MedicineId', 10)">+10</button>
+                                                <button type="button" class="btn btn-outline-secondary" onclick="quickAddBakeQty('@cake.MedicineId', 20)">+20</button>
+                                            </div>
+                                        </td>
+                                        <td class="text-center pe-4">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold"
+                                                    onclick="submitSingleBake('@cake.MedicineId', this)">
+                                                <i class="bi bi-check2-circle me-1"></i>Nhập mẻ này
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-footer bg-white p-4 border-top">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">Người làm bánh / Thợ bếp xác nhận <span class="text-danger">*</span></label>
+                        <input type="text" name="BakerName" id="bakerNameInput" class="form-control" value="@Model.ImporterName" placeholder="VD: Bếp trưởng Ngọc Ánh..." required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">Ghi chú mẻ bánh vừa nướng</label>
+                        <input type="text" name="Note" class="form-control" placeholder="VD: Mẻ nướng sáng 08h30, bánh tươi mới..." />
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <button type="submit" class="btn btn-danger btn-lg w-100 rounded-pill fw-bold shadow-sm" onclick="prepareAllBakeSubmit()">
+                            <i class="bi bi-fire me-2"></i>Xác nhận nhập bánh vừa nướng
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+<script>
+    let rowIndex = 0;
+    const preselectedMed = @Html.Raw(preselectedJson);
+    const sigPads = {};
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initSignaturePad('importerSignatureCanvas', 'sigStatusBadge');
+        addReceiptRow(preselectedMed);
+    });
+
+    function formatTodayBatch(prefix, seq) {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${prefix}-${y}${m}${day}-${String(seq).padStart(2, '0')}`;
+    }
+
+    async function addReceiptRow(prefill = null) {
+        const tbody = document.getElementById('receiptRowsBody');
+        const i = rowIndex++;
+
+        const tr = document.createElement('tr');
+        tr.id = `row-${i}`;
+        tr.setAttribute('data-idx', i);
+
+        const today = new Date();
+        const mfgDefault = today.toISOString().split('T')[0];
+        const expDays = (prefill && prefill.isInHouseBaked) ? 3 : 365;
+        const expDateObj = new Date(today.getTime() + expDays * 24 * 60 * 60 * 1000);
+        const expDefault = expDateObj.toISOString().split('T')[0];
+
+        tr.innerHTML = `
+            <td>
+                <div class="position-relative">
+                    <input type="text" class="form-control form-control-sm med-search-input"
+                           placeholder="Nhập tên hoặc mã bánh..."
+                           oninput="onSearchMedicine(this, ${i})" autocomplete="off" required />
+                    <input type="hidden" name="Items[${i}].MedicineId" class="med-id-input" required />
+                    <div class="dropdown-menu w-100 search-dropdown" id="dropdown-${i}" style="max-height: 220px; overflow-y: auto;"></div>
+                </div>
+                <small class="text-muted d-block mt-1 selected-med-info"></small>
+            </td>
+            <td>
+                <select name="Items[${i}].UnitId" class="form-select form-select-sm unit-select" onchange="onUnitChanged(${i})" required>
+                    <option value="">-- Chọn ĐVT --</option>
+                </select>
+            </td>
+            <td>
+                <input type="text" name="Items[${i}].BatchNumber" class="form-control form-control-sm text-uppercase font-monospace batch-input" placeholder="VD: NK-01" value="${formatTodayBatch('NK', i + 1)}" required />
+            </td>
+            <td>
+                <input type="date" name="Items[${i}].MfgDate" class="form-control form-control-sm" value="${mfgDefault}" required />
+            </td>
+            <td>
+                <input type="date" name="Items[${i}].ExpDate" class="form-control form-control-sm" value="${expDefault}" required />
+            </td>
+            <td>
+                <input type="number" step="1" min="0.01" name="Items[${i}].Quantity" class="form-control form-control-sm text-end fw-bold qty-input" value="${prefill ? '' : '10'}" placeholder="Nhập SL..." oninput="calculateRow(${i})" required />
+            </td>
+            <td>
+                <input type="number" step="100" min="0" name="Items[${i}].UnitPrice" class="form-control form-control-sm text-end price-input" value="${prefill ? (prefill.defaultCostPrice || 0) : 1000}" oninput="calculateRow(${i})" required />
+            </td>
+            <td class="text-end fw-bold font-monospace line-total" id="lineTotal-${i}">
+                0 đ
+            </td>
+            <td class="text-center">
+                <button type="button" class="btn btn-sm btn-outline-danger border-0 p-1" onclick="removeReceiptRow(${i})" title="Xóa dòng">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </td>
+        `;
+
+        tbody.appendChild(tr);
+
+        if (prefill && prefill.medicineId) {
+            tr.querySelector('.med-search-input').value = `[${prefill.code}] ${prefill.name}`;
+            tr.querySelector('.med-id-input').value = prefill.medicineId;
+            tr.querySelector('.selected-med-info').innerHTML = `<span class="text-primary fw-semibold">Đơn vị cơ sở: ${prefill.baseUnitName}</span>`;
+
+            const unitSelect = tr.querySelector('.unit-select');
+            if (prefill.units && prefill.units.length > 0) {
+                unitSelect.innerHTML = prefill.units.map(u => `
+                    <option value="${u.unitId}" data-rate="${u.conversionRate}" data-cost="${u.costPrice}" ${u.isBaseUnit ? 'selected' : ''}>
+                        ${u.unitName} (x${u.conversionRate})
+                    </option>
+                `).join('');
+                const selectedOpt = unitSelect.options[unitSelect.selectedIndex];
+                if (selectedOpt && parseFloat(selectedOpt.getAttribute('data-cost')) > 0) {
+                    tr.querySelector('.price-input').value = selectedOpt.getAttribute('data-cost');
+                }
+            }
+            const qtyInput = tr.querySelector('.qty-input');
+            if (qtyInput) {
+                setTimeout(() => qtyInput.focus(), 120);
+            }
+        }
+
+        calculateRow(i);
+        recalculateGrandTotal();
+    }
+
+    function removeReceiptRow(idx) {
+        const row = document.getElementById(`row-${idx}`);
+        if (row) {
+            row.remove();
+            recalculateGrandTotal();
+        }
+    }
+
+    function onUnitChanged(idx) {
+        const row = document.getElementById(`row-${idx}`);
+        if (!row) return;
+        const unitSelect = row.querySelector('.unit-select');
+        const selectedOpt = unitSelect?.options[unitSelect.selectedIndex];
+        if (selectedOpt && parseFloat(selectedOpt.getAttribute('data-cost')) > 0) {
+            row.querySelector('.price-input').value = selectedOpt.getAttribute('data-cost');
+        }
+        calculateRow(idx);
+    }
+
+    function calculateRow(idx) {
+        const row = document.getElementById(`row-${idx}`);
+        if (!row) return;
+
+        const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
+        const price = parseFloat(row.querySelector('.price-input').value) || 0;
+        const total = qty * price;
+
+        row.querySelector('.line-total').innerText = total.toLocaleString('vi-VN') + ' đ';
+        recalculateGrandTotal();
+    }
+
+    function recalculateGrandTotal() {
+        let sum = 0;
+        const rows = document.querySelectorAll('#receiptRowsBody tr');
+        rows.forEach(r => {
+            const qty = parseFloat(r.querySelector('.qty-input')?.value) || 0;
+            const price = parseFloat(r.querySelector('.price-input')?.value) || 0;
+            sum += (qty * price);
+        });
+
+        document.getElementById('receiptGrandTotal').innerText = sum.toLocaleString('vi-VN') + ' đ';
+    }
+
+    // Tìm kiếm bánh & nguyên liệu autocomplete
+    let searchDebounceTimer;
+    function onSearchMedicine(input, idx) {
+        clearTimeout(searchDebounceTimer);
+        const query = input.value.trim();
+        const dropdown = document.getElementById(`dropdown-${idx}`);
+
+        if (query.length < 1) {
+            dropdown.classList.remove('show');
+            return;
+        }
+
+        searchDebounceTimer = setTimeout(async () => {
+            try {
+                const res = await fetch(`/Warehouse/SearchMedicines?term=${encodeURIComponent(query)}`);
+                const items = await res.json();
+
+                if (items.length === 0) {
+                    dropdown.innerHTML = `<span class="dropdown-item text-muted disabled">Không tìm thấy sản phẩm nào</span>`;
+                } else {
+                    dropdown.innerHTML = items.map(m => `
+                        <a href="javascript:void(0)" class="dropdown-item py-2" onclick="selectMedicine(${idx}, '${m.id}', '${m.code}', '${m.name.replace(/'/g, "\\'")}', '${m.baseUnit}')">
+                            <strong class="d-block text-dark">${m.name}</strong>
+                            <small class="text-muted font-monospace">${m.code} | ĐVCS: ${m.baseUnit}</small>
+                        </a>
+                    `).join('');
+                }
+                dropdown.classList.add('show');
+            } catch (err) {
+                console.error(err);
+            }
+        }, 250);
+    }
+
+    async function selectMedicine(idx, medId, code, name, baseUnit) {
+        const row = document.getElementById(`row-${idx}`);
+        row.querySelector('.med-search-input').value = `[${code}] ${name}`;
+        row.querySelector('.med-id-input').value = medId;
+        row.querySelector('.selected-med-info').innerText = `Đơn vị cơ sở: ${baseUnit}`;
+        const batchEl = row.querySelector('.batch-input');
+        if (batchEl && !batchEl.value.trim()) {
+            batchEl.value = formatTodayBatch('NK', idx + 1);
+        }
+        document.getElementById(`dropdown-${idx}`).classList.remove('show');
+
+        const unitSelect = row.querySelector('.unit-select');
+        unitSelect.innerHTML = '<option value="">Đang tải...</option>';
+
+        try {
+            const res = await fetch(`/Warehouse/GetMedicineUnits?medicineId=${medId}`);
+            const units = await res.json();
+
+            unitSelect.innerHTML = units.map(u => `
+                <option value="${u.unitId}" data-rate="${u.conversionRate}" data-cost="${u.costPrice}" ${u.isBaseUnit ? 'selected' : ''}>
+                    ${u.unitName} (x${u.conversionRate})
+                </option>
+            `).join('');
+
+            const selectedOpt = unitSelect.options[unitSelect.selectedIndex];
+            if (selectedOpt && parseFloat(selectedOpt.getAttribute('data-cost')) > 0) {
+                row.querySelector('.price-input').value = selectedOpt.getAttribute('data-cost');
+            }
+
+            calculateRow(idx);
+        } catch (err) {
+            unitSelect.innerHTML = '<option value="">Lỗi tải ĐVT</option>';
+        }
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.position-relative')) {
+            document.querySelectorAll('.search-dropdown').forEach(d => d.classList.remove('show'));
+        }
+    });
+
+    // =========================================================================
+    // BẢNG KÝ TÊN ĐIỆN TỬ (CANVAS SIGNATURE PAD)
+    // =========================================================================
+    function initSignaturePad(canvasId, badgeId) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(320, Math.round(rect.width || 500));
+        const height = 150;
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext('2d');
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#1E293B';
+
+        const state = { drawing: false, hasStrokes: false, badgeId };
+        sigPads[canvasId] = state;
+
+        const getPoint = (evt) => {
+            const r = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / r.width;
+            const scaleY = canvas.height / r.height;
+            return {
+                x: (evt.clientX - r.left) * scaleX,
+                y: (evt.clientY - r.top) * scaleY
+            };
+        };
+
+        canvas.addEventListener('pointerdown', (e) => {
+            canvas.setPointerCapture(e.pointerId);
+            state.drawing = true;
+            const p = getPoint(e);
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            markSigned(canvasId);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!state.drawing) return;
+            const p = getPoint(e);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+        });
+
+        const stopDraw = () => {
+            if (!state.drawing) return;
+            state.drawing = false;
+            ctx.closePath();
+            const hidden = document.getElementById('importerSignatureInput');
+            if (hidden && state.hasStrokes) {
+                hidden.value = canvas.toDataURL('image/png');
+            }
+        };
+
+        canvas.addEventListener('pointerup', stopDraw);
+        canvas.addEventListener('pointercancel', stopDraw);
+    }
+
+    function markSigned(canvasId) {
+        const state = sigPads[canvasId];
+        if (!state) return;
+        state.hasStrokes = true;
+        const placeholder = document.getElementById(`${canvasId}-placeholder`);
+        if (placeholder) placeholder.style.display = 'none';
+        const badge = document.getElementById(state.badgeId);
+        if (badge) {
+            badge.className = 'badge bg-success text-white';
+            badge.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Đã ký xác nhận';
+        }
+    }
+
+    function clearSignaturePad(canvasId, badgeId) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (sigPads[canvasId]) {
+            sigPads[canvasId].hasStrokes = false;
+        }
+        const placeholder = document.getElementById(`${canvasId}-placeholder`);
+        if (placeholder) placeholder.style.display = 'flex';
+        const badge = document.getElementById(badgeId);
+        if (badge) {
+            badge.className = 'badge bg-light text-secondary border';
+            badge.textContent = 'Chưa ký tên';
+        }
+        const hidden = document.getElementById('importerSignatureInput');
+        if (hidden) hidden.value = '';
+    }
+
+    function autoSignByName(canvasId, nameInputId, badgeId) {
+        const name = (document.getElementById(nameInputId)?.value || '').trim();
+        if (!name) {
+            alert('Vui lòng nhập họ tên người nhập kho trước khi ký tự động.');
+            document.getElementById(nameInputId)?.focus();
+            return;
+        }
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        ctx.font = "italic 600 38px 'Playfair Display', Georgia, cursive";
+        ctx.fillStyle = '#1E3A8A';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(name, canvas.width / 2, canvas.height / 2 - 4);
+
+        ctx.strokeStyle = '#1E3A8A';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(canvas.width * 0.2, canvas.height * 0.72);
+        ctx.quadraticCurveTo(canvas.width * 0.5, canvas.height * 0.62, canvas.width * 0.8, canvas.height * 0.70);
+        ctx.stroke();
+        ctx.restore();
+
+        markSigned(canvasId);
+        const hidden = document.getElementById('importerSignatureInput');
+        if (hidden) {
+            hidden.value = canvas.toDataURL('image/png');
+        }
+    }
+
+    // Validate trước khi submit Form 1
+    document.getElementById('receiptForm').addEventListener('submit', function(e) {
+        const rows = document.querySelectorAll('#receiptRowsBody tr');
+        if (rows.length === 0) {
+            e.preventDefault();
+            alert('Phiếu nhập kho bắt buộc phải có ít nhất 1 dòng sản phẩm!');
+            return;
+        }
+
+        for (let r of rows) {
+            const medId = r.querySelector('.med-id-input').value;
+            const unitId = r.querySelector('.unit-select').value;
+            const batchNo = r.querySelector('input[name*="BatchNumber"]').value.trim();
+            const qty = parseFloat(r.querySelector('.qty-input').value) || 0;
+            const mfg = new Date(r.querySelector('input[name*="MfgDate"]').value);
+            const exp = new Date(r.querySelector('input[name*="ExpDate"]').value);
+
+            if (!medId) {
+                e.preventDefault();
+                alert('Vui lòng chọn sản phẩm cho tất cả các dòng!');
+                return;
+            }
+            if (!unitId) {
+                e.preventDefault();
+                alert('Vui lòng chọn đơn vị tính cho tất cả các dòng!');
+                return;
+            }
+            if (!batchNo) {
+                e.preventDefault();
+                alert('Vui lòng nhập số lô sản xuất cho tất cả các dòng!');
+                return;
+            }
+            if (qty <= 0) {
+                e.preventDefault();
+                alert('Vui lòng nhập số lượng cần lấy (> 0)!');
+                r.querySelector('.qty-input').focus();
+                return;
+            }
+            if (exp <= mfg) {
+                e.preventDefault();
+                alert(`Hạn sử dụng phải lớn hơn ngày sản xuất (Lô ${batchNo})!`);
+                return;
+            }
+        }
+
+        const importerName = (document.getElementById('importerNameInput')?.value || '').trim();
+        if (!importerName) {
+            e.preventDefault();
+            alert('Vui lòng nhập họ và tên người nhập kho!');
+            document.getElementById('importerNameInput')?.focus();
+            return;
+        }
+
+        const confirmChk = document.getElementById('chkConfirmReceipt');
+        if (confirmChk && !confirmChk.checked) {
+            e.preventDefault();
+            alert('Vui lòng tích vào ô xác nhận đơn nhập kho trước khi hoàn tất!');
+            confirmChk.focus();
+            return;
+        }
+
+        const padState = sigPads['importerSignatureCanvas'];
+        const canvas = document.getElementById('importerSignatureCanvas');
+        const hiddenSig = document.getElementById('importerSignatureInput');
+        if (!padState || !padState.hasStrokes || !canvas || !hiddenSig) {
+            e.preventDefault();
+            alert('Vui lòng ký tên người nhập vào khung chữ ký (hoặc bấm "Ký tự động theo tên")!');
+            return;
+        }
+        hiddenSig.value = canvas.toDataURL('image/png');
+    });
+
+    // =========================================================================
+    // FORM 2: NHẬP NHANH BÁNH TỰ LÀM HƯƠNG CAKE VỪA NƯỚNG XONG
+    // =========================================================================
+    function filterInHouseTable() {
+        const kw = (document.getElementById('inHouseSearchInput')?.value || '').trim().toLowerCase();
+        const outOnly = !!document.getElementById('chkInHouseOutOnly')?.checked;
+        document.querySelectorAll('#inHouseBakeTable .inhouse-cake-row').forEach(tr => {
+            const name = tr.getAttribute('data-name') || '';
+            const code = tr.getAttribute('data-code') || '';
+            const isOut = tr.getAttribute('data-out') === '1';
+            const matchKw = !kw || name.includes(kw) || code.includes(kw);
+            const matchOut = !outOnly || isOut;
+            tr.classList.toggle('d-none', !(matchKw && matchOut));
+        });
+    }
+
+    function quickAddBakeQty(medId, delta) {
+        const input = document.getElementById(`bakeQty-${medId}`);
+        if (!input) return;
+        const curr = parseFloat(input.value) || 0;
+        input.value = curr + delta;
+    }
+
+    function sanitizeBakeInputs() {
+        document.querySelectorAll('#inHouseBakeForm .bake-qty-input').forEach(inp => {
+            if (inp.value === '' || isNaN(parseFloat(inp.value)) || parseFloat(inp.value) < 0) {
+                inp.value = '0';
+            }
+        });
+    }
+
+    function generateTextSignatureDataUrl(name) {
+        const c = document.createElement('canvas');
+        c.width = 420;
+        c.height = 120;
+        const ctx = c.getContext('2d');
+        ctx.font = "italic 600 32px 'Playfair Display', Georgia, cursive";
+        ctx.fillStyle = '#C4536C';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(name, 210, 56);
+        return c.toDataURL('image/png');
+    }
+
+    function prepareAllBakeSubmit() {
+        document.getElementById('singleBakeMedId').value = '';
+        sanitizeBakeInputs();
+    }
+
+    function submitSingleBake(medId, btn) {
+        const input = document.getElementById(`bakeQty-${medId}`);
+        const qty = parseFloat(input?.value || '0') || 0;
+        if (qty <= 0) {
+            alert('Vui lòng nhập số lượng bánh vừa nướng xong (> 0) ở dòng này trước khi xác nhận!');
+            input?.focus();
+            return;
+        }
+        const bakerName = (document.getElementById('bakerNameInput')?.value || '').trim();
+        if (!bakerName) {
+            alert('Vui lòng nhập tên người làm bánh xác nhận ở bên dưới!');
+            document.getElementById('bakerNameInput')?.focus();
+            return;
+        }
+        sanitizeBakeInputs();
+        document.getElementById('singleBakeMedId').value = medId;
+        document.getElementById('bakerSignatureInput').value = generateTextSignatureDataUrl(bakerName);
+        if (btn) btn.disabled = true;
+        document.getElementById('inHouseBakeForm').submit();
+    }
+
+    document.getElementById('inHouseBakeForm').addEventListener('submit', function(e) {
+        sanitizeBakeInputs();
+        const singleId = document.getElementById('singleBakeMedId').value;
+        if (!singleId) {
+            let totalPositive = 0;
+            document.querySelectorAll('#inHouseBakeForm .bake-qty-input').forEach(inp => {
+                if ((parseFloat(inp.value) || 0) > 0) totalPositive++;
+            });
+            if (totalPositive === 0) {
+                e.preventDefault();
+                alert('Vui lòng nhập số lượng vừa nướng xong (> 0) cho ít nhất 1 loại bánh tự làm!');
+                return;
+            }
+        }
+        const bakerName = (document.getElementById('bakerNameInput')?.value || '').trim();
+        if (!bakerName) {
+            e.preventDefault();
+            alert('Vui lòng nhập tên người làm bánh xác nhận!');
+            document.getElementById('bakerNameInput')?.focus();
+            return;
+        }
+        const sigEl = document.getElementById('bakerSignatureInput');
+        if (sigEl && !sigEl.value) {
+            sigEl.value = generateTextSignatureDataUrl(bakerName);
+        }
+    });
+</script>
+}

@@ -1,0 +1,913 @@
+@using OmniPharmacy.Application.DTOs
+@{
+    ViewData["Title"] = "Phân Quyền Vai Trò & Người Dùng (RBAC)";
+    Layout = "_AdminLayout";
+    var roles = ViewBag.Roles as List<RoleOptionDto> ?? new List<RoleOptionDto>();
+    var staffUsers = ViewBag.StaffUsers as List<UserOptionDto> ?? new List<UserOptionDto>();
+    var selectedUserId = ViewBag.SelectedUserId as Guid?;
+    var selectedRoleId = ViewBag.SelectedRoleId as Guid?;
+    bool canEdit = ViewBag.CanEdit is bool b ? b : true;
+}
+
+<style>
+    :root {
+        --pharmacy-green: #E87A90;
+        --pharmacy-green-hover: #D6687E;
+        --slate-bg: #f8fafc;
+        --border-color: #e2e8f0;
+    }
+
+    .matrix-card {
+        border-radius: 1rem;
+        background: #ffffff;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid var(--border-color);
+    }
+
+    .pharmacy-badge-role {
+        background-color: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #bfdbfe;
+    }
+
+    .pharmacy-badge-granted {
+        background-color: #FFF0F3;
+        color: #E87A90;
+        border: 1px solid #FAD4DC;
+    }
+
+    .pharmacy-badge-denied {
+        background-color: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+    }
+
+    .pharmacy-badge-inherited {
+        background-color: #f1f5f9;
+        color: #64748b;
+        border: 1px solid #cbd5e1;
+    }
+
+    .matrix-table th {
+        background-color: #f8fafc;
+        color: #334155;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        vertical-align: middle;
+        border-color: var(--border-color);
+    }
+
+    .matrix-table td {
+        vertical-align: middle;
+        border-color: var(--border-color);
+    }
+
+    .matrix-cell {
+        min-width: 108px;
+        text-align: center;
+        transition: background-color 0.15s ease-in-out;
+    }
+
+    .matrix-cell:hover {
+        background-color: #f1f5f9;
+    }
+
+    .btn-pharmacy {
+        background-color: var(--pharmacy-green);
+        color: #ffffff;
+        border: none;
+    }
+
+    .btn-pharmacy:hover {
+        background-color: var(--pharmacy-green-hover);
+        color: #ffffff;
+    }
+
+    .state-tri-btn {
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        user-select: none;
+        transition: all 0.2s;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .state-tri-btn.locked {
+        cursor: not-allowed;
+        opacity: 0.75;
+    }
+</style>
+
+<div class="container-fluid px-0">
+    <!-- TIÊU ĐỀ PHÂN HỆ -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="fw-bold text-dark mb-1 d-flex align-items-center">
+                <i class="bi bi-shield-lock-fill me-2" style="color: var(--pharmacy-green);"></i>
+                Phân Quyền Hệ Thống Tiệm Bánh Hương Cake (Bếp Trưởng · Bán Hàng &amp; Thu Ngân · Khách Hàng)
+            </h4>
+            <p class="text-secondary small mb-0">
+                Cấu hình quyền hạn theo <strong>Nhóm Vai trò</strong> hoặc <strong>Ghi đè riêng cho từng Tài khoản</strong>.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="BannerAdmin" asp-action="Index" class="btn btn-cake-outline rounded-pill px-3">
+                <i class="bi bi-palette2 me-1"></i>Chỉnh Sửa Banner
+            </a>
+            <a asp-controller="UserAdmin" asp-action="Index" class="btn btn-cake-outline rounded-pill px-3">
+                <i class="bi bi-people me-1"></i>Tài khoản &amp; Mật khẩu
+            </a>
+            @if (canEdit)
+            {
+                <a href="/UserAdmin?openRoles=1" class="btn btn-light border rounded-pill px-3" style="border-color: #F2D2DA !important; color: #5C494A;" title="Thêm, sửa, xóa vai trò">
+                    <i class="bi bi-person-badge me-1" style="color: #E87A90;"></i>Quản Lý Vai Trò
+                </a>
+                <button type="button" class="btn btn-cake-outline rounded-pill px-3" onclick="openPermCatalogModal()" title="Thêm, sửa, xóa nội dung quyền">
+                    <i class="bi bi-list-check me-1"></i>Quản Lý Nội Dung Quyền
+                </button>
+            }
+            <button type="button" class="btn btn-light border rounded-pill px-3" style="border-color: #F2D2DA !important;" onclick="reloadCurrentMatrix()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Tải lại
+            </button>
+            @if (canEdit)
+            {
+                <button type="button" class="btn btn-cake-pink rounded-pill px-4 shadow-sm" onclick="saveCurrentMatrix()">
+                    <i class="bi bi-check2-circle me-1"></i>Lưu Phân Quyền
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- KHUNG CHỌN CHẾ ĐỘ: THEO ROLE HOẶC GHI ĐÈ USER -->
+    <div class="matrix-card p-3 p-md-4 mb-4">
+        <div class="row g-3 align-items-center">
+            <div class="col-lg-5">
+                <label class="form-label small fw-bold text-secondary text-uppercase mb-2">Chế Độ Phân Quyền</label>
+                <div class="btn-group w-100" role="group">
+                    <input type="radio" class="btn-check" name="rbacModeRadio" id="modeRole" value="ROLE" @(selectedUserId.HasValue ? "" : "checked") onchange="onModeChanged()">
+                    <label class="btn btn-outline-success py-2 rounded-start-3" for="modeRole" style="--bs-btn-active-bg: var(--pharmacy-green); --bs-btn-active-border-color: var(--pharmacy-green);">
+                        <i class="bi bi-people-fill me-1"></i> 1. Theo Vai Trò (Role)
+                    </label>
+
+                    <input type="radio" class="btn-check" name="rbacModeRadio" id="modeUser" value="USER" @(selectedUserId.HasValue ? "checked" : "") onchange="onModeChanged()">
+                    <label class="btn btn-outline-success py-2 rounded-end-3" for="modeUser" style="--bs-btn-active-bg: var(--pharmacy-green); --bs-btn-active-border-color: var(--pharmacy-green);">
+                        <i class="bi bi-person-fill-gear me-1"></i> 2. Theo Từng Người Dùng (User)
+                    </label>
+                </div>
+            </div>
+
+            <!-- SELECT ROLE -->
+            <div class="col-lg-7" id="roleSelectorContainer" style="@(selectedUserId.HasValue ? "display: none;" : "")">
+                <label class="form-label small fw-bold text-secondary text-uppercase mb-2">Chọn Nhóm Vai Trò</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-person-badge text-secondary"></i></span>
+                    <select id="roleSelect" class="form-select" onchange="loadRoleMatrix(this.value)">
+                        @foreach (var r in roles)
+                        {
+                            var isSel = selectedRoleId.HasValue ? (r.Id == selectedRoleId.Value) : (r.Code == "PHARMACIST");
+                            <option value="@r.Id" selected="@isSel">
+                                @r.Name (@r.Code)
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="small text-muted mt-1" id="roleDescText">
+                    Áp dụng chung cho mọi tài khoản thuộc vai trò được chọn (Bếp trưởng, Bán hàng &amp; Thu ngân, Khách hàng...).
+                </div>
+            </div>
+
+            <!-- SELECT USER -->
+            <div class="col-lg-7" id="userSelectorContainer" style="@(selectedUserId.HasValue ? "" : "display: none;")">
+                <label class="form-label small fw-bold text-secondary text-uppercase mb-2">Chọn Người Dùng (Bếp trưởng / Bán hàng / Khách hàng)</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-person-circle text-secondary"></i></span>
+                    <select id="userSelect" class="form-select" onchange="loadUserMatrix(this.value)">
+                        @foreach (var u in staffUsers)
+                        {
+                            var isUserSel = selectedUserId.HasValue && u.Id == selectedUserId.Value;
+                            <option value="@u.Id" selected="@isUserSel">
+                                @u.FullName (@@@u.Username) — [@string.Join(", ", u.Roles)]
+                            </option>
+                        }
+                    </select>
+                    @if (canEdit)
+                    {
+                        <button type="button" class="btn btn-outline-danger" onclick="resetUserAllOverrides()" title="Xóa toàn bộ ghi đè để khôi phục kế thừa Role">
+                            <i class="bi bi-arrow-counterclockwise"></i> Khôi phục Kế thừa
+                        </button>
+                    }
+                </div>
+                <div class="small text-muted mt-1">
+                    <span class="badge bg-success-subtle text-success me-1">Ưu tiên cá nhân:</span>
+                    Quyền cấp thêm hoặc chặn riêng cho người dùng có độ ưu tiên cao nhất so với vai trò.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BANNER LƯU Ý CHO VAI TRÒ ADMIN -->
+    <div id="adminSystemOnlyAlert" class="alert alert-info border-0 rounded-4 shadow-sm mb-3 py-2 px-3 small" style="display: none;">
+        <i class="bi bi-shield-exclamation me-1"></i>
+        <strong>Bảo vệ Quản trị viên:</strong> Quyền <strong>Quản trị Tài khoản & Phân quyền</strong> và <strong>Quản trị Menu</strong> của vai trò <code>ADMIN</code> được giữ cố định để bạn không vô tình tự khóa mình khỏi hệ thống. Mọi phân hệ khác bạn được toàn quyền thêm / bớt.
+    </div>
+
+    <!-- MA TRẬN PHÂN QUYỀN -->
+    <div class="matrix-card overflow-hidden">
+        <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 bg-light">
+            <div class="d-flex align-items-center gap-2">
+                <span class="fw-bold text-dark fs-6" id="matrixTargetTitle">Đang tải ma trận...</span>
+                <span class="badge pharmacy-badge-role px-3 py-1 rounded-pill" id="matrixTargetBadge">Role Matrix</span>
+            </div>
+            <div class="input-group input-group-sm" style="max-width: 260px;">
+                <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="matrixSearchInput" class="form-control" placeholder="Tìm phân hệ..." oninput="filterMatrixRows(this.value)" />
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 matrix-table">
+                <thead>
+                    <tr>
+                        <th class="ps-4" style="width: 290px;">
+                            <div class="form-check d-inline-block">
+                                <input class="form-check-input" type="checkbox" id="checkSelectAllMatrix" onchange="toggleSelectAllMatrix(this.checked)" @(canEdit ? "" : "disabled") />
+                                <label class="form-check-label fw-bold" for="checkSelectAllMatrix">Phân Hệ Nghiệp Vụ</label>
+                            </div>
+                        </th>
+                        <th class="text-center matrix-cell">
+                            <div class="form-check d-inline-block">
+                                <input class="form-check-input col-select-check" type="checkbox" id="col_VIEW" onchange="toggleColumnAction('VIEW', this.checked)" @(canEdit ? "" : "disabled") />
+                                <label class="form-check-label" for="col_VIEW">Xem<br>(VIEW)</label>
+                            </div>
+                        </th>
+                        <th class="text-center matrix-cell">
+                            <div class="form-check d-inline-block">
+                                <input class="form-check-input col-select-check" type="checkbox" id="col_CREATE" onchange="toggleColumnAction('CREATE', this.checked)" @(canEdit ? "" : "disabled") />
+                                <label class="form-check-label" for="col_CREATE">Thêm<br>(CREATE)</label>
+                            </div>
+                        </th>
+                        <th class="text-center matrix-cell">
+                            <div class="form-check d-inline-block">
+                                <input class="form-check-input col-select-check" type="checkbox" id="col_EDIT" onchange="toggleColumnAction('EDIT', this.checked)" @(canEdit ? "" : "disabled") />
+                                <label class="form-check-label" for="col_EDIT">Sửa<br>(EDIT)</label>
+                            </div>
+                        </th>
+                        <th class="text-center matrix-cell">
+                            <div class="form-check d-inline-block">
+                                <input class="form-check-input col-select-check" type="checkbox" id="col_DELETE" onchange="toggleColumnAction('DELETE', this.checked)" @(canEdit ? "" : "disabled") />
+                                <label class="form-check-label" for="col_DELETE">Xóa / Hủy<br>(DELETE)</label>
+                            </div>
+                        </th>
+                        <th class="text-center matrix-cell">
+                            <div class="form-check d-inline-block">
+                                <input class="form-check-input col-select-check" type="checkbox" id="col_APPROVE" onchange="toggleColumnAction('APPROVE', this.checked)" @(canEdit ? "" : "disabled") />
+                                <label class="form-check-label" for="col_APPROVE">Duyệt<br>(APPROVE)</label>
+                            </div>
+                        </th>
+                        <th class="text-center matrix-cell">
+                            <div class="form-check d-inline-block">
+                                <input class="form-check-input col-select-check" type="checkbox" id="col_EXPORT" onchange="toggleColumnAction('EXPORT', this.checked)" @(canEdit ? "" : "disabled") />
+                                <label class="form-check-label" for="col_EXPORT">Xuất<br>(EXPORT)</label>
+                            </div>
+                        </th>
+                        <th class="text-center pe-4" style="width: 140px;">Thao tác hàng</th>
+                    </tr>
+                </thead>
+                <tbody id="matrixTableBody">
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+                            Đang tải ma trận phân quyền...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="p-3 border-top bg-light d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-3 small">
+                <span class="fw-bold text-secondary text-uppercase">Chú thích:</span>
+                <span class="d-flex align-items-center"><span class="badge pharmacy-badge-inherited me-1">Kế thừa</span> Theo Vai trò</span>
+                <span class="d-flex align-items-center"><span class="badge pharmacy-badge-granted me-1">+ Cấp thêm</span> Cho phép riêng</span>
+                <span class="d-flex align-items-center"><span class="badge pharmacy-badge-denied me-1">! Chặn quyền</span> Từ chối riêng</span>
+            </div>
+            @if (canEdit)
+            {
+                <button type="button" class="btn btn-pharmacy rounded-pill px-4 fw-semibold shadow-sm" onclick="saveCurrentMatrix()">
+                    <i class="bi bi-check2-circle me-1"></i>Lưu Thay Đổi
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL: QUẢN LÝ NỘI DUNG QUYỀN (THÊM / SỬA / XÓA) DÀNH CHO ADMIN            -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="permCatalogModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-bottom px-4 py-3 bg-light">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-list-check text-success fs-4"></i>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0">Quản Lý Nội Dung Quyền</h5>
+                        <div class="small text-muted">Admin toàn quyền thêm phân hệ quyền mới, sửa mô tả, thêm hoặc xóa từng quyền.</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="card border rounded-3 p-3 mb-4 bg-light-subtle">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Thêm phân hệ quyền mới</h6>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Mã phân hệ</label>
+                            <input type="text" id="newModuleCode" class="form-control font-monospace text-uppercase" placeholder="vd: PROMOTION" maxlength="30" />
+                        </div>
+                        <div class="col-12 col-md-5">
+                            <label class="form-label small fw-semibold mb-1">Tên hiển thị</label>
+                            <input type="text" id="newModuleName" class="form-control" placeholder="vd: Chương Trình Khuyến Mãi" maxlength="120" />
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <button type="button" class="btn btn-primary w-100 rounded-pill fw-semibold" onclick="createPermModule()">
+                                <i class="bi bi-plus-lg me-1"></i>Thêm phân hệ
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-text">Tự sinh đủ 6 hành động: Xem, Thêm, Sửa, Xóa, Duyệt, Xuất. Sau đó tích quyền cho vai trò trong ma trận.</div>
+                </div>
+
+                <div id="permCatalogBody">
+                    <div class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-success me-2"></div>Đang tải danh mục quyền...</div>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+<script>
+    const CAN_EDIT = @Json.Serialize(canEdit);
+    let currentMode = document.getElementById('modeUser').checked ? 'USER' : 'ROLE';
+    let currentRoleId = '';
+    let currentUserId = '';
+    let currentMatrixData = null;
+
+    let roleAssignedPermIds = new Set();
+    let userOverrideStates = new Map();
+
+    const ACTIONS = ['VIEW', 'CREATE', 'EDIT', 'DELETE', 'APPROVE', 'EXPORT'];
+
+    document.addEventListener('DOMContentLoaded', function () {
+        onModeChanged();
+    });
+
+    function onModeChanged() {
+        const roleRadio = document.getElementById('modeRole');
+        currentMode = roleRadio.checked ? 'ROLE' : 'USER';
+
+        const roleContainer = document.getElementById('roleSelectorContainer');
+        const userContainer = document.getElementById('userSelectorContainer');
+        const badge = document.getElementById('matrixTargetBadge');
+
+        if (currentMode === 'ROLE') {
+            roleContainer.style.display = 'block';
+            userContainer.style.display = 'none';
+            badge.className = 'badge pharmacy-badge-role px-3 py-1 rounded-pill';
+            badge.textContent = 'Role Matrix';
+            currentRoleId = document.getElementById('roleSelect')?.value || '';
+            loadRoleMatrix(currentRoleId);
+        } else {
+            roleContainer.style.display = 'none';
+            userContainer.style.display = 'block';
+            badge.className = 'badge pharmacy-badge-granted px-3 py-1 rounded-pill';
+            badge.textContent = 'User Override Matrix';
+            currentUserId = document.getElementById('userSelect')?.value || '';
+            loadUserMatrix(currentUserId);
+        }
+    }
+
+    async function loadRoleMatrix(roleId) {
+        if (!roleId) return;
+        currentRoleId = roleId;
+        showLoading();
+
+        const sel = document.getElementById('roleSelect');
+        const roleText = sel.options[sel.selectedIndex]?.text || '';
+        document.getElementById('matrixTargetTitle').textContent = `Ma trận phân quyền vai trò: ${roleText}`;
+
+        try {
+            const res = await fetch(`/RbacAdmin/GetRoleMatrix?roleId=${roleId}`);
+            const result = await res.json();
+            if (!result.success) throw new Error(result.message);
+
+            currentMatrixData = result.data;
+            roleAssignedPermIds.clear();
+
+            currentMatrixData.modules.forEach(m => {
+                ACTIONS.forEach(a => {
+                    const cell = m.actions[a];
+                    if (cell && cell.isAssigned) {
+                        roleAssignedPermIds.add(cell.permissionId);
+                    }
+                });
+            });
+
+            document.getElementById('adminSystemOnlyAlert').style.display =
+                currentMatrixData.roleCode === 'ADMIN' ? 'block' : 'none';
+
+            renderMatrixTable();
+        } catch (err) {
+            showToast('Lỗi tải ma trận quyền Role: ' + err.message, 'danger');
+        }
+    }
+
+    async function loadUserMatrix(userId) {
+        if (!userId) return;
+        currentUserId = userId;
+        showLoading();
+
+        const sel = document.getElementById('userSelect');
+        const userText = sel.options[sel.selectedIndex]?.text || '';
+        document.getElementById('matrixTargetTitle').textContent = `Ghi đè quyền cá nhân: ${userText}`;
+
+        try {
+            const res = await fetch(`/RbacAdmin/GetUserOverrideMatrix?userId=${userId}`);
+            const result = await res.json();
+            if (!result.success) throw new Error(result.message);
+
+            currentMatrixData = result.data;
+            userOverrideStates.clear();
+
+            let hasLockedCells = false;
+            currentMatrixData.modules.forEach(m => {
+                ACTIONS.forEach(a => {
+                    const cell = m.actions[a];
+                    if (cell) {
+                        userOverrideStates.set(cell.permissionId, cell.overrideState);
+                        if (cell.isLocked) hasLockedCells = true;
+                    }
+                });
+            });
+
+            document.getElementById('adminSystemOnlyAlert').style.display = hasLockedCells ? 'block' : 'none';
+            renderMatrixTable();
+        } catch (err) {
+            showToast('Lỗi tải ma trận quyền User: ' + err.message, 'danger');
+        }
+    }
+
+    function reloadCurrentMatrix() {
+        if (currentMode === 'ROLE') loadRoleMatrix(currentRoleId);
+        else loadUserMatrix(currentUserId);
+    }
+
+    function showLoading() {
+        document.getElementById('matrixTableBody').innerHTML = `
+            <tr>
+                <td colspan="8" class="text-center py-5 text-muted">
+                    <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+                    Đang nạp dữ liệu ma trận phân quyền...
+                </td>
+            </tr>`;
+    }
+
+    function renderMatrixTable() {
+        if (!currentMatrixData || !currentMatrixData.modules) return;
+
+        const tbody = document.getElementById('matrixTableBody');
+        let html = '';
+
+        currentMatrixData.modules.forEach(mod => {
+            html += `<tr class="matrix-row" id="row_${escapeHtml(mod.moduleGroup)}">`;
+            html += `
+                <td class="ps-4">
+                    <div class="fw-bold text-dark mb-0">${escapeHtml(mod.moduleDisplayName)}</div>
+                    <span class="badge bg-light text-secondary font-monospace small">${escapeHtml(mod.moduleGroup)}</span>
+                </td>`;
+
+            let rowHasEditableCell = false;
+
+            ACTIONS.forEach(act => {
+                const cell = mod.actions[act];
+                if (!cell) {
+                    html += `<td class="matrix-cell text-center bg-light bg-opacity-50 text-muted"><span class="opacity-50">—</span></td>`;
+                    return;
+                }
+
+                if (!cell.isLocked && CAN_EDIT) rowHasEditableCell = true;
+
+                if (currentMode === 'ROLE') {
+                    const isChecked = roleAssignedPermIds.has(cell.permissionId);
+                    let isViewForced = false;
+                    if (act === 'VIEW' && !cell.isLocked) {
+                        const hasC = mod.actions['CREATE'] && roleAssignedPermIds.has(mod.actions['CREATE'].permissionId);
+                        const hasE = mod.actions['EDIT'] && roleAssignedPermIds.has(mod.actions['EDIT'].permissionId);
+                        const hasD = mod.actions['DELETE'] && roleAssignedPermIds.has(mod.actions['DELETE'].permissionId);
+                        if (hasC || hasE || hasD) isViewForced = true;
+                    }
+
+                    const finalChecked = isViewForced ? true : isChecked;
+                    const disabled = !CAN_EDIT || cell.isLocked || isViewForced;
+                    const title = cell.isLocked
+                        ? escapeHtml(cell.lockReason || 'Quyền cố định theo quy tắc hệ thống')
+                        : (isViewForced ? 'Bắt buộc có quyền Xem khi đã cấp Thêm/Sửa/Xóa' : escapeHtml(cell.description));
+
+                    html += `
+                        <td class="matrix-cell text-center" title="${title}">
+                            <div class="form-check d-flex justify-content-center mb-0">
+                                <input class="form-check-input matrix-checkbox" type="checkbox"
+                                       ${finalChecked ? 'checked' : ''} ${disabled ? 'disabled' : ''}
+                                       onchange="onRoleCheckboxChanged('${escapeHtml(mod.moduleGroup)}', '${act}', '${cell.permissionId}', this.checked)" />
+                            </div>
+                        </td>`;
+                } else {
+                    const state = userOverrideStates.get(cell.permissionId) ?? 0;
+                    const inherited = cell.inheritedFromRole;
+                    const lockedCls = (!CAN_EDIT || cell.isLocked) ? 'locked' : '';
+                    const title = cell.isLocked
+                        ? escapeHtml(cell.lockReason || 'Quyền cố định theo quy tắc hệ thống')
+                        : 'Nhấn để chuyển trạng thái: Kế thừa -> Cấp thêm -> Chặn quyền';
+
+                    let badgeHtml = '';
+                    if (state === 0) {
+                        badgeHtml = inherited
+                            ? `<span class="state-tri-btn ${lockedCls} pharmacy-badge-inherited text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Role Có</span>`
+                            : `<span class="state-tri-btn ${lockedCls} pharmacy-badge-inherited text-muted"><i class="bi bi-dash-circle me-1"></i>Role Không</span>`;
+                    } else if (state === 1) {
+                        badgeHtml = `<span class="state-tri-btn ${lockedCls} pharmacy-badge-granted fw-bold"><i class="bi bi-plus-circle-fill me-1"></i>+ Cấp thêm</span>`;
+                    } else {
+                        badgeHtml = `<span class="state-tri-btn ${lockedCls} pharmacy-badge-denied fw-bold"><i class="bi bi-slash-circle-fill me-1"></i>! Chặn quyền</span>`;
+                    }
+
+                    const clickAttr = (CAN_EDIT && !cell.isLocked)
+                        ? `onclick="cycleUserOverrideState('${cell.permissionId}')"`
+                        : '';
+
+                    html += `<td class="matrix-cell text-center p-2" ${clickAttr} title="${title}">${badgeHtml}</td>`;
+                }
+            });
+
+            if (!rowHasEditableCell) {
+                html += `<td class="text-center pe-4"><span class="badge bg-light text-muted border"><i class="bi bi-lock-fill me-1"></i>Cố định</span></td>`;
+            } else if (currentMode === 'ROLE') {
+                html += `
+                    <td class="text-center pe-4">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2"
+                                onclick="toggleRowModule('${escapeHtml(mod.moduleGroup)}', true)">Tất cả</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2 ms-1"
+                                onclick="toggleRowModule('${escapeHtml(mod.moduleGroup)}', false)">Bỏ</button>
+                    </td>`;
+            } else {
+                html += `
+                    <td class="text-center pe-4">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2"
+                                onclick="resetRowUserOverrides('${escapeHtml(mod.moduleGroup)}')">Kế thừa</button>
+                    </td>`;
+            }
+
+            html += `</tr>`;
+        });
+
+        tbody.innerHTML = html;
+        updateColumnSelectAllCheckboxes();
+    }
+
+    function onRoleCheckboxChanged(moduleGroup, action, permissionId, isChecked) {
+        const mod = currentMatrixData.modules.find(m => m.moduleGroup === moduleGroup);
+        const cell = mod?.actions[action];
+        if (!cell || cell.isLocked) return;
+
+        if (isChecked) {
+            roleAssignedPermIds.add(permissionId);
+            if ((action === 'CREATE' || action === 'EDIT' || action === 'DELETE') && mod.actions['VIEW'] && !mod.actions['VIEW'].isLocked) {
+                roleAssignedPermIds.add(mod.actions['VIEW'].permissionId);
+            }
+        } else {
+            roleAssignedPermIds.delete(permissionId);
+            if (action === 'VIEW') {
+                ['CREATE', 'EDIT', 'DELETE'].forEach(dep => {
+                    if (mod.actions[dep] && !mod.actions[dep].isLocked) {
+                        roleAssignedPermIds.delete(mod.actions[dep].permissionId);
+                    }
+                });
+            }
+        }
+        renderMatrixTable();
+    }
+
+    function toggleRowModule(moduleGroup, isCheckAll) {
+        const mod = currentMatrixData.modules.find(m => m.moduleGroup === moduleGroup);
+        if (!mod) return;
+        ACTIONS.forEach(act => {
+            const cell = mod.actions[act];
+            if (cell && !cell.isLocked) {
+                if (isCheckAll) roleAssignedPermIds.add(cell.permissionId);
+                else roleAssignedPermIds.delete(cell.permissionId);
+            }
+        });
+        renderMatrixTable();
+    }
+
+    function toggleColumnAction(action, isCheckAll) {
+        if (currentMode !== 'ROLE' || !currentMatrixData) return;
+        currentMatrixData.modules.forEach(mod => {
+            const cell = mod.actions[action];
+            if (cell && !cell.isLocked) {
+                if (isCheckAll) {
+                    roleAssignedPermIds.add(cell.permissionId);
+                    if ((action === 'CREATE' || action === 'EDIT' || action === 'DELETE') && mod.actions['VIEW'] && !mod.actions['VIEW'].isLocked) {
+                        roleAssignedPermIds.add(mod.actions['VIEW'].permissionId);
+                    }
+                } else {
+                    roleAssignedPermIds.delete(cell.permissionId);
+                }
+            }
+        });
+        renderMatrixTable();
+    }
+
+    function toggleSelectAllMatrix(isCheckAll) {
+        if (currentMode !== 'ROLE' || !currentMatrixData) return;
+        currentMatrixData.modules.forEach(mod => {
+            ACTIONS.forEach(act => {
+                const cell = mod.actions[act];
+                if (cell && !cell.isLocked) {
+                    if (isCheckAll) roleAssignedPermIds.add(cell.permissionId);
+                    else roleAssignedPermIds.delete(cell.permissionId);
+                }
+            });
+        });
+        renderMatrixTable();
+    }
+
+    function updateColumnSelectAllCheckboxes() {
+        ACTIONS.forEach(act => {
+            const colCheck = document.getElementById(`col_${act}`);
+            if (!colCheck) return;
+            if (currentMode !== 'ROLE' || !currentMatrixData || !CAN_EDIT) {
+                colCheck.checked = false;
+                colCheck.disabled = currentMode !== 'ROLE' || !CAN_EDIT;
+                return;
+            }
+            let allChecked = true;
+            let hasEditable = false;
+            currentMatrixData.modules.forEach(mod => {
+                const cell = mod.actions[act];
+                if (cell && !cell.isLocked) {
+                    hasEditable = true;
+                    if (!roleAssignedPermIds.has(cell.permissionId)) allChecked = false;
+                }
+            });
+            colCheck.disabled = !hasEditable;
+            colCheck.checked = hasEditable && allChecked;
+        });
+    }
+
+    function cycleUserOverrideState(permissionId) {
+        const currentState = userOverrideStates.get(permissionId) ?? 0;
+        userOverrideStates.set(permissionId, (currentState + 1) % 3);
+        renderMatrixTable();
+    }
+
+    function resetRowUserOverrides(moduleGroup) {
+        const mod = currentMatrixData.modules.find(m => m.moduleGroup === moduleGroup);
+        if (!mod) return;
+        ACTIONS.forEach(act => {
+            const cell = mod.actions[act];
+            if (cell && !cell.isLocked) userOverrideStates.set(cell.permissionId, 0);
+        });
+        renderMatrixTable();
+    }
+
+    async function resetUserAllOverrides() {
+        if (!currentUserId || !confirm('Xóa toàn bộ ghi đè cá nhân của tài khoản này để khôi phục quyền mặc định theo Vai trò?')) return;
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+        try {
+            const res = await fetch(`/RbacAdmin/ResetUserAllOverrides?userId=${currentUserId}`, {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': token }
+            });
+            const result = await res.json();
+            if (!result.success) throw new Error(result.message);
+
+            showToast(result.message, 'success');
+            loadUserMatrix(currentUserId);
+        } catch (err) {
+            showToast('Lỗi đặt lại quyền: ' + err.message, 'danger');
+        }
+    }
+
+    async function saveCurrentMatrix() {
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+        if (currentMode === 'ROLE') {
+            try {
+                const res = await fetch('/RbacAdmin/SaveRoleMatrix', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify({
+                        roleId: currentRoleId,
+                        permissionIds: Array.from(roleAssignedPermIds)
+                    })
+                });
+                const result = await res.json();
+                if (!result.success) throw new Error(result.message);
+
+                showToast(result.message, 'success');
+                loadRoleMatrix(currentRoleId);
+            } catch (err) {
+                showToast('Lỗi lưu quyền Role: ' + err.message, 'danger');
+            }
+        } else {
+            const overrides = [];
+            userOverrideStates.forEach((state, permId) => {
+                overrides.push({ permissionId: permId, state: state });
+            });
+
+            try {
+                const res = await fetch('/RbacAdmin/SaveUserOverride', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify({
+                        userId: currentUserId,
+                        overrides: overrides
+                    })
+                });
+                const result = await res.json();
+                if (!result.success) throw new Error(result.message);
+
+                showToast(result.message, 'success');
+                loadUserMatrix(currentUserId);
+            } catch (err) {
+                showToast('Lỗi lưu ghi đè User: ' + err.message, 'danger');
+            }
+        }
+    }
+
+    // =========================================================================
+    // QUẢN LÝ NỘI DUNG QUYỀN (THÊM / SỬA / XÓA)
+    // =========================================================================
+    const ALL_ACTIONS = ['VIEW', 'CREATE', 'EDIT', 'DELETE', 'APPROVE', 'EXPORT'];
+
+    async function permPost(url, body) {
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+            body: JSON.stringify(body)
+        });
+        let result;
+        try { result = await res.json(); } catch { result = { success: false, message: 'Phản hồi không hợp lệ từ máy chủ.' }; }
+        return result;
+    }
+
+    async function openPermCatalogModal() {
+        new bootstrap.Modal(document.getElementById('permCatalogModal')).show();
+        await loadPermCatalog();
+    }
+
+    async function loadPermCatalog() {
+        const body = document.getElementById('permCatalogBody');
+        try {
+            const res = await fetch('/RbacAdmin/GetPermissionCatalog');
+            const json = await res.json();
+            if (!json.success) throw new Error('fail');
+            renderPermCatalog(json.data || []);
+        } catch {
+            body.innerHTML = '<div class="text-danger text-center py-4">Không thể tải danh mục quyền.</div>';
+        }
+    }
+
+    function renderPermCatalog(modules) {
+        const body = document.getElementById('permCatalogBody');
+        body.innerHTML = modules.map(m => {
+            const custom = !m.isStandard;
+            const existing = new Set(m.permissions.map(p => (p.action || '').toUpperCase()));
+            const missing = ALL_ACTIONS.filter(a => !existing.has(a));
+            const addActionHtml = missing.length ? `
+                <div class="input-group input-group-sm" style="max-width: 230px;">
+                    <select id="addAct_${m.moduleGroup}" class="form-select">${missing.map(a => `<option value="${a}">${a}</option>`).join('')}</select>
+                    <button class="btn btn-outline-primary" type="button" onclick="addPermAction('${m.moduleGroup}')"><i class="bi bi-plus-lg"></i> Thêm quyền</button>
+                </div>` : '';
+            const moduleBtns = custom ? `
+                <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="renamePermModule('${m.moduleGroup}', ${JSON.stringify(m.displayName).replace(/"/g, '&quot;')})"><i class="bi bi-pencil me-1"></i>Đổi tên</button>
+                <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deletePermModule('${m.moduleGroup}')"><i class="bi bi-trash me-1"></i>Xóa phân hệ</button>` : '';
+
+            const rows = m.permissions.map(p => `
+                <tr>
+                    <td class="font-monospace small">${escapeHtml(p.code)}</td>
+                    <td><span class="badge bg-light text-dark border">${escapeHtml(p.action)}</span></td>
+                    <td>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="permDesc_${p.id}" class="form-control" maxlength="255" value="${escapeHtml(p.description || '')}" />
+                            <button class="btn btn-outline-success" type="button" onclick="savePermDesc('${p.id}')" title="Lưu mô tả"><i class="bi bi-check2"></i></button>
+                        </div>
+                    </td>
+                    <td class="text-center small">${p.roleCount} vai trò</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-danger" onclick="deletePerm('${p.id}', '${escapeHtml(p.code)}')" title="Xóa quyền này"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`).join('');
+
+            return `
+                <div class="card border rounded-3 mb-3">
+                    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <strong>${escapeHtml(m.displayName)}</strong>
+                            <span class="badge bg-secondary-subtle text-secondary font-monospace ms-1">${escapeHtml(m.moduleGroup)}</span>
+                            <span class="badge ${custom ? 'bg-primary-subtle text-primary' : 'bg-light text-muted border'} ms-1">${custom ? 'Tự tạo' : 'Chuẩn'}</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">${addActionHtml}${moduleBtns}</div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light"><tr><th>Mã quyền</th><th>Hành động</th><th style="min-width:320px">Mô tả (sửa trực tiếp)</th><th class="text-center">Đang cấp cho</th><th></th></tr></thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                </div>`;
+        }).join('') || '<div class="text-muted text-center py-4">Chưa có quyền nào.</div>';
+    }
+
+    async function afterPermChange(result) {
+        showToast(result.message, result.success ? 'success' : 'danger');
+        if (result.success) {
+            await loadPermCatalog();
+            reloadCurrentMatrix();
+        }
+    }
+
+    async function createPermModule() {
+        const moduleGroup = document.getElementById('newModuleCode').value.trim().toUpperCase();
+        const displayName = document.getElementById('newModuleName').value.trim();
+        if (!moduleGroup || !displayName) { showToast('Vui lòng nhập mã và tên phân hệ.', 'warning'); return; }
+        const result = await permPost('/RbacAdmin/CreatePermissionModule', { moduleGroup, displayName });
+        if (result.success) {
+            document.getElementById('newModuleCode').value = '';
+            document.getElementById('newModuleName').value = '';
+        }
+        await afterPermChange(result);
+    }
+
+    async function renamePermModule(moduleGroup, currentName) {
+        const displayName = prompt('Tên hiển thị mới cho phân hệ ' + moduleGroup + ':', currentName);
+        if (displayName === null) return;
+        await afterPermChange(await permPost('/RbacAdmin/RenamePermissionModule', { moduleGroup, displayName }));
+    }
+
+    async function deletePermModule(moduleGroup) {
+        if (!confirm('Xóa phân hệ ' + moduleGroup + ' cùng toàn bộ quyền bên trong? Quyền sẽ bị gỡ khỏi mọi vai trò và tài khoản.')) return;
+        await afterPermChange(await permPost('/RbacAdmin/DeletePermissionModule', { moduleGroup }));
+    }
+
+    async function addPermAction(moduleGroup) {
+        const action = document.getElementById('addAct_' + moduleGroup)?.value;
+        await afterPermChange(await permPost('/RbacAdmin/AddPermissionAction', { moduleGroup, action }));
+    }
+
+    async function savePermDesc(permissionId) {
+        const description = document.getElementById('permDesc_' + permissionId).value;
+        const result = await permPost('/RbacAdmin/UpdatePermission', { permissionId, description });
+        showToast(result.message, result.success ? 'success' : 'danger');
+    }
+
+    async function deletePerm(permissionId, code) {
+        if (!confirm('Xóa quyền ' + code + '? Quyền sẽ bị gỡ khỏi mọi vai trò và tài khoản đang có.')) return;
+        await afterPermChange(await permPost('/RbacAdmin/DeletePermission', { permissionId }));
+    }
+
+    function filterMatrixRows(keyword) {
+        const term = (keyword || '').trim().toLowerCase();
+        document.querySelectorAll('.matrix-row').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+</script>
+}

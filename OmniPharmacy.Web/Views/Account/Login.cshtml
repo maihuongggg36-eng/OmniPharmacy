@@ -1,0 +1,102 @@
+@model OmniPharmacy.Application.DTOs.LoginRequestDto
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = "Đăng Nhập";
+}
+
+<section class="py-5" style="background: linear-gradient(180deg, #FFF5F7 0%, #FFFFFF 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5 col-xl-4">
+                <div class="card border rounded-4 shadow-sm" style="border-color: #F4E3DF !important; background-color: #FFFFFF;">
+                    <div class="card-body p-4 p-sm-5">
+                        <div class="text-center mb-4">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                                 style="width: 58px; height: 58px; background-color: #FDE8ED; color: #E87A90;">
+                                <i class="bi bi-cake2-fill fs-3"></i>
+                            </div>
+                            <h4 class="fw-bold mb-1 font-serif" style="color: #3B2D2C;">Đăng Nhập Tài Khoản</h4>
+                            <p class="text-muted small mb-0">Đặt bánh tươi hảo hạng &amp; theo dõi đơn hàng dễ dàng</p>
+                        </div>
+
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible fade show rounded-3 small" role="alert" style="background-color: #FFF0F3; border-color: #FAD4DC; color: #7A283B;">
+                                <i class="bi bi-check-circle-fill me-2" style="color: #E87A90;"></i>@TempData["SuccessMessage"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                        {
+                            <div class="alert alert-danger rounded-3 small" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                @foreach (var error in ViewData.ModelState[string.Empty]!.Errors)
+                                {
+                                    <span>@error.ErrorMessage</span>
+                                }
+                            </div>
+                        }
+
+                        <form asp-action="Login" asp-controller="Account" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post" novalidate>
+                            @Html.AntiForgeryToken()
+
+                            <div class="mb-3">
+                                <label asp-for="Username" class="form-label fw-semibold small" style="color: #3B2D2C;">
+                                    Tên đăng nhập / Số điện thoại / Email
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0" style="border-color: #F4E3DF;"><i class="bi bi-person text-muted"></i></span>
+                                    <input asp-for="Username" id="loginUsername" class="form-control border-start-0 ps-0" placeholder="Nhập username, SĐT hoặc email" style="border-color: #F4E3DF;" />
+                                </div>
+                                <span asp-validation-for="Username" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label fw-semibold small" style="color: #3B2D2C;">Mật khẩu</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0" style="border-color: #F4E3DF;"><i class="bi bi-lock text-muted"></i></span>
+                                    <input asp-for="Password" id="loginPassword" type="password" class="form-control border-start-0 ps-0" placeholder="Nhập mật khẩu" style="border-color: #F4E3DF;" />
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="form-check">
+                                    <input asp-for="RememberMe" class="form-check-input" type="checkbox" id="rememberMeCheck" />
+                                    <label class="form-check-label text-muted small" for="rememberMeCheck">Ghi nhớ đăng nhập</label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn w-100 py-2-5 fw-bold rounded-pill text-white mb-3 shadow-xs" style="background-color: #E87A90; border-color: #E87A90;">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Đăng Nhập
+                            </button>
+
+                            <div class="text-center">
+                                <span class="text-muted small">Khách hàng mới chưa có tài khoản? </span>
+                                <a asp-action="Register" asp-controller="Account" asp-route-returnUrl="@ViewBag.ReturnUrl" class="fw-bold small text-decoration-none" style="color: #E87A90;">
+                                    Đăng ký ngay
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const u = document.getElementById('loginUsername');
+            const p = document.getElementById('loginPassword');
+            if (u && u.value && u.value.trim().length > 0) {
+                if (p) p.focus();
+            } else if (u) {
+                u.focus();
+            }
+        });
+    </script>
+}

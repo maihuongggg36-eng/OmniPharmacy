@@ -1,0 +1,82 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Bố Cục Trang Chủ (Layout Builder)";
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-layers text-primary me-2"></i>Bố Cục Trang Chủ (Layout Builder)
+            </h4>
+            <div class="text-muted small">Tùy biến thứ tự và bật/tắt các khối nội dung trang chủ (Hero Banner, Danh Mục Bánh, Bánh Bán Chạy, Cẩm Nang Bánh Tươi).</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                <i class="bi bi-shield-check me-1"></i>Chuẩn ATVSTP &amp; Bánh Tươi
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" onclick="window.location.reload();">
+                <i class="bi bi-arrow-clockwise me-1"></i>Làm mới
+            </button>
+        </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">TỔNG KHỐI TRANG CHỦ</div>
+                <div class="fs-3 fw-bold text-dark mt-1">6 blocks</div>
+                <div class="text-muted small mt-1">Kéo thả sắp xếp linh hoạt</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">KHỐI ĐANG KÍCH HOẠT</div>
+                <div class="fs-3 fw-bold text-primary mt-1">6 / 6</div>
+                <div class="text-muted small mt-1">100% hiển thị</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">BANNER CHÍNH HERO</div>
+                <div class="fs-3 fw-bold text-warning mt-1">Carousel 3 slides</div>
+                <div class="text-muted small mt-1">Tự động chạy 5s</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">KHỐI DỊ ỨNG &amp; HẠN FEFO</div>
+                <div class="fs-3 fw-bold text-success mt-1">Bật trên Trang Chủ</div>
+                <div class="text-muted small mt-1">Kiểm soát bánh tươi mỗi ngày</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-table me-2"></i>Danh Sách Dữ Liệu Quản Trị</h6>
+            <div class="d-flex gap-2">
+                <input type="text" class="form-control form-control-sm" placeholder="Tìm kiếm nhanh..." style="width: 220px;" />
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th>Thứ Tự</th><th>Tên Khối Nội Dung</th><th>Mã Định Danh</th><th>Loại Giao Diện</th><th>Trạng Thái Hiển Thị</th><th>Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>Hero Banner Quảng Cáo &amp; CTA Đặt Bánh Theo Mẫu</td><td>HERO_CAROUSEL</td><td>Split Banner</td><td><span class='badge bg-success'>Đang bật</span></td><td><button class='btn btn-sm btn-light border'>Tùy chỉnh</button></td></tr>
+<tr><td>2</td><td>Danh Mục Bánh Nổi Bật</td><td>POPULAR_CATEGORIES</td><td>Icon Grid Tròn</td><td><span class='badge bg-success'>Đang bật</span></td><td><button class='btn btn-sm btn-light border'>Tùy chỉnh</button></td></tr>
+<tr><td>3</td><td>Bánh Bán Chạy &amp; Bánh Tươi Mới</td><td>BEST_SELLING_DRUGS</td><td>Product Cards 4 Cột</td><td><span class='badge bg-success'>Đang bật</span></td><td><button class='btn btn-sm btn-light border'>Tùy chỉnh</button></td></tr>
+<tr><td>4</td><td>Cẩm Nang Làm Bánh &amp; Lời Khuyên Bếp Trưởng</td><td>HEALTH_ARTICLES</td><td>Blog Cards 3 Cột</td><td><span class='badge bg-success'>Đang bật</span></td><td><button class='btn btn-sm btn-light border'>Tùy chỉnh</button></td></tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

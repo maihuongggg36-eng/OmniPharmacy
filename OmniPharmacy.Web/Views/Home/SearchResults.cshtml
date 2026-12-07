@@ -1,0 +1,345 @@
+@using System.Net
+@using System.Text.RegularExpressions
+@using Microsoft.AspNetCore.Html
+@model List<OmniPharmacy.Application.DTOs.ClientMedicineCardDto>
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = "Kết Quả Tìm Kiếm Bánh Hương Cake";
+    var keyword = ViewBag.SearchKeyword as string;
+    var isRx = ViewBag.IsPrescriptionFilter as bool?;
+    var categories = ViewBag.Categories as List<OmniPharmacy.Domain.Entities.Category> ?? new();
+
+    IHtmlContent HighlightKeyword(string? source, string? kw)
+    {
+        var text = source ?? string.Empty;
+        var encodedText = WebUtility.HtmlEncode(text);
+        if (string.IsNullOrWhiteSpace(kw))
+        {
+            return new HtmlString(encodedText);
+        }
+
+        var encodedKw = WebUtility.HtmlEncode(kw.Trim());
+        if (string.IsNullOrWhiteSpace(encodedKw))
+        {
+            return new HtmlString(encodedText);
+        }
+
+        var highlighted = Regex.Replace(
+            encodedText,
+            Regex.Escape(encodedKw),
+            m => $"<mark class=\"cake-kw-mark\">{m.Value}</mark>",
+            RegexOptions.IgnoreCase);
+        return new HtmlString(highlighted);
+    }
+}
+
+<style>
+    .search-pill-banner {
+        background: linear-gradient(135deg, #FFF5F7 0%, #FDE8ED 100%);
+        border: 1px solid #F4C4D0;
+        border-radius: 24px;
+        padding: 1.5rem;
+        box-shadow: 0 12px 30px rgba(232, 122, 144, 0.1);
+    }
+    .search-again-pill {
+        display: flex;
+        align-items: center;
+        background: #FFFFFF;
+        border: 1.5px solid #F2CED8;
+        border-radius: 9999px;
+        height: 46px;
+        padding: 3px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-again-pill:focus-within {
+        border-color: #E87A90;
+        box-shadow: 0 0 0 4px rgba(232, 122, 144, 0.15);
+    }
+    .search-again-pill input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        padding: 0 1rem;
+        font-size: 0.9rem;
+        color: #3B2D2C;
+    }
+    .search-again-pill button {
+        height: 38px;
+        padding: 0 1.35rem;
+        border-radius: 9999px;
+        border: none;
+        background: linear-gradient(135deg, #F0859B 0%, #E87A90 100%);
+        color: #FFFFFF;
+        font-weight: 700;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+    .cake-kw-mark {
+        background-color: #FDE8ED;
+        color: #C4536C;
+        border-radius: 5px;
+        padding: 0 4px;
+        font-weight: 800;
+    }
+    .search-thumb-box {
+        height: 150px;
+        border-radius: 16px;
+        overflow: hidden;
+        background-color: #FFF9FA;
+        border: 1px solid #F8E5EA;
+        position: relative;
+        margin-bottom: 0.85rem;
+    }
+    @@media (min-width: 768px) {
+        .search-thumb-box {
+            height: 195px;
+        }
+    }
+    .search-thumb-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @@media (hover: hover) and (pointer: fine) {
+        .cake-bento-card:hover .search-thumb-box img {
+            transform: scale(1.07);
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3 hero-reveal">
+        <ol class="breadcrumb fs-sm">
+            <li class="breadcrumb-item"><a href="/" class="text-cake-primary text-decoration-none fw-semibold">Trang chủ</a></li>
+            <li class="breadcrumb-item active" style="color: #3B2D2C;" aria-current="page">Tìm kiếm bánh</li>
+        </ol>
+    </nav>
+
+    <!-- Pill Re-Search Banner (Image 6 Style) -->
+    <div class="search-pill-banner mb-4 hero-reveal stagger-1">
+        <div class="row align-items-center g-3">
+            <div class="col-12 col-lg-5">
+                <h1 class="fw-bold mb-1 font-serif" style="color: #3B2D2C; font-size: clamp(1.3rem, 2.5vw, 1.75rem);">
+                    @if (!string.IsNullOrWhiteSpace(keyword))
+                    {
+                        <span>Kết quả cho: "<span class="text-cake-primary">@keyword</span>"</span>
+                    }
+                    else
+                    {
+                        <span>Khám Phá Menu Bánh Hương Cake</span>
+                    }
+                </h1>
+                <span class="text-muted fs-xs">Tìm thấy <strong class="text-cake-primary">@Model.Count</strong> sản phẩm bánh tươi phù hợp</span>
+            </div>
+
+            <div class="col-12 col-lg-7">
+                <form asp-controller="Home" asp-action="Search" method="get" class="search-again-pill mb-2">
+                    <input type="text" name="q" value="@keyword" placeholder="Nhập tên bánh, hương vị hoặc nguyên liệu cần tìm..." />
+                    <button type="submit"><i class="bi bi-search me-1"></i>Tìm Lại</button>
+                </form>
+                <div class="d-flex flex-nowrap overflow-auto gap-1 pb-1" style="scrollbar-width: none;">
+                    @foreach (var chip in new[] { "Bánh kem dâu", "Croissant", "Tiramisu", "Bánh bắp", "Mousse", "Macaron" })
+                    {
+                        <a href="/Home/Search?q=@Uri.EscapeDataString(chip)" class="mw-quick-chip text-decoration-none">@chip</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Mobile Compact Type Filter Pills (< 992px) -->
+        <div class="col-12 d-lg-none">
+            <div class="d-flex flex-nowrap overflow-auto gap-2 pb-1" style="scrollbar-width: none;">
+                <a href="/Home/Search?q=@Uri.EscapeDataString(keyword ?? "")"
+                   class="btn btn-sm rounded-pill px-3 text-nowrap @(!isRx.HasValue ? "btn-cake-primary" : "btn-outline-cake")">Tất cả</a>
+                <a href="/Home/Search?q=@Uri.EscapeDataString(keyword ?? "")&prescription=false"
+                   class="btn btn-sm rounded-pill px-3 text-nowrap @(isRx == false ? "btn-cake-primary" : "btn-outline-cake")">Bánh tươi có sẵn</a>
+                <a href="/Home/Search?q=@Uri.EscapeDataString(keyword ?? "")&prescription=true"
+                   class="btn btn-sm rounded-pill px-3 text-nowrap @(isRx == true ? "btn-cake-primary" : "btn-outline-cake")">Đặt theo mẫu</a>
+            </div>
+        </div>
+
+        <!-- Desktop Sidebar Filter -->
+        <div class="col-12 col-lg-3 d-none d-lg-block">
+            <div class="card border rounded-4 p-3 bg-white" style="border-color: #F4DCE2 !important; box-shadow: 0 10px 26px rgba(232, 122, 144, 0.08);">
+                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: #3B2D2C;">
+                    <i class="bi bi-funnel text-cake-primary"></i>
+                    <span>Bộ Lọc Sản Phẩm Bánh</span>
+                </h6>
+
+                <div class="mb-3 pb-3 border-bottom" style="border-color: #F4DCE2 !important;">
+                    <label class="form-label fw-semibold fs-xs text-uppercase" style="color: #3B2D2C;">Phân Loại Bánh</label>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="rxFilter" id="rxAll" @(!isRx.HasValue ? "checked" : "") onchange="location.href='/Home/Search?q=@Uri.EscapeDataString(keyword ?? "")'" />
+                        <label class="form-check-label fs-sm" for="rxAll">Tất cả bánh</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="rxFilter" id="rxOtc" @(isRx == false ? "checked" : "") onchange="location.href='/Home/Search?q=@Uri.EscapeDataString(keyword ?? "")&prescription=false'" />
+                        <label class="form-check-label fs-sm" for="rxOtc">Bánh tươi có sẵn</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="rxFilter" id="rxReq" @(isRx == true ? "checked" : "") onchange="location.href='/Home/Search?q=@Uri.EscapeDataString(keyword ?? "")&prescription=true'" />
+                        <label class="form-check-label fs-sm" for="rxReq">Bánh đặt theo mẫu</label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label fw-semibold fs-xs text-uppercase" style="color: #3B2D2C;">Danh Mục</label>
+                    <ul class="list-unstyled d-flex flex-column gap-1 mb-0 fs-sm">
+                        @foreach (var c in categories)
+                        {
+                            <li>
+                                <a href="/danh-muc/@c.Slug" class="text-decoration-none d-flex justify-content-between align-items-center py-1 px-2 rounded-3 cake-chip-link border-0 bg-transparent">
+                                    <span>@c.Name</span>
+                                    <i class="bi bi-chevron-right fs-xs text-cake-primary"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-12 col-lg-9">
+            @if (Model.Any())
+            {
+                <div class="row g-3 g-lg-4">
+                    @{
+                        int sIdx = 0;
+                    }
+                    @foreach (var med in Model)
+                    {
+                        var effPrice = med.DiscountPercent > 0 ? med.DiscountedPrice : med.SalePrice;
+                        var delayCls = $"stagger-{(sIdx % 3) + 1}";
+                        sIdx++;
+                        <div class="col-6 col-md-4 reveal-on-scroll reveal-up @delayCls">
+                            <div class="cake-bento-card h-100 p-3 d-flex flex-column position-relative @(med.InStock ? "" : "cake-card-out-of-stock")" data-spotlight="true" style="border-radius: 22px;">
+                                <div class="search-thumb-box">
+                                    @if (!med.InStock)
+                                    {
+                                        <span class="badge badge-out-of-stock position-absolute top-0 start-0 m-2 rounded-pill fs-xs" style="z-index: 3;">
+                                            <i class="bi bi-x-circle me-1"></i>Hết hàng
+                                        </span>
+                                    }
+                                    else if (med.IsPrescription)
+                                    {
+                                        <span class="badge position-absolute top-0 start-0 m-2 rounded-pill fs-xs text-white" style="background-color: #E87A90; z-index: 3;">
+                                            <i class="bi bi-cake2 me-1"></i>Bánh Đặt
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge position-absolute top-0 start-0 m-2 rounded-pill fs-xs" style="background-color: #FDE8ED; color: #C4536C; border: 1px solid #F4C4D0; z-index: 3;">
+                                            <i class="bi bi-check-circle me-1"></i>Có Sẵn
+                                        </span>
+                                    }
+
+                                    <button type="button"
+                                            class="btn btn-light border rounded-circle position-absolute top-0 end-0 m-2 p-0 d-inline-flex align-items-center justify-content-center"
+                                            style="width: 32px; height: 32px; min-height: 32px; border-color: #F4DCE2 !important; color: #E87A90; z-index: 3;"
+                                            aria-label="Yêu thích @med.Name"
+                                            onclick="if (window.BakeryMotion) window.BakeryMotion.popHeart(this);">
+                                        <i class="bi bi-heart"></i>
+                                    </button>
+
+                                    <a href="/Home/Detail/@med.Id" class="d-block w-100 h-100 text-decoration-none">
+                                        <img src="@(string.IsNullOrWhiteSpace(med.ImageUrl) ? "/images/medicines/medicine-default.svg" : med.ImageUrl)"
+                                             alt="@med.Name"
+                                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80';" />
+                                    </a>
+
+                                    @if (!med.InStock)
+                                    {
+                                        <div class="cake-soldout-overlay">
+                                            <span class="cake-soldout-pill">Hết hàng</span>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="flex-grow-1 d-flex flex-column">
+                                    <span class="fs-xs text-uppercase fw-bold mb-1" style="color: #E87A90;">@med.CategoryName</span>
+                                    <h6 class="fw-bold mb-1 line-clamp-2">
+                                        <a href="/Home/Detail/@med.Id" class="text-decoration-none" style="color: #3B2D2C;">
+                                            @HighlightKeyword(med.Name, keyword)
+                                        </a>
+                                    </h6>
+                                    <div class="text-muted fs-xs mb-2 line-clamp-1">
+                                        Vị: @HighlightKeyword(string.IsNullOrWhiteSpace(med.ActiveIngredient) ? "Kem tươi & bơ Pháp hảo hạng" : med.ActiveIngredient, keyword)
+                                    </div>
+
+                                    <div class="mt-auto pt-2 border-top" style="border-color: #F6DCE2 !important;">
+                                        <div class="d-flex justify-content-between align-items-baseline mb-2">
+                                            <div>
+                                                <span class="fs-5 fw-extrabold" style="color: #E87A90;">@effPrice.ToString("N0") đ</span>
+                                                @if (med.DiscountPercent > 0)
+                                                {
+                                                    <del class="text-muted small ms-1">@med.SalePrice.ToString("N0") đ</del>
+                                                }
+                                            </div>
+                                            <span class="text-muted fs-xs">/@med.PrimaryUnitName</span>
+                                        </div>
+
+                                        @if (med.InStock)
+                                        {
+                                            <div class="d-flex flex-wrap gap-1">
+                                                <button type="button" class="btn btn-outline-cake flex-fill rounded-pill py-1-5 fw-bold btn-sm"
+                                                        onclick="handleSearchAddToCart(this, '@med.Id', '@med.PrimaryUnitId', 1)">
+                                                    <i class="bi bi-cart-plus me-1"></i>Thêm giỏ
+                                                </button>
+                                                <button type="button" class="btn btn-cake-primary flex-fill rounded-pill py-1-5 fw-bold btn-sm"
+                                                        onclick="buyNow(this, '@med.Id', '@med.PrimaryUnitId', 1)">
+                                                    <i class="bi bi-bag-check me-1"></i>Mua ngay
+                                                </button>
+                                                @if (med.IsPrescription)
+                                                {
+                                                    <button type="button" class="btn btn-outline-cake rounded-pill px-2 py-1-5 btn-sm" data-bs-toggle="modal" data-bs-target="#rxUploadModal" title="Đặt bánh theo mẫu">
+                                                        <i class="bi bi-cake2"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn-out-of-stock-cake" disabled aria-disabled="true">
+                                                <i class="bi bi-x-circle"></i>
+                                                <span>Tạm hết hàng</span>
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="card border-0 rounded-4 p-5 text-center bg-white" style="border: 1px solid #F4DCE2 !important; box-shadow: var(--cake-shadow-pink);">
+                    <i class="bi bi-search-heart text-cake-primary fs-1 d-block mb-3"></i>
+                    <h5 class="fw-bold" style="color: #3B2D2C;">Không tìm thấy bánh phù hợp với từ khóa "@keyword"</h5>
+                    <p class="text-muted fs-sm mb-4">Vui lòng thử tìm kiếm bằng tên món bánh khác hoặc xem toàn bộ danh mục bánh tươi của chúng tôi.</p>
+                    <div>
+                        <a href="/" class="btn btn-cake-primary rounded-pill px-4 fw-bold">Xem Trang Chủ</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function handleSearchAddToCart(btn, medicineId, unitId, qty) {
+            const ok = await addToCart(medicineId, unitId, qty);
+            if (ok && window.BakeryMotion) {
+                window.BakeryMotion.flyToCart(btn);
+            }
+        }
+    </script>
+}

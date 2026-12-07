@@ -1,0 +1,81 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Hương Vị & AI Advisor Bánh";
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-stars text-danger me-2"></i>Hương Vị Bánh & AI Advisor
+            </h4>
+            <div class="text-muted small">Cấu hình ma trận hương vị bánh kem, gợi ý bánh theo dịp sự kiện (sinh nhật, thôi nôi, kỷ niệm) và công thức bánh ăn kiêng / ít ngọt.</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill">
+                <i class="bi bi-award me-1"></i>Chuẩn Tiệm Bánh Hương Cake
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" onclick="window.location.reload();">
+                <i class="bi bi-arrow-clockwise me-1"></i>Làm mới
+            </button>
+        </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">HƯƠNG VỊ BÁNH ĐÃ ĐỊNH NGHĨA</div>
+                <div class="fs-3 fw-bold text-dark mt-1">48 vị</div>
+                <div class="text-muted small mt-1">Bắp non, Socola Bỉ, Matcha Nhật...</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">DỊP SỰ KIỆN & CHỦ ĐỀ</div>
+                <div class="fs-3 fw-bold text-primary mt-1">24 chủ đề</div>
+                <div class="text-muted small mt-1">Sinh nhật bé, Tiệc cưới, Trà chiều...</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">QUY TẮC CỐ VẤN BÁNH TƯƠI</div>
+                <div class="fs-3 fw-bold text-warning mt-1">85 rules</div>
+                <div class="text-muted small mt-1">Bao gồm lưu ý dị ứng đậu phộng/trứng</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">ĐỘ HÀI LÒNG KHÁCH HÀNG AI</div>
+                <div class="fs-3 fw-bold text-success mt-1">99.5%</div>
+                <div class="text-muted small mt-1">Theo khảo sát thực khách Hương Cake</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-table me-2"></i>Danh Sách Dữ Liệu Gợi Ý Bánh AI</h6>
+            <div class="d-flex gap-2">
+                <input type="text" class="form-control form-control-sm" placeholder="Tìm kiếm nhanh hương vị..." style="width: 220px;" />
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th>Hương Vị Chính</th><th>Dòng Bánh Kem</th><th>Dịp Sự Kiện / Phù Hợp</th><th>Mẫu Bánh Tiêu Biểu</th><th>Quy Tắc AI Tư Vấn Khẩu Vị</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Bắp Non Hạt Tươi</td><td>Bánh Kem Sinh Nhật Thượng Hạng</td><td>Sinh nhật gia đình, người lớn tuổi</td><td>Bánh Kem Bắp Phô Mai Hạnh Nhân</td><td>Độ ngọt nhẹ (30%), cốt bánh mềm mịn thanh mát</td></tr>
+                    <tr><td>Socola Đen Bỉ 70%</td><td>Bánh Mousse & Cheesecake Cao Cấp</td><td>Kỷ niệm tình yêu, tiệc tối lãng mạn</td><td>Bánh Mousse Chocolate Bỉ</td><td>Vị đắng nhẹ sang trọng, dùng kèm dâu tây tươi Đà Lạt</td></tr>
+                    <tr><td>Trà Xanh Matcha Uji</td><td>Bánh Ngọt & Pastry Nướng Nóng</td><td>Trà chiều bạn bè, quà biếu tinh tế</td><td>Bánh Matcha Tiramisu Nhật Bản</td><td>Bột trà xanh nguyên chất Uji Kyoto, ít béo ngậy</td></tr>
+                    <tr><td>Phô Mai Mascarpone & Cà Phê</td><td>Bánh Tiramisu Truyền Thống</td><td>Gặp gỡ bạn bè, sinh nhật văn phòng</td><td>Bánh Tiramisu Ý Hảo Hạng</td><td>Hương vị cà phê đậm đà, rượu Kahlua chuẩn công thức Ý</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

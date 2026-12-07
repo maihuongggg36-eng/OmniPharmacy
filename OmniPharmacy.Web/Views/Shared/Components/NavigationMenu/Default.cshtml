@@ -1,0 +1,99 @@
+@model List<OmniPharmacy.Application.DTOs.MenuItemDto>
+@{
+    var currentPath = Context.Request.Path.Value ?? "/";
+    var menuItems = Model ?? new List<OmniPharmacy.Application.DTOs.MenuItemDto>();
+    bool hasHomeItem = menuItems.Any(m =>
+        string.Equals((m.Url ?? string.Empty).Trim(), "/", StringComparison.OrdinalIgnoreCase)
+        || string.Equals((m.Title ?? string.Empty).Trim(), "Trang chủ", StringComparison.OrdinalIgnoreCase));
+    bool isHomeActive = currentPath == "/" || string.Equals(currentPath, "/Home/Index", StringComparison.OrdinalIgnoreCase);
+}
+
+<ul class="navbar-nav mw-nav-list mb-2 mb-lg-0">
+    @if (!hasHomeItem)
+    {
+        <li class="nav-item">
+            <a class="nav-link mw-nav-link mw-nav-home @(isHomeActive ? "active" : "")" href="/">
+                <i class="bi bi-house-heart-fill me-1 text-cake-primary"></i>
+                <span>Trang chủ</span>
+            </a>
+        </li>
+    }
+
+    @foreach (var rootItem in menuItems)
+    {
+        var itemUrl = string.IsNullOrWhiteSpace(rootItem.Url) || rootItem.Url == "#" ? "/Home/Search" : rootItem.Url;
+        bool isHomeLink = string.Equals(itemUrl.Trim(), "/", StringComparison.OrdinalIgnoreCase)
+                          || string.Equals((rootItem.Title ?? string.Empty).Trim(), "Trang chủ", StringComparison.OrdinalIgnoreCase);
+        bool isActive = isHomeLink
+                        ? isHomeActive
+                        : (itemUrl != "/" && currentPath.StartsWith(itemUrl, StringComparison.OrdinalIgnoreCase));
+        var dropdownId = $"navMenuDrop-{rootItem.Id}";
+
+        if (rootItem.HasChildren)
+        {
+            <li class="nav-item dropdown dropdown-hover">
+                <a class="nav-link mw-nav-link dropdown-toggle @(isActive ? "active" : "")"
+                   href="@itemUrl"
+                   id="@dropdownId"
+                   role="button"
+                   data-bs-toggle="dropdown"
+                   data-bs-auto-close="outside"
+                   aria-expanded="false"
+                   onclick="if (window.innerWidth >= 992 && this.getAttribute('href') && !this.getAttribute('href').startsWith('#')) { window.location.href = this.getAttribute('href'); return false; }">
+                    <span>@rootItem.Title</span>
+                </a>
+
+                <!-- Dropdown Cấp 2 -->
+                <ul class="dropdown-menu mw-dropdown shadow border-0 rounded-4 py-2 mt-0" aria-labelledby="@dropdownId">
+                    @foreach (var subItem in rootItem.Children)
+                    {
+                        var subUrl = string.IsNullOrWhiteSpace(subItem.Url) || subItem.Url == "#" ? "/Home/Search" : subItem.Url;
+                        if (subItem.HasChildren)
+                        {
+                            <li class="dropdown-submenu position-relative">
+                                <a class="dropdown-item mw-dropdown-item d-flex justify-content-between align-items-center py-2 px-3"
+                                   href="@subUrl">
+                                    <span>@subItem.Title</span>
+                                    <i class="bi bi-chevron-right small ms-3 d-none d-lg-inline" style="color: var(--cake-primary, #E87A90);"></i>
+                                </a>
+
+                                <!-- Dropdown Cấp 3 -->
+                                <ul class="dropdown-menu dropdown-submenu-menu mw-dropdown mw-dropdown-sub shadow-sm border-0 rounded-4 py-2">
+                                    @foreach (var thirdItem in subItem.Children)
+                                    {
+                                        var thirdUrl = string.IsNullOrWhiteSpace(thirdItem.Url) || thirdItem.Url == "#" ? "/Home/Search" : thirdItem.Url;
+                                        <li>
+                                            <a class="dropdown-item mw-dropdown-item py-2 px-3" href="@thirdUrl">
+                                                <span>@thirdItem.Title</span>
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li>
+                                <a class="dropdown-item mw-dropdown-item py-2 px-3" href="@subUrl">
+                                    <span>@subItem.Title</span>
+                                </a>
+                            </li>
+                        }
+                    }
+                </ul>
+            </li>
+        }
+        else
+        {
+            <li class="nav-item">
+                <a class="nav-link mw-nav-link @(isHomeLink ? "mw-nav-home" : "") @(isActive ? "active" : "")" href="@itemUrl">
+                    @if (isHomeLink)
+                    {
+                        <i class="bi bi-house-heart-fill me-1 text-cake-primary"></i>
+                    }
+                    <span>@rootItem.Title</span>
+                </a>
+            </li>
+        }
+    }
+</ul>

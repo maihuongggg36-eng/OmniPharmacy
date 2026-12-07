@@ -1,0 +1,29 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <defs>
+    <filter id="pndShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#991B1B" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="pndRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="240" rx="16" fill="#FEF2F2"/>
+  <g filter="url(#pndShadow)">
+    <rect x="45" y="32" width="230" height="155" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <path d="M45 44 C45 37 49 32 57 32 L263 32 C271 32 275 37 275 44 L275 90 C220 105 130 95 45 110 Z" fill="url(#pndRed)"/>
+    <text x="62" y="65" fill="#FFFFFF" font-family="'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="900" letter-spacing="-0.5">Panadol</text>
+    <rect x="180" y="47" width="75" height="22" rx="11" fill="#FFFFFF"/>
+    <text x="188" y="62" fill="#DC2626" font-family="Arial, sans-serif" font-size="12" font-weight="bold">EXTRA Äá»</text>
+    <text x="62" y="85" fill="#FEE2E2" font-family="Arial, sans-serif" font-size="11" font-weight="500">Giáº£m Ä‘au nhanh - Háº¡ sá»‘t</text>
+    <text x="62" y="132" fill="#1F2937" font-family="Arial, sans-serif" font-size="12" font-weight="bold">Paracetamol 500mg + Caffeine 65mg</text>
+    <text x="62" y="150" fill="#6B7280" font-family="Arial, sans-serif" font-size="10">Há»™p 15 vá»‰ x 12 viĂªn &bull; GSK</text>
+    <g transform="translate(205, 120)">
+      <circle cx="28" cy="28" r="24" fill="#DC2626"/>
+      <circle cx="28" cy="28" r="21" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text x="13" y="27" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="8" font-weight="bold">TĂC Dá»¤NG</text>
+      <text x="11" y="38" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="9" font-weight="900">NHANH</text>
+    </g>
+    <rect x="45" y="180" width="230" height="7" rx="3" fill="#DC2626"/>
+  </g>
+</svg>

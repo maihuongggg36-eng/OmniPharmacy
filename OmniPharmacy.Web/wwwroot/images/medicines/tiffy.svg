@@ -1,0 +1,26 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <defs>
+    <filter id="tfShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#D97706" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+  <rect width="320" height="240" rx="16" fill="#FEFCE8"/>
+  <g filter="url(#tfShadow)">
+    <rect x="45" y="32" width="230" height="155" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <path d="M45 44 C45 37 49 32 57 32 L263 32 C271 32 275 37 275 44 L275 88 C200 100 120 75 45 95 Z" fill="#FBBF24"/>
+    <rect x="45" y="32" width="12" height="155" fill="#10B981" rx="6"/>
+    <text x="70" y="65" fill="#1F2937" font-family="'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="900" letter-spacing="1">TIFFY</text>
+    <text x="180" y="65" fill="#047857" font-family="Arial, sans-serif" font-size="18" font-weight="bold">Dey</text>
+    <text x="70" y="84" fill="#78350F" font-family="Arial, sans-serif" font-size="11" font-weight="600">Trá»‹ Cáº£m cĂºm &bull; Sá»• mÅ©i &bull; Ngháº¹t mÅ©i</text>
+    <text x="70" y="125" fill="#1F2937" font-family="Arial, sans-serif" font-size="11" font-weight="bold">Paracetamol, Chlorpheniramine, Phenylpropanolamine</text>
+    <text x="70" y="145" fill="#6B7280" font-family="Arial, sans-serif" font-size="11">Vá»‰ 4 viĂªn nĂ©n vĂ ng xanh</text>
+    <g transform="translate(70, 155)">
+      <circle cx="12" cy="12" r="10" fill="#FBBF24" stroke="#059669" stroke-width="2"/>
+      <circle cx="42" cy="12" r="10" fill="#10B981" stroke="#D97706" stroke-width="2"/>
+      <circle cx="72" cy="12" r="10" fill="#FBBF24" stroke="#059669" stroke-width="2"/>
+      <circle cx="102" cy="12" r="10" fill="#10B981" stroke="#D97706" stroke-width="2"/>
+    </g>
+    <rect x="185" y="145" width="75" height="24" rx="12" fill="#10B981"/>
+    <text x="195" y="161" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="11" font-weight="bold">OTC 100%</text>
+  </g>
+</svg>

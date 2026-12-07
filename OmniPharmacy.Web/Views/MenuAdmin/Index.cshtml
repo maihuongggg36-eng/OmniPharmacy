@@ -1,0 +1,1231 @@
+@using OmniPharmacy.Application.DTOs
+@model OmniPharmacy.Web.Models.MenuAdminIndexViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản Lý Menu Bên Trái (Sidebar Admin)";
+
+    // Trải phẳng toàn bộ cây menu theo DFS
+    var flatRows = new List<MenuAdminItemDto>();
+    void Walk(IEnumerable<MenuAdminItemDto> nodes)
+    {
+        foreach (var n in nodes)
+        {
+            flatRows.Add(n);
+            if (n.Children.Count > 0)
+            {
+                Walk(n.Children);
+            }
+        }
+    }
+    Walk(Model.Items);
+
+    string GenerateMenuCode(string title, Guid id)
+    {
+        if (string.IsNullOrWhiteSpace(title)) return "menu-" + id.ToString().Substring(0, 6);
+        var clean = title.ToLowerInvariant()
+            .Replace("đ", "d").Replace("Đ", "d")
+            .Replace("á", "a").Replace("à", "a").Replace("ả", "a").Replace("ã", "a").Replace("ạ", "a")
+            .Replace("ă", "a").Replace("ắ", "a").Replace("ằ", "a").Replace("ẳ", "a").Replace("ẵ", "a").Replace("ặ", "a")
+            .Replace("â", "a").Replace("ấ", "a").Replace("ầ", "a").Replace("ẩ", "a").Replace("ẫ", "a").Replace("ậ", "a")
+            .Replace("é", "e").Replace("è", "e").Replace("ẻ", "e").Replace("ẽ", "e").Replace("ẹ", "e")
+            .Replace("ê", "e").Replace("ế", "e").Replace("ề", "e").Replace("ể", "e").Replace("ễ", "e").Replace("ệ", "e")
+            .Replace("í", "i").Replace("ì", "i").Replace("ỉ", "i").Replace("ĩ", "i").Replace("ị", "i")
+            .Replace("ó", "o").Replace("ò", "o").Replace("ỏ", "o").Replace("õ", "o").Replace("ọ", "o")
+            .Replace("ô", "o").Replace("ố", "o").Replace("ồ", "o").Replace("ổ", "o").Replace("ỗ", "o").Replace("ộ", "o")
+            .Replace("ơ", "o").Replace("ớ", "o").Replace("ờ", "o").Replace("ở", "o").Replace("ỡ", "o").Replace("ợ", "o")
+            .Replace("ú", "u").Replace("ù", "u").Replace("ủ", "u").Replace("ũ", "u").Replace("ụ", "u")
+            .Replace("ư", "u").Replace("ứ", "u").Replace("ừ", "u").Replace("ử", "u").Replace("ữ", "u").Replace("ự", "u")
+            .Replace("ý", "y").Replace("ỳ", "y").Replace("ỷ", "y").Replace("ỹ", "y").Replace("ỵ", "y");
+        var slug = System.Text.RegularExpressions.Regex.Replace(clean, @"[^a-z0-9]+", "-").Trim('-');
+        if (string.IsNullOrWhiteSpace(slug)) slug = "item-" + id.ToString().Substring(0, 4);
+        return "menu-" + slug;
+    }
+
+    var isSidebarMenu = Model.SelectedMenu?.Code == "ADMIN_SIDEBAR";
+    var groupsList = Model.Items.Where(i => i.DepthLevel == 1).ToList();
+}
+
+<!-- ========================================================================= -->
+<!-- 1. HEADER & THANH ĐIỀU HƯỚNG NHANH (PASTEL PINK & WHITE)                  -->
+<!-- ========================================================================= -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color: #3B2D2C;">
+            <i class="bi bi-layout-sidebar-inset me-2" style="color: #E87A90;"></i>Quản lý Menu bên tay trái (Sidebar Admin)
+        </h4>
+        <p class="text-muted small mb-0">
+            Admin tổng có toàn quyền thêm, sửa, xóa, sắp xếp menu và phân quyền xem trực tiếp trên giao diện — <strong>không cần đụng vào code hay gõ mã URL</strong>.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-cake-pink rounded-pill px-4 shadow-sm" onclick="openCreateGroupModal()">
+            <i class="bi bi-folder-plus me-1"></i>+ Tạo Nhóm Mới
+        </button>
+        <button type="button" class="btn btn-cake-outline rounded-pill px-4 shadow-xs" onclick="openCreateItemModal(null)">
+            <i class="bi bi-plus-circle-fill me-1"></i>+ Thêm Đầu Mục Mới
+        </button>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- 2. QUICK ACTION PILLS (SỬA MENU, CHỈNH SỬA BANNER, PHÂN QUYỀN, TÀI KHOẢN) -->
+<!-- ========================================================================= -->
+<div class="card border-0 rounded-4 bg-white card-pink-border mb-4">
+    <div class="card-body p-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <!-- 4 NÚT NHANH -->
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge rounded-pill px-3 py-2 fw-semibold fs-xs" style="background: #FDE8ED; color: #C4536C; border: 1px solid #F5BAC7;">
+                    <i class="bi bi-shield-check me-1"></i>QUẢN TRỊ HỆ THỐNG
+                </span>
+                <a asp-action="Index" class="btn btn-sm btn-cake-pink rounded-pill px-3 shadow-xs">
+                    <i class="bi bi-layout-sidebar-inset me-1"></i>Sửa Menu bên trái
+                </a>
+                <a asp-controller="BannerAdmin" asp-action="Index" class="btn btn-sm btn-cake-outline rounded-pill px-3">
+                    <i class="bi bi-palette2 me-1"></i>Chỉnh sửa Banner
+                </a>
+                <a asp-controller="RbacAdmin" asp-action="Index" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold" style="border-color: #F2D2DA !important; color: #5C494A;">
+                    <i class="bi bi-shield-lock me-1" style="color: #E87A90;"></i>Phân quyền
+                </a>
+                <a asp-controller="UserAdmin" asp-action="Index" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold" style="border-color: #F2D2DA !important; color: #5C494A;">
+                    <i class="bi bi-person-gear me-1" style="color: #E87A90;"></i>Tài khoản
+                </a>
+            </div>
+
+            <!-- CHUYỂN ĐỔI BỘ MENU CẦN SỬA -->
+            <div class="d-flex align-items-center gap-2">
+                <span class="small text-muted fw-semibold">Bộ Menu:</span>
+                <div class="btn-group btn-group-sm">
+                    @foreach (var m in Model.Menus)
+                    {
+                        var isSelected = Model.SelectedMenu?.Id == m.Id;
+                        <a asp-action="Index" asp-route-menuId="@m.Id"
+                           class="btn @(isSelected ? "btn-dark fw-bold" : "btn-outline-secondary")">
+                            <i class="bi @(m.Code == "MAIN_NAV" ? "bi-shop" : "bi-layout-sidebar") me-1"></i>@m.Name
+                            <span class="badge @(isSelected ? "bg-white text-dark" : "bg-light text-secondary border") ms-1">@m.ItemCount</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.SelectedMenu == null)
+{
+    <div class="alert alert-warning rounded-4 p-4 text-center">
+        <i class="bi bi-exclamation-triangle fs-2 text-warning d-block mb-2"></i>
+        Chưa có bộ menu nào được khởi tạo trong hệ thống.
+    </div>
+}
+else
+{
+    <!-- ========================================================================= -->
+    <!-- 3. DANH SÁCH MENU THEO TỪNG NHÓM (KHU VỰC) GIỐNG HỆT ẢNH MẪU             -->
+    <!-- ========================================================================= -->
+    @if (groupsList.Count == 0)
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+            <i class="bi bi-folder-x fs-1 opacity-50 d-block mb-3"></i>
+            Chưa có nhóm hoặc đầu mục menu nào trong bộ này.<br />
+            Nhấn <button class="btn btn-primary btn-sm rounded-pill px-3 mt-2" onclick="openCreateGroupModal()">+ Tạo Nhóm Mới</button> để bắt đầu.
+        </div>
+    }
+    else
+    {
+        @foreach (var group in groupsList)
+        {
+            var groupJson = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                id = group.Id,
+                menuId = group.MenuId,
+                parentId = group.ParentId,
+                title = group.Title,
+                url = group.Url,
+                targetType = group.TargetType ?? "CUSTOM_URL",
+                targetId = group.TargetId,
+                customUrl = group.CustomUrl ?? group.Url,
+                icon = group.Icon ?? "",
+                badgeText = group.BadgeText ?? "",
+                sortOrder = group.SortOrder,
+                depthLevel = group.DepthLevel,
+                isActive = group.IsActive,
+                requiredPermission = group.RequiredPermission ?? ""
+            });
+
+            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden" id="group-card-@group.Id">
+                <!-- HEADER NHÓM (GIỐNG HỆT ẢNH: "📁 Nhóm: CHỨC NĂNG CHÍNH" + NÚT "+ Thêm vào nhóm này") -->
+                <div class="card-header bg-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom">
+                    <div>
+                        <h5 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+                            <span class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                <i class="bi bi-folder-fill"></i>
+                            </span>
+                            <span>Nhóm: <span class="text-primary">@group.Title</span></span>
+                            <span class="badge bg-light text-secondary border font-monospace ms-1 fs-xs">Thứ tự: @group.SortOrder</span>
+                            @if (!group.IsActive)
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary rounded-pill ms-1">Đang ẩn nhóm</span>
+                            }
+                        </h5>
+                        <p class="text-muted small mb-0">
+                            Các mục thuộc khu vực "@group.Title" trên thanh điều hướng bên tay trái (@group.Children.Count phân hệ trực thuộc)
+                        </p>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        @if (Model.CanCreate)
+                        {
+                            <button type="button" class="btn btn-outline-primary rounded-pill px-3 py-1 fw-semibold shadow-xs"
+                                    onclick="openCreateItemModal('@group.Id')">
+                                <i class="bi bi-plus-lg me-1"></i>+ Thêm vào nhóm này
+                            </button>
+                        }
+                        @if (Model.CanEdit)
+                        {
+                            <button type="button" class="btn btn-light border rounded-pill px-3 py-1 btn-sm fw-semibold"
+                                    data-item="@groupJson" onclick="openEditItemModal(this)" title="Sửa tên hoặc đổi vị trí nhóm">
+                                <i class="bi bi-pencil-square me-1"></i>Sửa nhóm
+                            </button>
+                            <button type="button" class="btn btn-light border rounded-pill px-2 py-1 btn-sm"
+                                    onclick="toggleItemActive('@group.Id', @Json.Serialize(!group.IsActive))"
+                                    title="@(group.IsActive ? "Ẩn nhóm này khỏi thanh menu" : "Hiện nhóm này")">
+                                <i class="bi @(group.IsActive ? "bi-eye-slash text-secondary" : "bi-eye text-success")"></i>
+                            </button>
+                        }
+                        @if (Model.CanDelete)
+                        {
+                            <button type="button" class="btn btn-outline-danger rounded-pill px-2 py-1 btn-sm"
+                                    data-id="@group.Id"
+                                    data-title="@group.Title"
+                                    data-children="@group.Children.Count"
+                                    onclick="deleteMenuItemFromBtn(this)"
+                                    title="Xóa nhóm này cùng tất cả phân hệ con">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- BẢNG CÁC PHÂN HỆ THUỘC NHÓM NÀY (CHUẨN FORM 7 CỘT THEO ẢNH MẪU) -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-muted small text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                            <tr>
+                                <th class="ps-4 text-center" style="width: 70px;">Thứ tự</th>
+                                <th style="min-width: 250px;">Tên Phân hệ / Menu</th>
+                                <th style="min-width: 170px;">Đường dẫn (URL)</th>
+                                <th style="min-width: 130px;">Menu con</th>
+                                <th style="min-width: 160px;">Phân quyền</th>
+                                <th class="text-center" style="width: 110px;">Trạng thái</th>
+                                <th class="pe-4 text-end" style="width: 200px;">Thao tác Admin</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (group.Children.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted small">
+                                        <i class="bi bi-inbox d-block fs-3 opacity-50 mb-1"></i>
+                                        Nhóm này chưa có phân hệ nào. Bấm <strong>+ Thêm vào nhóm này</strong> để thêm mục đầu tiên.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                var idx = 0;
+                                @foreach (var item in group.Children.OrderBy(x => x.SortOrder))
+                                {
+                                    idx++;
+                                    var itemJson = System.Text.Json.JsonSerializer.Serialize(new
+                                    {
+                                        id = item.Id,
+                                        menuId = item.MenuId,
+                                        parentId = item.ParentId,
+                                        title = item.Title,
+                                        url = item.Url,
+                                        targetType = item.TargetType ?? "CUSTOM_URL",
+                                        targetId = item.TargetId,
+                                        customUrl = item.CustomUrl ?? item.Url,
+                                        icon = item.Icon ?? "",
+                                        badgeText = item.BadgeText ?? "",
+                                        sortOrder = item.SortOrder,
+                                        depthLevel = item.DepthLevel,
+                                        isActive = item.IsActive,
+                                        requiredPermission = item.RequiredPermission ?? ""
+                                    });
+                                    var isDropdown = item.Children.Count > 0 || item.Url == "#";
+                                    var itemIcon = string.IsNullOrWhiteSpace(item.Icon) ? "bi-grid-fill" : item.Icon;
+
+                                    <tr class="@(!item.IsActive ? "opacity-50 bg-light" : "")">
+                                        <!-- CỘT 1: THỨ TỰ -->
+                                        <td class="ps-4 text-center fw-semibold text-secondary">
+                                            @item.SortOrder
+                                        </td>
+
+                                        <!-- CỘT 2: TÊN PHÂN HỆ / MENU (ICON + TÊN IN ĐẬM + MÃ MENU) -->
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="rounded-3 d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary border border-primary-subtle flex-shrink-0"
+                                                     style="width: 38px; height: 38px; font-size: 1.15rem;">
+                                                    <i class="bi @itemIcon"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <span class="fw-bold text-dark fs-6">@item.Title</span>
+                                                        @if (!string.IsNullOrWhiteSpace(item.BadgeText))
+                                                        {
+                                                            <span class="badge bg-danger text-white rounded-pill" style="font-size: 0.65rem;">@item.BadgeText</span>
+                                                        }
+                                                    </div>
+                                                    <div class="small text-muted font-monospace" style="font-size: 0.72rem;">
+                                                        Mã: @GenerateMenuCode(item.Title, item.Id)
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <!-- CỘT 3: ĐƯỜNG DẪN (URL) -->
+                                        <td>
+                                            @if (isDropdown)
+                                            {
+                                                <span class="text-muted fst-italic small">
+                                                    Dropdown (Nhiều mục con)
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <a href="@item.Url" target="_blank" class="text-decoration-none text-primary small font-monospace d-inline-flex align-items-center gap-1"
+                                                   title="Xem trang @item.Url">
+                                                    <i class="bi bi-box-arrow-up-right text-muted"></i>
+                                                    <span class="text-truncate" style="max-width: 180px;">@item.Url</span>
+                                                </a>
+                                            }
+                                        </td>
+
+                                        <!-- CỘT 4: MENU CON -->
+                                        <td>
+                                            @if (item.Children.Count == 0)
+                                            {
+                                                <span class="text-muted small">Không có</span>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-sm btn-info-subtle text-info border border-info-subtle rounded-pill px-3 py-0 fw-semibold"
+                                                        onclick="toggleSubmenuRows('@item.Id')" title="Xem / ẩn danh sách các mục con">
+                                                    <i class="bi bi-list me-1"></i>@item.Children.Count mục con
+                                                </button>
+                                            }
+                                        </td>
+
+                                        <!-- CỘT 5: PHÂN QUYỀN -->
+                                        <td>
+                                            @if (string.IsNullOrWhiteSpace(item.RequiredPermission))
+                                            {
+                                                <span class="badge bg-light text-secondary border rounded-pill px-2 py-1 fw-normal" style="font-size: 0.75rem;">
+                                                    <i class="bi bi-people-fill text-muted me-1"></i>Tất cả nhân viên
+                                                </span>
+                                            }
+                                            else if (item.RequiredPermission.StartsWith("ROLE:"))
+                                            {
+                                                var rolesList = item.RequiredPermission.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                                                <div class="d-flex flex-wrap gap-1">
+                                                    @foreach (var r in rolesList)
+                                                    {
+                                                        var rCode = r.Replace("ROLE:", "").Trim();
+                                                        var rObj = Model.Options.Roles?.FirstOrDefault(x => x.Code.Equals(rCode, StringComparison.OrdinalIgnoreCase));
+                                                        var rName = rObj != null ? rObj.Name : rCode;
+                                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1" style="font-size: 0.7rem;" title="Chỉ vai trò @rName được thấy">
+                                                            <i class="bi bi-person-badge me-1"></i>@rName
+                                                        </span>
+                                                    }
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace rounded-pill px-2 py-1" style="font-size: 0.7rem;" title="Mã quyền: @item.RequiredPermission">
+                                                    <i class="bi bi-key-fill text-warning me-1"></i>@item.RequiredPermission
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <!-- CỘT 6: TRẠNG THÁI (CLICK ĐỂ BẬT/TẮT NHANH) -->
+                                        <td class="text-center">
+                                            @if (item.IsActive)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0 fw-semibold"
+                                                        onclick="toggleItemActive('@item.Id', false)" title="Đang hiển thị trên menu. Bấm để ẩn">
+                                                    <i class="bi bi-eye-fill me-1"></i>Hiển thị
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-sm btn-secondary-subtle text-secondary border rounded-pill px-2 py-0 fw-semibold"
+                                                        onclick="toggleItemActive('@item.Id', true)" title="Đang ẩn. Bấm để hiển thị lên menu">
+                                                    <i class="bi bi-eye-slash-fill me-1"></i>Đang ẩn
+                                                </button>
+                                            }
+                                        </td>
+
+                                        <!-- CỘT 7: THAO TÁC ADMIN (+ Con, Sửa, Xóa) -->
+                                        <td class="pe-4 text-end">
+                                            <div class="btn-group btn-group-sm">
+                                                @if (Model.CanCreate)
+                                                {
+                                                    <button type="button" class="btn btn-outline-primary fw-semibold px-2"
+                                                            onclick="openCreateItemModal('@item.Id')"
+                                                            title="Thêm mục con trực thuộc phân hệ '@item.Title'">
+                                                        <i class="bi bi-plus-lg me-1"></i>+ Con
+                                                    </button>
+                                                }
+                                                @if (Model.CanEdit)
+                                                {
+                                                    <button type="button" class="btn btn-outline-secondary px-2"
+                                                            data-item="@itemJson"
+                                                            onclick="openEditItemModal(this)"
+                                                            title="Chỉnh sửa thông tin, đổi tính năng hoặc phân quyền">
+                                                        <i class="bi bi-pencil-square me-1"></i>Sửa
+                                                    </button>
+                                                }
+                                                @if (Model.CanDelete)
+                                                {
+                                                    <button type="button" class="btn btn-outline-danger px-2"
+                                                            data-id="@item.Id"
+                                                            data-title="@item.Title"
+                                                            data-children="@item.Children.Count"
+                                                            onclick="deleteMenuItemFromBtn(this)"
+                                                            title="Xóa phân hệ này">
+                                                        <i class="bi bi-trash me-1"></i>Xóa
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- CÁC DÒNG MENU CON (NẾU CÓ) -->
+                                    @if (item.Children.Count > 0)
+                                    {
+                                        var subIdx = 0;
+                                        @foreach (var sub in item.Children.OrderBy(x => x.SortOrder))
+                                        {
+                                            subIdx++;
+                                            var subJson = System.Text.Json.JsonSerializer.Serialize(new
+                                            {
+                                                id = sub.Id,
+                                                menuId = sub.MenuId,
+                                                parentId = sub.ParentId,
+                                                title = sub.Title,
+                                                url = sub.Url,
+                                                targetType = sub.TargetType ?? "CUSTOM_URL",
+                                                targetId = sub.TargetId,
+                                                customUrl = sub.CustomUrl ?? sub.Url,
+                                                icon = sub.Icon ?? "",
+                                                badgeText = sub.BadgeText ?? "",
+                                                sortOrder = sub.SortOrder,
+                                                depthLevel = sub.DepthLevel,
+                                                isActive = sub.IsActive,
+                                                requiredPermission = sub.RequiredPermission ?? ""
+                                            });
+                                            var subIcon = string.IsNullOrWhiteSpace(sub.Icon) ? "bi-dot" : sub.Icon;
+
+                                            <tr class="submenu-row-@item.Id bg-light-subtle @(!sub.IsActive ? "opacity-50" : "")" style="border-left: 3px solid #E87A90;">
+                                                <td class="ps-4 text-center small text-muted font-monospace">
+                                                    @(item.SortOrder).@sub.SortOrder
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex align-items-center gap-2 ps-4">
+                                                        <span class="text-muted small">└─</span>
+                                                        <i class="bi @subIcon text-primary me-1"></i>
+                                                        <span class="fw-medium text-dark">@sub.Title</span>
+                                                        @if (!string.IsNullOrWhiteSpace(sub.BadgeText))
+                                                        {
+                                                            <span class="badge bg-warning text-dark rounded-pill" style="font-size: 0.65rem;">@sub.BadgeText</span>
+                                                        }
+                                                        <span class="small text-muted font-monospace ms-2" style="font-size: 0.7rem;">Mã: @GenerateMenuCode(sub.Title, sub.Id)</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <a href="@sub.Url" target="_blank" class="text-decoration-none text-primary small font-monospace d-inline-flex align-items-center gap-1">
+                                                        <i class="bi bi-box-arrow-up-right text-muted"></i>
+                                                        <span class="text-truncate" style="max-width: 180px;">@sub.Url</span>
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-light text-muted border font-monospace" style="font-size: 0.68rem;">Mục con cấp 3</span>
+                                                </td>
+                                                <td>
+                                                    @if (string.IsNullOrWhiteSpace(sub.RequiredPermission))
+                                                    {
+                                                        <span class="badge bg-light text-secondary border rounded-pill px-2 py-1 fw-normal" style="font-size: 0.72rem;">
+                                                            <i class="bi bi-people-fill text-muted me-1"></i>Tất cả nhân viên
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-light text-primary border font-monospace rounded-pill px-2 py-1" style="font-size: 0.7rem;">
+                                                            @sub.RequiredPermission
+                                                        </span>
+                                                    }
+                                                </td>
+                                                <td class="text-center">
+                                                    @if (sub.IsActive)
+                                                    {
+                                                        <button type="button" class="btn btn-sm btn-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0 fw-semibold"
+                                                                onclick="toggleItemActive('@sub.Id', false)" title="Bấm để ẩn">
+                                                            <i class="bi bi-eye-fill me-1"></i>Hiện
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" class="btn btn-sm btn-secondary-subtle text-secondary border rounded-pill px-2 py-0 fw-semibold"
+                                                                onclick="toggleItemActive('@sub.Id', true)" title="Bấm để hiện">
+                                                            <i class="bi bi-eye-slash-fill me-1"></i>Ẩn
+                                                        </button>
+                                                    }
+                                                </td>
+                                                <td class="pe-4 text-end">
+                                                    <div class="btn-group btn-group-sm">
+                                                        @if (Model.CanEdit)
+                                                        {
+                                                            <button type="button" class="btn btn-outline-secondary px-2"
+                                                                    data-item="@subJson"
+                                                                    onclick="openEditItemModal(this)"
+                                                                    title="Sửa mục con">
+                                                                <i class="bi bi-pencil-square me-1"></i>Sửa
+                                                            </button>
+                                                        }
+                                                        @if (Model.CanDelete)
+                                                        {
+                                                            <button type="button" class="btn btn-outline-danger px-2"
+                                                                    data-id="@sub.Id"
+                                                                    data-title="@sub.Title"
+                                                                    data-children="0"
+                                                                    onclick="deleteMenuItemFromBtn(this)"
+                                                                    title="Xóa mục con">
+                                                                <i class="bi bi-trash me-1"></i>Xóa
+                                                            </button>
+                                                        }
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    }
+}
+
+<!-- ========================================================================= -->
+<!-- 4. MODAL THÊM / SỬA ĐẦU MỤC MENU (KHÔNG CẦN GÕ MÃ URL HAY SỬA CODE)        -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="menuItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+            <div class="modal-header border-bottom px-4 py-3 bg-light">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                        <i class="bi bi-menu-button-wide-fill"></i>
+                    </span>
+                    <h5 class="modal-title fw-bold text-dark mb-0" id="menuModalTitle">Thêm Đầu Mục Menu Mới</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <input type="hidden" id="itemId" />
+                <input type="hidden" id="itemMenuId" value="@Model.SelectedMenu?.Id" />
+
+                <!-- MỤC QUAN TRỌNG NHẤT: CHỌN TÍNH NĂNG CÓ SẴN (KHÔNG CẦN GÕ URL) -->
+                <div class="p-3 bg-primary-subtle rounded-4 border border-primary-subtle mb-4">
+                    <label class="form-label fw-bold text-dark small d-flex align-items-center justify-content-between mb-2">
+                        <span>
+                            <i class="bi bi-magic text-primary me-2 fs-5"></i>
+                            <strong>Chọn Tính Năng / Phân Hệ Hệ Thống</strong>
+                            <span class="badge bg-primary text-white ms-2">Khuyên Dùng: Tự động điền URL &amp; Icon</span>
+                        </span>
+                        <span class="small text-primary fw-semibold" id="presetFeatureBadge">1 Click là xong</span>
+                    </label>
+                    <p class="text-muted small mb-2">
+                        Admin chỉ cần chọn chức năng cần hiển thị. Hệ thống tự động gán đúng URL, Icon và quyền chuẩn xác — <strong>bạn không cần phải nhớ hay gõ bất kỳ mã URL kỹ thuật nào!</strong>
+                    </p>
+                    <select id="presetFeatureSelector" class="form-select form-select-lg fs-6 border-primary shadow-xs fw-medium text-dark" onchange="onPresetFeatureSelected()">
+                        <option value="">-- [Bấm vào đây để chọn chức năng hệ thống có sẵn] --</option>
+                        <optgroup label="🏪 1. ĐIỀU HÀNH &amp; BÁN HÀNG">
+                            <option value="/Report/Dashboard" data-title="Tổng Quan Tiệm Bánh" data-icon="bi-speedometer2" data-badge="" data-perm="REPORT:VIEW">Tổng Quan Tiệm Bánh (Doanh thu, biểu đồ, đơn hàng mới)</option>
+                            <option value="/POS" data-title="Quầy Thu Ngân (POS)" data-icon="bi-cart-check" data-badge="" data-perm="POS:VIEW">Quầy Thu Ngân (POS) - Bán bánh nhanh tại quầy</option>
+                            <option value="/Order" data-title="Quản Lý Đơn Đặt Bánh" data-icon="bi-receipt" data-badge="" data-perm="ORDER:VIEW">Quản Lý Đơn Đặt Bánh (Xem và duyệt đơn)</option>
+                            <option value="/CrmAdmin" data-title="Khách Hàng (CRM)" data-icon="bi-person-lines-fill" data-badge="" data-perm="CRM:VIEW">Khách Hàng (CRM) - Chăm sóc khách hàng</option>
+                            <option value="/LoyaltyAdmin" data-title="Thành Viên &amp; Loyalty" data-icon="bi-award" data-badge="" data-perm="LOYALTY:VIEW">Thành Viên &amp; Loyalty (Tích điểm &amp; Hạng thẻ)</option>
+                            <option value="/PromotionAdmin" data-title="Khuyến Mãi &amp; Voucher" data-icon="bi-tags" data-badge="" data-perm="PROMOTION:VIEW">Khuyến Mãi &amp; Voucher (Giảm giá &amp; Ưu đãi)</option>
+                            <option value="/BatchAdmin" data-title="Kho Bánh &amp; Hạn Lô FEFO" data-icon="bi-boxes" data-badge="" data-perm="BATCH:VIEW">Kho Bánh &amp; Hạn Lô FEFO (Quản lý tồn kho bánh)</option>
+                            <option value="/InternalMailAdmin" data-title="Giao Ca &amp; Hộp Thư Bếp" data-icon="bi-envelope-paper" data-badge="" data-perm="INTERNAL_MAIL:VIEW">Giao Ca &amp; Hộp Thư Bếp (Ghi chú ca làm)</option>
+                            <option value="/NotificationAdmin" data-title="Thông Báo Hệ Thống" data-icon="bi-bell" data-badge="Live" data-perm="NOTIFICATION:VIEW">Thông Báo Hệ Thống (Xem chuông thông báo)</option>
+                            <option value="/DrugAlertAdmin" data-title="AI Cảnh Báo Dị Ứng &amp; Hạn Bánh" data-icon="bi-exclamation-triangle" data-badge="AI" data-perm="DDI:VIEW">AI Cảnh Báo Dị Ứng &amp; Hạn Bánh (Kiểm tra thành phần)</option>
+                            <option value="/Medicine" data-title="Danh Mục Bánh Hương Cake" data-icon="bi-cake2" data-badge="" data-perm="MEDICINE:VIEW">Danh Mục Bánh Hương Cake (Thêm/Sửa thông tin bánh)</option>
+                            <option value="/AiAdvisorAdmin" data-title="Tư Vấn Chọn Bánh &amp; AI Advisor" data-icon="bi-stars" data-badge="" data-perm="AI_ADVISOR:VIEW">Tư Vấn Chọn Bánh &amp; AI Advisor (Trợ lý bánh AI)</option>
+                        </optgroup>
+                        <optgroup label="💰 2. TÀI CHÍNH &amp; KẾ TOÁN">
+                            <option value="/FinanceAdmin/ProfitLoss" data-title="Báo Cáo Lãi Lỗ (P&amp;L)" data-icon="bi-pie-chart" data-badge="" data-perm="FINANCE:VIEW">Báo Cáo Lãi Lỗ (P&amp;L) - Doanh thu &amp; Chi phí</option>
+                            <option value="/FinanceAdmin/Ledger" data-title="Sổ Cái Tài Chính" data-icon="bi-journal-bookmark" data-badge="" data-perm="FINANCE:VIEW">Sổ Cái Tài Chính - Giao dịch thu chi</option>
+                            <option value="/FinanceAdmin/SupplierDebt" data-title="Công Nợ Nhà Cung Cấp" data-icon="bi-file-earmark-ruled" data-badge="" data-perm="FINANCE:VIEW">Công Nợ Nhà Cung Cấp (Tiền nguyên liệu)</option>
+                            <option value="/FinanceAdmin/CodReconciliation" data-title="Đối Soát COD" data-icon="bi-cash-coin" data-badge="" data-perm="FINANCE:VIEW">Đối Soát Tiền Hàng COD (Giao hàng)</option>
+                        </optgroup>
+                        <optgroup label="🎨 3. CMS &amp; NỘI DUNG STOREFRONT">
+                            <option value="/ArticleAdmin" data-title="Cẩm Nang Làm Bánh &amp; Tin Tức" data-icon="bi-newspaper" data-badge="" data-perm="ARTICLE:VIEW">Cẩm Nang Làm Bánh &amp; Tin Tức (Bài viết)</option>
+                            <option value="/BannerAdmin" data-title="Banner Quảng Cáo Bánh" data-icon="bi-image" data-badge="" data-perm="BANNER:VIEW">Banner Quảng Cáo Bánh (Ảnh banner đầu trang)</option>
+                            <option value="/MediaAdmin" data-title="Thư Viện Media Ảnh Bánh" data-icon="bi-images" data-badge="" data-perm="MEDIA:VIEW">Thư Viện Media Ảnh Bánh (Quản lý hình ảnh)</option>
+                            <option value="/ThemeAdmin" data-title="Tùy Biến Theme &amp; Màu Tiệm Bánh" data-icon="bi-palette" data-badge="" data-perm="THEME:VIEW">Tùy Biến Theme &amp; Màu Tiệm Bánh</option>
+                            <option value="/LayoutAdmin" data-title="Bố Cục Trang Chủ" data-icon="bi-layers" data-badge="" data-perm="LAYOUT:VIEW">Bố Cục Trang Chủ (Sắp xếp block)</option>
+                            <option value="/Admin/Menus" data-title="Quản Lý Menu Bên Trái (Sidebar)" data-icon="bi-list-nested" data-badge="" data-perm="MENU:VIEW">Quản Lý Menu Bên Trái (Sidebar)</option>
+                            <option value="/ReviewAdmin" data-title="Đánh Giá Khách Hàng" data-icon="bi-star-half" data-badge="" data-perm="REVIEW:VIEW">Đánh Giá Khách Hàng (Phản hồi)</option>
+                            <option value="/AiChatAdmin" data-title="Hội Thoại Chat AI Tư Vấn Bánh" data-icon="bi-robot" data-badge="" data-perm="AI_CHAT:VIEW">Hội Thoại Chat AI Tư Vấn Bánh (Xem lịch sử chat)</option>
+                        </optgroup>
+                        <optgroup label="🛡️ 4. HỆ THỐNG &amp; BẢO MẬT">
+                            <option value="/Admin/Dashboard" data-title="Tổng Quan Hệ Thống" data-icon="bi-speedometer2" data-badge="" data-perm="SYSTEM:VIEW">Tổng Quan Hệ Thống</option>
+                            <option value="/UserAdmin" data-title="Quản Lý Quản Trị Viên" data-icon="bi-shield-person" data-badge="" data-perm="USER:VIEW">Quản Lý Quản Trị Viên &amp; Nhân Sự (Phân quyền)</option>
+                            <option value="/UserAdmin/Customers" data-title="Quản Lý Khách Hàng" data-icon="bi-people" data-badge="" data-perm="USER:VIEW">Quản Lý Khách Hàng &amp; Người Dùng</option>
+                            <option value="/SettingsAdmin" data-title="Cài Đặt Hệ Thống" data-icon="bi-sliders" data-badge="" data-perm="SETTINGS:VIEW">Cài Đặt Hệ Thống Tiệm Bánh</option>
+                            <option value="/AuditLogAdmin" data-title="Nhật Ký Kiểm Toán" data-icon="bi-clipboard-data" data-badge="" data-perm="AUDIT:VIEW">Nhật Ký Kiểm Toán (Lịch sử thao tác)</option>
+                            <option value="/RbacAdmin" data-title="Ma Trận Phân Quyền" data-icon="bi-shield-shaded" data-badge="" data-perm="RBAC:VIEW">Ma Trận Phân Quyền (RBAC)</option>
+                        </optgroup>
+                        <optgroup label="📁 5. LOẠI ĐẶC BIỆT: MENU DROPDOWN (CHỨA MỤC CON)">
+                            <option value="#" data-title="Menu Dropdown (Chứa mục con)" data-icon="bi-folder2-open" data-badge="" data-perm="">📂 Tạo Menu Dropdown (Chỉ làm mục cha, không có link, chứa các mục con)</option>
+                        </optgroup>
+                        @if (Model.Options.Categories != null && Model.Options.Categories.Any())
+                        {
+                            <optgroup label="🍰 6. DANH MỤC BÁNH NGOÀI CỬA HÀNG">
+                                @foreach (var cat in Model.Options.Categories)
+                                {
+                                    <option value="/danh-muc/@cat.Id" data-target-type="MEDICINE_CATEGORY" data-target-id="@cat.Id" data-title="@cat.Name" data-icon="bi-cake" data-badge="" data-perm="">Danh mục bánh: @cat.Name</option>
+                                }
+                            </optgroup>
+                        }
+                        @if (Model.Options.Pages != null && Model.Options.Pages.Any())
+                        {
+                            <optgroup label="📄 7. TRANG BÀI VIẾT &amp; CHÍNH SÁCH">
+                                @foreach (var sp in Model.Options.Pages)
+                                {
+                                    <option value="/trang/@sp.Id" data-target-type="STATIC_PAGE" data-target-id="@sp.Id" data-title="@sp.Name" data-icon="bi-file-earmark-text" data-badge="" data-perm="">Trang: @sp.Name</option>
+                                }
+                            </optgroup>
+                        }
+                        <optgroup label="🌐 8. TỰ NHẬP URL THỦ CÔNG KHÁC">
+                            <option value="CUSTOM">-- Tự nhập đường dẫn URL khác thủ công --</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="row g-3">
+                    <!-- TÊN HIỂN THỊ ĐẦU MỤC -->
+                    <div class="col-md-7">
+                        <label class="form-label fw-semibold small">Tên hiển thị trên Menu <span class="text-danger">*</span></label>
+                        <input type="text" id="itemTitle" class="form-control fw-bold" placeholder="vd: Quầy Thu Ngân, Quản lý Giảng viên, Báo Cáo..." oninput="updateMenuCodePreview()" />
+                        <div class="form-text small text-muted">
+                            Mã nhận diện tự động: <code id="previewMenuCode" class="text-primary font-monospace">menu-pos</code>
+                        </div>
+                    </div>
+
+                    <!-- THUỘC ĐẦU MỤC CHA / NHÓM NÀO -->
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold small">Trực thuộc Nhóm / Menu Cha</label>
+                        <select id="itemParentId" class="form-select">
+                            <option value="">-- [Tạo Nhóm Cấp 1 Mới] (Tiêu đề phân vùng) --</option>
+                            @foreach (var p in flatRows.Where(x => x.DepthLevel < 3))
+                            {
+                                var prefix = p.DepthLevel == 1 ? "📁 Nhóm: " : "   └─ ";
+                                <option value="@p.Id">@prefix@p.Title (Cấp @p.DepthLevel)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- KHỐI URL THỦ CÔNG (CHỈ HIỆN KHI CHỌN CUSTOM URL) -->
+                    <div class="col-12" id="customUrlContainer" style="display: none;">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <label class="form-label fw-semibold small text-dark mb-1">
+                                Đường dẫn URL thủ công <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="itemCustomUrl" class="form-control font-monospace" placeholder="vd: /trang-tuy-chinh hoặc https://... hoặc #" />
+                            <div class="form-text small">Chỉ sử dụng khi bạn muốn liên kết đến một website bên ngoài hoặc trang riêng.</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="itemTargetType" value="CUSTOM_URL" />
+                    <input type="hidden" id="itemTargetId" value="" />
+
+                    <!-- BIỂU TƯỢNG (ICON) -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Biểu tượng (Icon)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 fs-5 text-primary">
+                                <i id="iconPreview" class="bi bi-grid-fill"></i>
+                            </span>
+                            <input type="text" id="itemIcon" class="form-control font-monospace border-start-0" placeholder="bi-cart-check" oninput="updateIconPreview()" />
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                            @foreach (var ic in new[] { "bi-speedometer2", "bi-cart-check", "bi-receipt", "bi-person-lines-fill", "bi-cake2", "bi-boxes", "bi-pie-chart", "bi-tags", "bi-shield-person", "bi-people", "bi-sliders", "bi-folder2-open", "bi-award", "bi-envelope", "bi-bell" })
+                            {
+                                <button type="button" class="btn btn-sm btn-light border p-1 rounded d-inline-flex align-items-center justify-content-center"
+                                        style="width: 32px; height: 32px;" onclick="pickIcon('@ic')" title="@ic">
+                                    <i class="bi @ic"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- NHÃN NỔI BẬT & THỨ TỰ -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold small">Nhãn nổi bật (Badge)</label>
+                        <input type="text" id="itemBadgeText" class="form-control" placeholder="vd: Mới, Hot, AI, Live..." />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold small">Thứ tự sắp xếp</label>
+                        <input type="number" id="itemSortOrder" class="form-control" min="0" value="0" />
+                        <div class="form-text small">0 = Xếp cuối cùng</div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" id="itemIsActive" checked />
+                            <label class="form-check-label fw-semibold cursor-pointer" for="itemIsActive">
+                                <i class="bi bi-eye-fill text-success me-1"></i>Kích hoạt hiển thị mục này trên thanh menu
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- KHỐI PHÂN QUYỀN HIỂN THỊ MENU (AI ĐƯỢC NHÌN THẤY) -->
+                    <div class="col-12 mt-3 pt-3 border-top">
+                        <label class="form-label fw-bold small text-dark d-flex align-items-center justify-content-between mb-2">
+                            <span><i class="bi bi-shield-lock-fill text-primary me-2"></i>Ai Có Quyền Nhìn Thấy &amp; Sử Dụng Mục Này?</span>
+                            <span class="badge bg-light text-secondary border font-monospace" id="previewRequiredPermissionBadge">Tất cả nhân viên</span>
+                        </label>
+                        <p class="text-muted fs-xs mb-3">
+                            Tùy chỉnh trực tiếp đối tượng được phép truy cập menu này. Lưu trực tiếp vào CSDL, có hiệu lực ngay mà không cần sửa code.
+                        </p>
+
+                        <!-- 3 CHẾ ĐỘ PHÂN QUYỀN -->
+                        <div class="d-flex flex-wrap gap-4 mb-3 p-2 bg-light rounded-3 border">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="menuAccessMode" id="accessModePublic" value="PUBLIC" checked onchange="onMenuAccessModeChanged()" />
+                                <label class="form-check-label fw-semibold small cursor-pointer" for="accessModePublic">
+                                    <i class="bi bi-globe text-success me-1"></i>Tất cả nhân viên (Công khai)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="menuAccessMode" id="accessModeRoles" value="ROLES" onchange="onMenuAccessModeChanged()" />
+                                <label class="form-check-label fw-semibold small cursor-pointer" for="accessModeRoles">
+                                    <i class="bi bi-people-fill text-primary me-1"></i>Chỉ theo vai trò (Role-based)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="menuAccessMode" id="accessModePermission" value="PERMISSION" onchange="onMenuAccessModeChanged()" />
+                                <label class="form-check-label fw-semibold small cursor-pointer" for="accessModePermission">
+                                    <i class="bi bi-key-fill text-warning me-1"></i>Theo mã quyền (Permission)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- KHỐI CHỌN THEO VAI TRÒ -->
+                        <div id="rolesAccessContainer" class="p-3 bg-white rounded-3 border mb-3 d-none">
+                            <label class="form-label small fw-semibold text-primary mb-2">
+                                <i class="bi bi-check2-square me-1"></i>Tích chọn các vai trò được phép nhìn thấy mục này:
+                            </label>
+                            <div class="row g-2">
+                                @if (Model.Options.Roles != null && Model.Options.Roles.Any())
+                                {
+                                    foreach (var r in Model.Options.Roles)
+                                    {
+                                        <div class="col-md-6 col-lg-4">
+                                            <div class="form-check p-2 rounded border bg-light-subtle h-100 d-flex align-items-center gap-2">
+                                                <input class="form-check-input menu-role-checkbox ms-1" type="checkbox"
+                                                       value="ROLE:@r.Code" id="role_check_@r.Code"
+                                                       onchange="onMenuRolesCheckboxChanged()" />
+                                                <label class="form-check-label small fw-semibold text-dark cursor-pointer flex-grow-1" for="role_check_@r.Code">
+                                                    @r.Name
+                                                    <span class="badge bg-white text-secondary border font-monospace ms-1">@r.Code</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+
+                        <!-- KHỐI CHỌN THEO MÃ QUYỀN HỆ THỐNG -->
+                        <div id="permissionAccessContainer" class="p-3 bg-white rounded-3 border mb-3 d-none">
+                            <label class="form-label small fw-semibold text-warning-emphasis mb-1">
+                                <i class="bi bi-shield-check me-1"></i>Chọn mã quyền yêu cầu từ danh mục quyền hệ thống:
+                            </label>
+                            <select id="selectSpecificPermission" class="form-select font-monospace" onchange="onSpecificPermissionChanged()">
+                                <option value="">-- Chọn mã quyền hệ thống --</option>
+                                @foreach (var perm in Model.Options.Permissions)
+                                {
+                                    <option value="@perm">@perm</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- HIDDEN INPUT LƯU GIÁ TRỊ VÀO DATABASE -->
+                        <input type="hidden" id="itemRequiredPermission" value="" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-top px-4 py-3 bg-light d-flex justify-content-between align-items-center">
+                <div class="text-muted small">
+                    <i class="bi bi-check2-circle text-success me-1"></i>Mọi thay đổi áp dụng ngay lập tức cho Sidebar Admin.
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm" onclick="submitSaveMenuItem()">
+                        <i class="bi bi-check2-circle me-1"></i>Lưu Đầu Mục
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+<script>
+    const antiForgeryToken = () => document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+    async function postMenuApi(url, payload) {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': antiForgeryToken()
+            },
+            body: JSON.stringify(payload)
+        });
+        let data = null;
+        try {
+            data = await response.json();
+        } catch {
+            data = null;
+        }
+        if (!response.ok) {
+            return {
+                success: false,
+                message: (data && data.message) ? data.message : `Lỗi máy chủ (${response.status}).`
+            };
+        }
+        return data || { success: false, message: 'Phản hồi máy chủ không hợp lệ.' };
+    }
+
+    function updateIconPreview() {
+        const raw = (document.getElementById('itemIcon').value || '').trim();
+        const previewEl = document.getElementById('iconPreview');
+        if (previewEl) {
+            previewEl.className = raw ? `bi ${raw}` : 'bi bi-grid-fill';
+        }
+    }
+
+    function pickIcon(iconName) {
+        document.getElementById('itemIcon').value = iconName;
+        updateIconPreview();
+    }
+
+    function updateMenuCodePreview() {
+        const title = (document.getElementById('itemTitle').value || '').trim();
+        const code = generateSlug(title);
+        const previewEl = document.getElementById('previewMenuCode');
+        if (previewEl) {
+            previewEl.textContent = 'menu-' + (code || 'item');
+        }
+    }
+
+    function generateSlug(str) {
+        if (!str) return 'item';
+        str = str.toLowerCase();
+        str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, 'a');
+        str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g, 'e');
+        str = str.replace(/ì|í|ị|ỉ|ĩ/g, 'i');
+        str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g, 'o');
+        str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g, 'u');
+        str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g, 'y');
+        str = str.replace(/đ/g, 'd');
+        str = str.replace(/[^a-z0-9 -]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
+        return str.replace(/^-+|-+$/g, '');
+    }
+
+    // Xử lý khi Admin chọn một Chức năng có sẵn (Tự động điền URL & Icon)
+    function onPresetFeatureSelected() {
+        const select = document.getElementById('presetFeatureSelector');
+        const selected = select.options[select.selectedIndex];
+        if (!selected || !selected.value) return;
+
+        const customContainer = document.getElementById('customUrlContainer');
+        const targetTypeInput = document.getElementById('itemTargetType');
+        const targetIdInput = document.getElementById('itemTargetId');
+        const customUrlInput = document.getElementById('itemCustomUrl');
+        const titleInput = document.getElementById('itemTitle');
+
+        if (selected.value === 'CUSTOM') {
+            customContainer.style.display = 'block';
+            targetTypeInput.value = 'CUSTOM_URL';
+            targetIdInput.value = '';
+            document.getElementById('presetFeatureBadge').textContent = 'Tự nhập URL';
+            return;
+        }
+
+        customContainer.style.display = 'none';
+        const urlVal = selected.value;
+        const titleVal = selected.getAttribute('data-title') || '';
+        const iconVal = selected.getAttribute('data-icon') || '';
+        const badgeVal = selected.getAttribute('data-badge') || '';
+        const permVal = selected.getAttribute('data-perm') || '';
+        const targetType = selected.getAttribute('data-target-type') || 'CUSTOM_URL';
+        const targetId = selected.getAttribute('data-target-id') || '';
+
+        targetTypeInput.value = targetType;
+        targetIdInput.value = targetId;
+        customUrlInput.value = urlVal;
+
+        if (titleVal && (!titleInput.value || titleInput.getAttribute('data-was-auto') === 'true')) {
+            titleInput.value = titleVal;
+            titleInput.setAttribute('data-was-auto', 'true');
+            updateMenuCodePreview();
+        }
+
+        if (iconVal) {
+            document.getElementById('itemIcon').value = iconVal;
+            updateIconPreview();
+        }
+
+        if (badgeVal) {
+            document.getElementById('itemBadgeText').value = badgeVal;
+        }
+
+        document.getElementById('presetFeatureBadge').textContent = 'Đã tự điền ✓';
+    }
+
+    // Mở modal tạo nhóm cấp 1 mới
+    function openCreateGroupModal() {
+        document.getElementById('menuModalTitle').textContent = 'Tạo Nhóm Cấp 1 Mới (Khu vực trên Sidebar)';
+        document.getElementById('itemId').value = '';
+        document.getElementById('itemTitle').value = '';
+        document.getElementById('itemParentId').value = '';
+        document.getElementById('itemTargetType').value = 'CUSTOM_URL';
+        document.getElementById('itemTargetId').value = '';
+        document.getElementById('itemCustomUrl').value = '#';
+        document.getElementById('itemIcon').value = 'bi-folder2-open';
+        document.getElementById('itemBadgeText').value = '';
+        document.getElementById('itemSortOrder').value = '0';
+        document.getElementById('itemIsActive').checked = true;
+
+        document.getElementById('customUrlContainer').style.display = 'none';
+        document.getElementById('presetFeatureSelector').value = '#';
+        document.getElementById('presetFeatureBadge').textContent = 'Nhóm Cấp 1';
+
+        setMenuPermissionUI('');
+        updateIconPreview();
+        updateMenuCodePreview();
+        new bootstrap.Modal(document.getElementById('menuItemModal')).show();
+    }
+
+    // Mở modal thêm mục con vào nhóm hoặc vào phân hệ
+    function openCreateItemModal(parentId) {
+        document.getElementById('menuModalTitle').textContent = parentId ? 'Thêm Phân Hệ Vào Nhóm' : 'Thêm Đầu Mục Menu Mới';
+        document.getElementById('itemId').value = '';
+        document.getElementById('itemTitle').value = '';
+        document.getElementById('itemTitle').removeAttribute('data-was-auto');
+        document.getElementById('itemParentId').value = parentId || '';
+        document.getElementById('itemTargetType').value = 'CUSTOM_URL';
+        document.getElementById('itemTargetId').value = '';
+        document.getElementById('itemCustomUrl').value = '/';
+        document.getElementById('itemIcon').value = 'bi-grid-fill';
+        document.getElementById('itemBadgeText').value = '';
+        document.getElementById('itemSortOrder').value = '0';
+        document.getElementById('itemIsActive').checked = true;
+
+        document.getElementById('customUrlContainer').style.display = 'none';
+        document.getElementById('presetFeatureSelector').value = '';
+        document.getElementById('presetFeatureBadge').textContent = '1 Click là xong';
+
+        setMenuPermissionUI('');
+        updateIconPreview();
+        updateMenuCodePreview();
+        new bootstrap.Modal(document.getElementById('menuItemModal')).show();
+    }
+
+    // Mở modal sửa đầu mục
+    function openEditItemModal(btn) {
+        const item = JSON.parse(btn.getAttribute('data-item'));
+        document.getElementById('menuModalTitle').textContent = `Chỉnh Sửa: ${item.title}`;
+        document.getElementById('itemId').value = item.id;
+        document.getElementById('itemTitle').value = item.title;
+        document.getElementById('itemTitle').removeAttribute('data-was-auto');
+        document.getElementById('itemParentId').value = item.parentId || '';
+        document.getElementById('itemTargetType').value = item.targetType || 'CUSTOM_URL';
+        document.getElementById('itemTargetId').value = item.targetId || '';
+        document.getElementById('itemCustomUrl').value = item.customUrl || item.url || '/';
+        document.getElementById('itemIcon').value = item.icon || '';
+        document.getElementById('itemBadgeText').value = item.badgeText || '';
+        document.getElementById('itemSortOrder').value = item.sortOrder || 0;
+        document.getElementById('itemIsActive').checked = !!item.isActive;
+
+        // Khớp preset selector nếu URL trùng
+        const targetUrl = item.customUrl || item.url || '';
+        const presetSelect = document.getElementById('presetFeatureSelector');
+        let matched = false;
+        for (let i = 0; i < presetSelect.options.length; i++) {
+            if (presetSelect.options[i].value && presetSelect.options[i].value.toLowerCase() === targetUrl.toLowerCase()) {
+                presetSelect.selectedIndex = i;
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) {
+            presetSelect.value = 'CUSTOM';
+            document.getElementById('customUrlContainer').style.display = 'block';
+            document.getElementById('presetFeatureBadge').textContent = 'Tùy chỉnh';
+        } else {
+            document.getElementById('customUrlContainer').style.display = 'none';
+            document.getElementById('presetFeatureBadge').textContent = 'Đã khớp ✓';
+        }
+
+        setMenuPermissionUI(item.requiredPermission || '');
+        updateIconPreview();
+        updateMenuCodePreview();
+        new bootstrap.Modal(document.getElementById('menuItemModal')).show();
+    }
+
+    function setMenuPermissionUI(permStr) {
+        permStr = (permStr || '').trim();
+        document.getElementById('itemRequiredPermission').value = permStr;
+
+        const badge = document.getElementById('previewRequiredPermissionBadge');
+        const rolesContainer = document.getElementById('rolesAccessContainer');
+        const permContainer = document.getElementById('permissionAccessContainer');
+        const specificSelect = document.getElementById('selectSpecificPermission');
+
+        document.querySelectorAll('.menu-role-checkbox').forEach(cb => cb.checked = false);
+        if (specificSelect) specificSelect.value = '';
+
+        if (!permStr) {
+            const pubRadio = document.getElementById('accessModePublic');
+            if (pubRadio) pubRadio.checked = true;
+            if (rolesContainer) rolesContainer.classList.add('d-none');
+            if (permContainer) permContainer.classList.add('d-none');
+            if (badge) {
+                badge.textContent = 'Tất cả nhân viên';
+                badge.className = 'badge bg-success-subtle text-success border border-success-subtle';
+            }
+        } else if (permStr.startsWith('ROLE:')) {
+            const roleRadio = document.getElementById('accessModeRoles');
+            if (roleRadio) roleRadio.checked = true;
+            if (rolesContainer) rolesContainer.classList.remove('d-none');
+            if (permContainer) permContainer.classList.add('d-none');
+
+            const tokens = permStr.split(',').map(s => s.trim().toUpperCase());
+            document.querySelectorAll('.menu-role-checkbox').forEach(cb => {
+                if (tokens.includes(cb.value.toUpperCase())) {
+                    cb.checked = true;
+                }
+            });
+            if (badge) {
+                badge.textContent = `Theo vai trò (${tokens.length})`;
+                badge.className = 'badge bg-primary-subtle text-primary border border-primary-subtle font-monospace';
+            }
+        } else {
+            const permRadio = document.getElementById('accessModePermission');
+            if (permRadio) permRadio.checked = true;
+            if (rolesContainer) rolesContainer.classList.add('d-none');
+            if (permContainer) permContainer.classList.remove('d-none');
+            if (specificSelect) specificSelect.value = permStr;
+            if (badge) {
+                badge.textContent = permStr;
+                badge.className = 'badge bg-warning-subtle text-dark border border-warning-subtle font-monospace';
+            }
+        }
+    }
+
+    function onMenuAccessModeChanged() {
+        const selectedMode = document.querySelector('input[name="menuAccessMode"]:checked')?.value || 'PUBLIC';
+        const rolesContainer = document.getElementById('rolesAccessContainer');
+        const permContainer = document.getElementById('permissionAccessContainer');
+        const badge = document.getElementById('previewRequiredPermissionBadge');
+
+        if (selectedMode === 'PUBLIC') {
+            if (rolesContainer) rolesContainer.classList.add('d-none');
+            if (permContainer) permContainer.classList.add('d-none');
+            document.getElementById('itemRequiredPermission').value = '';
+            if (badge) {
+                badge.textContent = 'Tất cả nhân viên';
+                badge.className = 'badge bg-success-subtle text-success border border-success-subtle';
+            }
+        } else if (selectedMode === 'ROLES') {
+            if (rolesContainer) rolesContainer.classList.remove('d-none');
+            if (permContainer) permContainer.classList.add('d-none');
+            onMenuRolesCheckboxChanged();
+        } else if (selectedMode === 'PERMISSION') {
+            if (rolesContainer) rolesContainer.classList.add('d-none');
+            if (permContainer) permContainer.classList.remove('d-none');
+            onSpecificPermissionChanged();
+        }
+    }
+
+    function onMenuRolesCheckboxChanged() {
+        const checkedRoles = Array.from(document.querySelectorAll('.menu-role-checkbox:checked')).map(cb => cb.value);
+        const permValue = checkedRoles.join(',');
+        document.getElementById('itemRequiredPermission').value = permValue;
+        const badge = document.getElementById('previewRequiredPermissionBadge');
+        if (badge) {
+            if (checkedRoles.length === 0) {
+                badge.textContent = 'Chưa chọn vai trò nào';
+                badge.className = 'badge bg-danger-subtle text-danger border border-danger-subtle';
+            } else {
+                badge.textContent = `Vai trò (${checkedRoles.length})`;
+                badge.className = 'badge bg-primary-subtle text-primary border border-primary-subtle font-monospace';
+            }
+        }
+    }
+
+    function onSpecificPermissionChanged() {
+        const val = document.getElementById('selectSpecificPermission').value;
+        document.getElementById('itemRequiredPermission').value = val;
+        const badge = document.getElementById('previewRequiredPermissionBadge');
+        if (badge) {
+            if (!val) {
+                badge.textContent = 'Chưa chọn mã quyền';
+                badge.className = 'badge bg-danger-subtle text-danger border border-danger-subtle';
+            } else {
+                badge.textContent = val;
+                badge.className = 'badge bg-warning-subtle text-dark border border-warning-subtle font-monospace';
+            }
+        }
+    }
+
+    async function submitSaveMenuItem() {
+        const title = (document.getElementById('itemTitle').value || '').trim();
+        if (!title) {
+            showToast('Vui lòng nhập tên hiển thị cho đầu mục menu.', 'warning');
+            document.getElementById('itemTitle').focus();
+            return;
+        }
+
+        const idVal = document.getElementById('itemId').value;
+        const parentVal = document.getElementById('itemParentId').value;
+        const targetType = document.getElementById('itemTargetType').value;
+        const targetIdVal = document.getElementById('itemTargetId').value;
+        let urlVal = document.getElementById('itemCustomUrl').value;
+        if (!parentVal) {
+            // Nhóm cấp 1 tự động đặt URL là # nếu rỗng
+            if (!urlVal) urlVal = '#';
+        }
+
+        const payload = {
+            id: idVal ? idVal : null,
+            menuId: document.getElementById('itemMenuId').value,
+            parentId: parentVal ? parentVal : null,
+            title: title,
+            targetType: targetType,
+            targetId: targetType === 'CUSTOM_URL' ? null : (targetIdVal || null),
+            customUrl: urlVal,
+            icon: document.getElementById('itemIcon').value,
+            badgeText: document.getElementById('itemBadgeText').value,
+            sortOrder: parseInt(document.getElementById('itemSortOrder').value || '0', 10),
+            isActive: document.getElementById('itemIsActive').checked,
+            requiredPermission: document.getElementById('itemRequiredPermission').value || null
+        };
+
+        try {
+            const result = await postMenuApi('/Admin/Menus/Save', payload);
+            if (!result.success) {
+                showToast(result.message || 'Lỗi khi lưu đầu mục.', 'danger');
+                return;
+            }
+            showToast(result.message || 'Lưu đầu mục menu thành công!', 'success');
+            setTimeout(() => window.location.reload(), 450);
+        } catch (err) {
+            showToast('Lỗi kết nối máy chủ khi lưu đầu mục menu.', 'danger');
+        }
+    }
+
+    function deleteMenuItemFromBtn(btn) {
+        const id = btn.getAttribute('data-id');
+        const title = btn.getAttribute('data-title') || '';
+        const childCount = parseInt(btn.getAttribute('data-children') || '0', 10) || 0;
+        deleteMenuItem(id, title, childCount);
+    }
+
+    async function deleteMenuItem(id, title, childCount) {
+        const msg = childCount > 0
+            ? `Xác nhận xóa "${title}" cùng ${childCount} mục con bên trong?`
+            : `Xác nhận xóa đầu mục "${title}"?`;
+        if (!confirm(msg)) return;
+
+        try {
+            const result = await postMenuApi('/Admin/Menus/Delete', { id });
+            if (!result.success) {
+                showToast(result.message, 'danger');
+                return;
+            }
+            document.querySelectorAll(`[data-sidebar-item-id="${id}"], [data-sidebar-group-id="${id}"]`).forEach(el => el.remove());
+            const groupCard = document.getElementById(`group-card-${id}`);
+            if (groupCard) groupCard.remove();
+            showToast(result.message, 'success');
+            setTimeout(() => window.location.reload(), 350);
+        } catch (err) {
+            showToast('Lỗi kết nối khi xóa đầu mục.', 'danger');
+        }
+    }
+
+    async function toggleItemActive(id, nextState) {
+        try {
+            const result = await postMenuApi('/Admin/Menus/SetActive', { id, isActive: nextState });
+            if (!result.success) {
+                showToast(result.message, 'danger');
+                return;
+            }
+            showToast(result.message, 'success');
+            setTimeout(() => window.location.reload(), 350);
+        } catch (err) {
+            showToast('Lỗi kết nối máy chủ.', 'danger');
+        }
+    }
+
+    function toggleSubmenuRows(parentId) {
+        const rows = document.querySelectorAll(`.submenu-row-${parentId}`);
+        rows.forEach(r => {
+            if (r.style.display === 'none') {
+                r.style.display = '';
+            } else {
+                r.style.display = 'none';
+            }
+        });
+    }
+
+    function showToast(msg, type) {
+        let toastContainer = document.getElementById('menuToastContainer');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'menuToastContainer';
+            toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            toastContainer.style.zIndex = '1090';
+            document.body.appendChild(toastContainer);
+        }
+        const toastEl = document.createElement('div');
+        toastEl.className = `toast align-items-center text-white bg-${type || 'primary'} border-0 shadow-lg`;
+        toastEl.role = 'alert';
+        toastEl.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body fw-medium">${msg}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        toastContainer.appendChild(toastEl);
+        const toast = new bootstrap.Toast(toastEl, { delay: 3500 });
+        toast.show();
+        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    }
+</script>
+}

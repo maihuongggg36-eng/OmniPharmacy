@@ -1,0 +1,8 @@
+C:\Users\PC\.gemini\antigravity\brain\bcdb48d5-be86-4b15-becd-3ef72be11f58\scratch\pub_verify\OmniPharmacy.Application.dll
+C:\Users\PC\.gemini\antigravity\brain\bcdb48d5-be86-4b15-becd-3ef72be11f58\scratch\pub_verify\OmniPharmacy.Application.deps.json
+C:\Users\PC\.gemini\antigravity\brain\bcdb48d5-be86-4b15-becd-3ef72be11f58\scratch\pub_verify\OmniPharmacy.Application.pdb
+C:\Users\PC\.gemini\antigravity\brain\bcdb48d5-be86-4b15-becd-3ef72be11f58\scratch\pub_verify\FluentValidation.dll
+C:\Users\PC\.gemini\antigravity\brain\bcdb48d5-be86-4b15-becd-3ef72be11f58\scratch\pub_verify\FluentValidation.AspNetCore.dll
+C:\Users\PC\.gemini\antigravity\brain\bcdb48d5-be86-4b15-becd-3ef72be11f58\scratch\pub_verify\FluentValidation.DependencyInjectionExtensions.dll
+C:\Users\PC\.gemini\antigravity\brain\bcdb48d5-be86-4b15-becd-3ef72be11f58\scratch\pub_verify\OmniPharmacy.Domain.dll
+C:\Users\PC\.gemini\antigravity\brain\bcdb48d5-be86-4b15-becd-3ef72be11f58\scratch\pub_verify\OmniPharmacy.Domain.pdb

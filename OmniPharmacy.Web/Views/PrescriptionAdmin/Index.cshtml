@@ -1,0 +1,283 @@
+@model List<OmniPharmacy.Application.DTOs.PrescriptionListItemDto>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Cổng Tiếp Nhận & Duyệt Đơn Đặt Bánh Theo Mẫu";
+    var currentStatus = ViewBag.CurrentStatus as string ?? "ALL";
+    var currentSearch = ViewBag.CurrentSearch as string ?? "";
+}
+
+<div class="container-fluid py-3">
+    <!-- Breadcrumb & Tiêu đề -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1 small">
+                    <li class="breadcrumb-item"><a href="/Admin/Dashboard" class="text-decoration-none">Hệ thống</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Đơn Đặt Bánh Theo Mẫu</li>
+                </ol>
+            </nav>
+            <h4 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                <i class="bi bi-cake2 text-danger fs-3"></i>
+                <span>Cổng Tiếp Nhận Đơn Đặt Bánh Sinh Nhật & Thiết Kế Riêng</span>
+            </h4>
+            <p class="text-muted small mb-0">Tiếp nhận ảnh mẫu bánh khách gửi, tư vấn hương vị, kích cỡ và duyệt đơn làm bánh</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/PrescriptionAdmin" class="btn btn-outline-secondary btn-sm rounded-3">
+                <i class="bi bi-arrow-clockwise me-1"></i>Làm mới
+            </a>
+            <a href="/POS" class="btn btn-outline-success btn-sm rounded-3">
+                <i class="bi bi-cart-check me-1"></i>Quầy POS
+            </a>
+        </div>
+    </div>
+
+    <!-- Thống kê KPI -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 border-start border-4 border-primary">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-medium">Tổng số mẫu nhận</div>
+                        <h3 class="fw-bold mb-0 text-primary mt-1">@ViewBag.CountTotal</h3>
+                    </div>
+                    <div class="bg-primary-subtle text-primary p-3 rounded-circle">
+                        <i class="bi bi-folder2-open fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 border-start border-4 border-warning">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-medium">Chờ Bếp duyệt mẫu</div>
+                        <h3 class="fw-bold mb-0 text-warning mt-1">@ViewBag.CountSubmitted</h3>
+                    </div>
+                    <div class="bg-warning-subtle text-warning p-3 rounded-circle">
+                        <i class="bi bi-hourglass-split fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 border-start border-4 border-info">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-medium">Đang thẩm định</div>
+                        <h3 class="fw-bold mb-0 text-info mt-1">@ViewBag.CountUnderReview</h3>
+                    </div>
+                    <div class="bg-info-subtle text-info p-3 rounded-circle">
+                        <i class="bi bi-person-workspace fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 border-start border-4 border-success">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-medium">Đã tạo đơn &amp; báo giá</div>
+                        <h3 class="fw-bold mb-0 text-success mt-1">@ViewBag.CountOrderCreated</h3>
+                    </div>
+                    <div class="bg-success-subtle text-success p-3 rounded-circle">
+                        <i class="bi bi-check-circle fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng dữ liệu và Bộ lọc -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+        <div class="card-header bg-white border-bottom p-3">
+            <div class="row g-2 align-items-center">
+                <!-- Filter Tabs -->
+                <div class="col-lg-7">
+                    <ul class="nav nav-pills small gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link rounded-pill py-1 px-3 @(currentStatus == "ALL" ? "active" : "")" href="/PrescriptionAdmin?search=@currentSearch">Tất cả (@ViewBag.CountTotal)</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link rounded-pill py-1 px-3 @(currentStatus == "SUBMITTED" ? "active" : "")" href="/PrescriptionAdmin?status=SUBMITTED&search=@currentSearch">
+                                <i class="bi bi-clock me-1"></i>Chờ tiếp nhận (@ViewBag.CountSubmitted)
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link rounded-pill py-1 px-3 @(currentStatus == "UNDER_REVIEW" ? "active" : "")" href="/PrescriptionAdmin?status=UNDER_REVIEW&search=@currentSearch">
+                                <i class="bi bi-eye me-1"></i>Đang thẩm định (@ViewBag.CountUnderReview)
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link rounded-pill py-1 px-3 @(currentStatus == "ORDER_CREATED" ? "active" : "")" href="/PrescriptionAdmin?status=ORDER_CREATED&search=@currentSearch">
+                                <i class="bi bi-check2-circle me-1"></i>Đã lên đơn (@ViewBag.CountOrderCreated)
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link rounded-pill py-1 px-3 @(currentStatus == "REJECTED" ? "active" : "")" href="/PrescriptionAdmin?status=REJECTED&search=@currentSearch">
+                                <i class="bi bi-x-circle me-1"></i>Từ chối (@ViewBag.CountRejected)
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Search Box -->
+                <div class="col-lg-5">
+                    <form method="get" action="/PrescriptionAdmin" class="d-flex gap-2">
+                        @if (currentStatus != "ALL")
+                        {
+                            <input type="hidden" name="status" value="@currentStatus" />
+                        }
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" name="search" class="form-control bg-light border-start-0" placeholder="Mã mẫu, tên khách, số ĐT..." value="@currentSearch" />
+                            @if (!string.IsNullOrEmpty(currentSearch))
+                            {
+                                <a href="/PrescriptionAdmin?status=@currentStatus" class="btn btn-outline-secondary border-start-0"><i class="bi bi-x"></i></a>
+                            }
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary px-3 rounded-3">Tìm</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                    <p class="mb-0">Không có đơn đặt bánh theo mẫu nào phù hợp với bộ lọc hiện tại.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-muted small">
+                            <tr>
+                                <th style="width: 140px;" class="ps-4">Mã tiếp nhận</th>
+                                <th style="width: 100px;">Ảnh mẫu</th>
+                                <th style="min-width: 200px;">Khách đặt &amp; Liên hệ</th>
+                                <th style="min-width: 220px;">Yêu cầu mẫu &amp; Lời chúc</th>
+                                <th style="width: 150px;">Trạng thái</th>
+                                <th style="width: 180px;">Bếp trưởng phụ trách</th>
+                                <th style="min-width: 160px;">Đơn hàng sinh ra</th>
+                                <th style="width: 120px;" class="text-end pe-4">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark font-monospace">@item.SubmissionCode</div>
+                                        <div class="text-muted fs-xs">@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                                    </td>
+                                    <td>
+                                        <div class="position-relative cursor-pointer" onclick="showImageModal('@item.PrescriptionImageUrl', '@item.SubmissionCode')">
+                                            <img src="@item.PrescriptionImageUrl" alt="Mẫu bánh" class="rounded-3 border shadow-sm" style="width: 60px; height: 60px; object-fit: cover;" onerror="this.src='/images/medicines/medicine-default.png'" />
+                                            <span class="position-absolute bottom-0 end-0 bg-dark bg-opacity-75 text-white rounded-circle p-1 fs-xs" style="line-height: 1;">
+                                                <i class="bi bi-zoom-in"></i>
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark">@item.PatientName</div>
+                                        <div class="small text-muted"><i class="bi bi-telephone text-success me-1"></i>@item.PatientPhone</div>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(item.DoctorDiagnosis))
+                                        {
+                                            <div class="small fw-semibold text-primary mb-1">
+                                                <i class="bi bi-cake2 me-1"></i>@item.DoctorDiagnosis
+                                            </div>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(item.HealthNotes))
+                                        {
+                                            <div class="fs-xs text-muted fst-italic">
+                                                "@item.HealthNotes"
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted fs-xs">— Không có ghi chú —</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge @item.StatusBadgeClass rounded-pill px-3 py-1 fw-semibold small">
+                                            @item.StatusText
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.AssignedPharmacistName))
+                                        {
+                                            <div class="small fw-semibold text-dark">
+                                                <i class="bi bi-person-check-fill text-success me-1"></i>@item.AssignedPharmacistName
+                                            </div>
+                                            @if (item.ReviewedAt.HasValue)
+                                            {
+                                                <div class="fs-xs text-muted">Duyệt: @item.ReviewedAt.Value.ToLocalTime().ToString("dd/MM HH:mm")</div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-muted border">Chưa có ai nhận</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.OrderCode))
+                                        {
+                                            <a href="/Order/Details/@item.OrderId" class="fw-bold text-decoration-none text-success small d-block">
+                                                <i class="bi bi-box-arrow-up-right me-1"></i>@item.OrderCode
+                                            </a>
+                                            <div class="small fw-bold text-dark">@(item.OrderFinalAmount?.ToString("N0") ?? "0") đ</div>
+                                        }
+                                        else if (item.Status == "REJECTED")
+                                        {
+                                            <span class="text-danger fs-xs"><i class="bi bi-slash-circle me-1"></i>Đã từ chối</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted fs-xs">Chưa lên đơn</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a href="/PrescriptionAdmin/Review/@item.Id" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold shadow-sm text-nowrap">
+                                            <i class="bi bi-clipboard2-check me-1"></i>@(item.Status == "ORDER_CREATED" ? "Xem Lại" : "Thẩm Định")
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal Phóng to Ảnh Đơn Đặt Bánh Theo Mẫu -->
+<div class="modal fade" id="imagePreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+            <div class="modal-header bg-dark text-white py-2 px-3">
+                <h6 class="modal-title fw-bold" id="previewModalTitle">Ảnh Mẫu Bánh Đặt Riêng</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-2 bg-light">
+                <img id="modalPreviewImg" src="" alt="Mẫu bánh phóng to" class="img-fluid rounded-3 shadow" style="max-height: 80vh;" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showImageModal(src, code) {
+            document.getElementById('modalPreviewImg').src = src;
+            document.getElementById('previewModalTitle').innerText = 'Ảnh Mẫu Bánh: ' + code;
+            new bootstrap.Modal(document.getElementById('imagePreviewModal')).show();
+        }
+    </script>
+}
+

@@ -1,0 +1,235 @@
+@model OmniPharmacy.Application.DTOs.UserDetailDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = $"Hồ Sơ Người Dùng: {Model.FullName}";
+    bool canEdit = ViewBag.CanEdit == true;
+}
+
+<!-- BREADCRUMB & HEADER -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Admin" asp-action="Dashboard" class="text-decoration-none">Hệ Thống</a></li>
+                <li class="breadcrumb-item"><a asp-controller="UserAdmin" asp-action="Index" class="text-decoration-none">Quản Lý Người Dùng</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.FullName</li>
+            </ol>
+        </nav>
+        <h4 class="fw-bold text-dark mb-0">
+            <i class="bi bi-person-vcard-fill text-primary me-2"></i>Thông Tin Cá Nhân Người Dùng
+        </h4>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="UserAdmin" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i>Danh Sách Người Dùng
+        </a>
+        <a asp-controller="RbacAdmin" asp-action="Index" asp-route-userId="@Model.Id" class="btn btn-success rounded-pill px-3">
+            <i class="bi bi-shield-lock me-1"></i>Phân Quyền Cá Nhân
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- CỘT TRÁI: THẺ ĐỊNH DANH CÁ NHÂN -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="p-4 text-center border-bottom" style="background: linear-gradient(135deg, #E87A90 0%, #F4A6B8 100%); color: #fff;">
+                <div class="rounded-circle bg-white fw-bold d-inline-flex align-items-center justify-content-center fs-2 mb-3 shadow-sm" style="width: 76px; height: 76px; color: #E87A90;">
+                    @((Model.FullName.Length > 0 ? Model.FullName : Model.Username).Substring(0, 1).ToUpper())
+                </div>
+                <h5 class="fw-bold mb-1 text-white">@Model.FullName</h5>
+                <div class="small text-white-50 font-monospace mb-3">@@@Model.Username</div>
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-white text-success rounded-pill px-3 py-1 fw-semibold">
+                        <i class="bi bi-check-circle-fill me-1"></i>Đang hoạt động
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-danger text-white rounded-pill px-3 py-1 fw-semibold">
+                        <i class="bi bi-lock-fill me-1"></i>Tài khoản đang khóa
+                    </span>
+                }
+            </div>
+            <div class="card-body p-4">
+                <div class="small text-uppercase text-muted fw-bold mb-3">Chi Tiết Cá Nhân</div>
+                <div class="mb-3">
+                    <div class="text-muted small">Mã định danh (UUID)</div>
+                    <div class="font-monospace small text-dark break-all">@Model.Id</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Số điện thoại</div>
+                    <div class="fw-semibold text-dark"><i class="bi bi-telephone text-success me-2"></i>@Model.PhoneNumber</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Địa chỉ Email</div>
+                    <div class="fw-semibold text-dark"><i class="bi bi-envelope text-primary me-2"></i>@(string.IsNullOrWhiteSpace(Model.Email) ? "Chưa cập nhật" : Model.Email)</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Chứng chỉ tay nghề / Bếp trưởng</div>
+                    <div class="fw-semibold text-dark">
+                        <i class="bi bi-award text-warning me-2"></i>@(string.IsNullOrWhiteSpace(Model.PharmacistLicenseNo) ? "Không áp dụng" : Model.PharmacistLicenseNo)
+                    </div>
+                </div>
+                <div class="row g-2 pt-3 border-top small">
+                    <div class="col-6">
+                        <div class="text-muted">Ngày tạo</div>
+                        <div class="fw-semibold text-dark">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-muted">Cập nhật cuối</div>
+                        <div class="fw-semibold text-dark">@(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "—")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- THỐNG KÊ HOẠT ĐỘNG CÁ NHÂN -->
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="small text-uppercase text-muted fw-bold mb-3">Thống Kê Hoạt Động</div>
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <span class="text-muted small"><i class="bi bi-key me-2 text-primary"></i>Tổng quyền hiệu lực</span>
+                <span class="fw-bold text-dark">@Model.EffectivePermissionCount</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <span class="text-muted small"><i class="bi bi-bag-check me-2 text-success"></i>Đơn hàng mua sắm</span>
+                <span class="fw-bold text-dark">@Model.CustomerOrderCount</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <span class="text-muted small"><i class="bi bi-receipt me-2 text-info"></i>Đơn lập tại quầy POS</span>
+                <span class="fw-bold text-dark">@Model.CreatedOrderCount</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-2">
+                <span class="text-muted small"><i class="bi bi-box-seam me-2 text-warning"></i>Phiếu nhập kho đã tạo</span>
+                <span class="fw-bold text-dark">@Model.WarehouseReceiptCount</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CỘT PHẢI: VAI TRÒ, PHÂN QUYỀN & NHẬT KÝ -->
+    <div class="col-lg-8">
+        <!-- VAI TRÒ -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h6 class="fw-bold mb-0"><i class="bi bi-person-badge text-primary me-2"></i>Vai Trò Đang Đảm Nhiệm</h6>
+            </div>
+            <div class="card-body p-4">
+                @if (Model.Roles.Count == 0)
+                {
+                    <div class="text-muted small">Tài khoản chưa được gán vai trò nào.</div>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var r in Model.Roles)
+                        {
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100 bg-light-subtle">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-bold text-dark">@r.Name</span>
+                                        <span class="badge bg-primary-subtle text-primary font-monospace">@r.Code</span>
+                                    </div>
+                                    <div class="small text-muted">@(string.IsNullOrWhiteSpace(r.Description) ? "Vai trò trong hệ thống phân quyền." : r.Description)</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- GHI ĐÈ CÁ NHÂN & QUYỀN HIỆU LỰC -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0"><i class="bi bi-shield-check text-success me-2"></i>Quyền Hạn Thực Tế Của Cá Nhân</h6>
+                @if (canEdit)
+                {
+                    <a asp-controller="RbacAdmin" asp-action="Index" asp-route-userId="@Model.Id" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                        Chỉnh sửa quyền riêng
+                    </a>
+                }
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <div class="small fw-semibold text-muted mb-2">Quyền ghi đè riêng (User Overrides):</div>
+                    @if (Model.Overrides.Count == 0)
+                    {
+                        <span class="text-muted small">Không có ghi đè cá nhân (kế thừa 100% từ vai trò).</span>
+                    }
+                    else
+                    {
+                        @foreach (var ov in Model.Overrides)
+                        {
+                            if (ov.IsGranted)
+                            {
+                                <span class="badge bg-success-subtle text-success border border-success-subtle me-1 mb-1 px-2 py-1">+ @ov.Code (@ov.Name)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle me-1 mb-1 px-2 py-1">- @ov.Code (@ov.Name - Bị chặn)</span>
+                            }
+                        }
+                    }
+                </div>
+
+                <div class="pt-3 border-top">
+                    <div class="small fw-semibold text-muted mb-2">Danh sách mã quyền hiệu lực (@Model.EffectivePermissionCount):</div>
+                    @if (Model.EffectivePermissions.Count == 0)
+                    {
+                        <span class="badge bg-light text-secondary border px-3 py-2">Tài khoản khách mua hàng tiêu chuẩn (không có quyền quản trị nội bộ)</span>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var perm in Model.EffectivePermissions)
+                            {
+                                <span class="badge bg-light text-dark border font-monospace fw-normal">@perm</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- NHẬT KÝ HOẠT ĐỘNG GẦN ĐÂY -->
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h6 class="fw-bold mb-0"><i class="bi bi-clock-history text-secondary me-2"></i>Nhật Ký Liên Quan Gần Đây</h6>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.RecentAudits.Count == 0)
+                {
+                    <div class="p-4 text-muted small">Chưa ghi nhận nhật ký hệ thống nào cho người dùng này.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light small text-muted">
+                                <tr>
+                                    <th class="ps-4">Thời gian</th>
+                                    <th>Thao tác</th>
+                                    <th>Bảng dữ liệu</th>
+                                    <th class="pe-4">Thực hiện bởi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var log in Model.RecentAudits)
+                                {
+                                    <tr>
+                                        <td class="ps-4 small text-muted">@log.ChangedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td><span class="badge bg-light text-dark border font-monospace">@log.Action</span></td>
+                                        <td class="small text-muted">@log.TableName</td>
+                                        <td class="pe-4 small">@log.ActorName</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

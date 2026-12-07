@@ -1,0 +1,23 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <defs>
+    <filter id="cervShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0284C7" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="320" height="240" rx="16" fill="#F0F9FF"/>
+  <g filter="url(#cervShadow)" transform="translate(60, 20)">
+    <rect x="85" y="10" width="30" height="12" rx="4" fill="#0284C7"/>
+    <path d="M100 10 L100 0 L70 0 L70 6 L100 6 Z" fill="#0284C7"/>
+    <rect x="94" y="22" width="12" height="15" fill="#E2E8F0"/>
+    <rect x="45" y="37" width="110" height="155" rx="16" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+    <rect x="45" y="55" width="110" height="22" fill="#0284C7"/>
+    <text x="65" y="71" fill="#FFFFFF" font-family="'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="900" letter-spacing="1">CeraVe</text>
+    <text x="56" y="94" fill="#0284C7" font-family="Arial, sans-serif" font-size="11" font-weight="bold">Daily Moisturizing</text>
+    <text x="56" y="108" fill="#1E293B" font-family="Arial, sans-serif" font-size="12" font-weight="900">LOTION</text>
+    <text x="56" y="125" fill="#64748B" font-family="Arial, sans-serif" font-size="9">For Normal to Dry Skin</text>
+    <line x1="56" y1="135" x2="144" y2="135" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="56" y="148" fill="#0284C7" font-family="Arial, sans-serif" font-size="9" font-weight="bold">3 Essential Ceramides</text>
+    <rect x="56" y="170" width="55" height="14" rx="4" fill="#E0F2FE"/>
+    <text x="62" y="180" fill="#0369A1" font-family="Arial, sans-serif" font-size="8" font-weight="bold">237 ml</text>
+  </g>
+</svg>

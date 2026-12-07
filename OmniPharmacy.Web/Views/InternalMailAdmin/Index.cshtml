@@ -1,0 +1,255 @@
+@model List<OmniPharmacy.Application.DTOs.InternalMailMessageDto>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Sổ Giao Ca & Hộp Thư Bếp Hương Cake";
+    var currentCategory = ViewBag.CurrentCategory as string ?? "ALL";
+    var firstMessage = Model.FirstOrDefault();
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-envelope-paper text-danger me-2"></i>Sổ Bàn Giao Ca Bếp &amp; Hộp Thư Tiệm Bánh Hương Cake
+            </h4>
+            <div class="text-muted small">Bàn giao két tiền quầy POS, dặn dò đơn đặt bánh sinh nhật theo mẫu và cảnh báo nhiệt độ tủ bảo quản bánh tươi.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#newMailModal">
+                <i class="bi bi-pencil-square me-1"></i>Lập Phiếu Giao Ca / Ghi Chú Đơn Bánh
+            </button>
+        </div>
+    </div>
+
+    <!-- Alert message if any -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">THÔNG ĐIỆP CHƯA ĐỌC</div>
+                <div class="fs-3 fw-bold text-danger mt-1">@Model.Count(m => !m.IsRead)</div>
+                <div class="text-danger small mt-1"><i class="bi bi-bell-fill"></i> Cần xử lý trong ca trực</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">BIÊN BẢN GIAO CA HÔM NAY</div>
+                <div class="fs-3 fw-bold text-primary mt-1">@Model.Count(m => m.Category == "Giao ca")</div>
+                <div class="text-muted small mt-1">Khớp két tiền đầu/cuối ca</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">ĐƠN BÁNH CẦN CHĂM SÓC</div>
+                <div class="fs-3 fw-bold text-warning mt-1">@Model.Count(m => m.Category == "Theo dõi Rx")</div>
+                <div class="text-warning small mt-1"><i class="bi bi-telephone-outbound"></i> Xác nhận giờ giao bánh sự kiện</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">NHÂN SỰ BẾP &amp; QUẦY CA TRỰC</div>
+                <div class="fs-3 fw-bold text-success mt-1">4 người</div>
+                <div class="text-success small mt-1">Đủ nhân sự ca làm bánh tươi</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category filter buttons -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a asp-action="Index" asp-route-categoryFilter="ALL" class="btn btn-sm @(currentCategory == "ALL" ? "btn-dark" : "btn-outline-secondary")">Tất cả thông điệp</a>
+        <a asp-action="Index" asp-route-categoryFilter="Giao ca" class="btn btn-sm @(currentCategory == "Giao ca" ? "btn-primary" : "btn-outline-secondary")"><i class="bi bi-cash-stack me-1"></i>Bàn giao két tiền</a>
+        <a asp-action="Index" asp-route-categoryFilter="Theo dõi Rx" class="btn btn-sm @(currentCategory == "Theo dõi Rx" ? "btn-warning text-dark" : "btn-outline-secondary")"><i class="bi bi-cake2 me-1"></i>Theo dõi đơn bánh</a>
+        <a asp-action="Index" asp-route-categoryFilter="Cảnh báo kho" class="btn btn-sm @(currentCategory == "Cảnh báo kho" ? "btn-danger" : "btn-outline-secondary")"><i class="bi bi-boxes me-1"></i>Cảnh báo kho nguyên liệu</a>
+    </div>
+
+    <!-- 2-column layout -->
+    <div class="row g-3">
+        <!-- Cột trái: Danh sách thư -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-3 bg-white overflow-hidden" style="max-height: 650px; overflow-y: auto;">
+                <div class="list-group list-group-flush">
+                    @foreach (var msg in Model)
+                    {
+                        var isSelected = firstMessage != null && firstMessage.Id == msg.Id;
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action p-3 @(isSelected ? "border-start border-primary border-4 bg-light" : "")" onclick="selectMessage(this, '@msg.Id', '@msg.Title', '@msg.SenderName', '@msg.SenderRole', '@msg.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")', '@msg.Category', '@msg.Priority', '@(msg.CashHandoverAmount?.ToString("N0") ?? "")', '@(msg.RxFollowUpCustomer ?? "")', '@(msg.RxFollowUpPhone ?? "")', '@msg.Content.Replace("'", "\\'").Replace("\n", "<br/>")')">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="badge @(msg.Category == "Theo dõi Rx" ? "bg-warning text-dark" : (msg.Category == "Giao ca" ? "bg-primary" : "bg-danger")) small">
+                                    @msg.Category
+                                </span>
+                                <span class="small text-muted font-monospace">@msg.CreatedAt.ToLocalTime().ToString("dd/MM HH:mm")</span>
+                            </div>
+                            <div class="fw-bold text-dark text-truncate mb-1">@msg.Title</div>
+                            <div class="text-muted small text-truncate">@msg.Content</div>
+                            <div class="mt-2 d-flex align-items-center justify-content-between small">
+                                <span class="text-secondary"><i class="bi bi-person me-1"></i>@msg.SenderName</span>
+                                @if (msg.Priority == "Khẩn cấp")
+                                {
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Khẩn cấp</span>
+                                }
+                            </div>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Xem nội dung chi tiết -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-3 bg-white p-4 h-100" id="mailDetailBox">
+                @if (firstMessage != null)
+                {
+                    <div class="d-flex align-items-start justify-content-between border-bottom pb-3 mb-3">
+                        <div>
+                            <span class="badge bg-primary mb-2" id="vCategory">@firstMessage.Category</span>
+                            <h5 class="fw-bold text-dark mb-1" id="vTitle">@firstMessage.Title</h5>
+                            <div class="text-muted small">
+                                Người gửi: <strong class="text-dark" id="vSender">@firstMessage.SenderName</strong> (<span id="vRole">@firstMessage.SenderRole</span>) —
+                                Thời gian: <span class="font-monospace" id="vTime">@firstMessage.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                        </div>
+                        <span class="badge bg-light text-dark border" id="vPriority">@firstMessage.Priority</span>
+                    </div>
+
+                    <!-- Hộp phụ nếu là Giao Ca hoặc Theo Dõi Rx -->
+                    <div id="vExtraBox" class="mb-3">
+                        @if (firstMessage.CashHandoverAmount.HasValue)
+                        {
+                            <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle mb-3">
+                                <div class="small fw-semibold text-success"><i class="bi bi-cash-stack me-1"></i>SỐ TIỀN MẶT BÀN GIAO TẠI KÉT:</div>
+                                <div class="fs-4 fw-bold text-success">@firstMessage.CashHandoverAmount.Value.ToString("N0") đ</div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(firstMessage.RxFollowUpCustomer))
+                        {
+                            <div class="p-3 rounded-3 bg-warning-subtle border border-warning-subtle mb-3">
+                                <div class="small fw-semibold text-dark"><i class="bi bi-telephone-outbound me-1"></i>KHÁCH ĐẶT BÁNH THEO MẪU CẦN XÁC NHẬN GIỜ GIAO:</div>
+                                <div class="fw-bold text-dark fs-5">@firstMessage.RxFollowUpCustomer — SĐT: @firstMessage.RxFollowUpPhone</div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Nội dung chính -->
+                    <div class="card p-3 bg-light border-0 mb-4 flex-grow-1">
+                        <div class="text-muted small fw-semibold mb-2 text-uppercase"><i class="bi bi-text-paragraph me-1"></i>Nội dung chi tiết:</div>
+                        <div class="text-dark leading-relaxed" id="vContent" style="white-space: pre-line;">@firstMessage.Content</div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="alert('Đã in biên bản bàn giao thành công!');"><i class="bi bi-printer me-1"></i>In Phiếu</button>
+                        <button class="btn btn-danger btn-sm" onclick="alert('Đã xác nhận tiếp nhận ca trực!');"><i class="bi bi-check2-circle me-1"></i>Xác Nhận Đã Nhận</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted">Không có thông điệp nào.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tạo Thông Điệp Giao Ca / Ghi Chú Rx -->
+<div class="modal fade" id="newMailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form asp-action="CreateMessage" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header bg-danger text-white py-3">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Lập Phiếu Giao Ca / Ghi Chú Bếp Hương Cake</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Phân Loại Giao Ca</label>
+                        <select name="Category" class="form-select" id="mTypeSelect" onchange="toggleExtraFields(this.value)" required>
+                            <option value="Giao ca">Bàn giao tiền két quầy POS</option>
+                            <option value="Theo dõi Rx">Dặn dò đơn đặt bánh sinh nhật theo mẫu</option>
+                            <option value="Cảnh báo kho">Cảnh báo hạn dùng bơ sữa / kho nguyên liệu</option>
+                            <option value="Thông báo">Thông báo nội bộ chung</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Tiêu Đề Thông Điệp</label>
+                        <input type="text" name="Title" class="form-control" placeholder="Ví dụ: Bàn giao tiền két và đơn bánh giao sáng..." required />
+                    </div>
+                    <!-- Extra: Tiền két -->
+                    <div class="mb-3" id="mCashField">
+                        <label class="form-label small fw-semibold text-muted">Số Tiền Mặt Trong Két (đ)</label>
+                        <input type="number" name="CashHandoverAmount" class="form-control" placeholder="15000000" />
+                    </div>
+                    <!-- Extra: Khách đặt bánh -->
+                    <div class="row g-2 mb-3" id="mRxFields" style="display: none;">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Tên Khách Hàng</label>
+                            <input type="text" name="RxFollowUpCustomer" class="form-control" placeholder="Nguyễn Văn A" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Số Điện Thoại</label>
+                            <input type="text" name="RxFollowUpPhone" class="form-control" placeholder="0912..." />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Nội Dung Chi Tiết</label>
+                        <textarea name="Content" class="form-control" rows="3" placeholder="Nhập ghi chú chi tiết..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Mức Độ Ưu Tiên</label>
+                        <select name="Priority" class="form-select">
+                            <option value="Bình thường">Bình thường</option>
+                            <option value="Quan trọng">Quan trọng</option>
+                            <option value="Khẩn cấp">Khẩn cấp</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Lưu & Gửi Bàn Giao</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleExtraFields(val) {
+        document.getElementById('mCashField').style.display = (val === 'Giao ca') ? 'block' : 'none';
+        document.getElementById('mRxFields').style.display = (val === 'Theo dõi Rx') ? 'flex' : 'none';
+    }
+
+    function selectMessage(el, id, title, sender, role, time, category, priority, cash, patient, phone, content) {
+        document.querySelectorAll('.list-group-item').forEach(i => i.classList.remove('border-start', 'border-primary', 'border-4', 'bg-light'));
+        el.classList.add('border-start', 'border-primary', 'border-4', 'bg-light');
+
+        document.getElementById('vTitle').innerText = title;
+        document.getElementById('vCategory').innerText = category;
+        document.getElementById('vSender').innerText = sender;
+        document.getElementById('vRole').innerText = role;
+        document.getElementById('vTime').innerText = time;
+        document.getElementById('vPriority').innerText = priority;
+        document.getElementById('vContent').innerHTML = content;
+
+        let extraHtml = '';
+        if (cash && cash.length > 0) {
+            extraHtml += `<div class="p-3 rounded-3 bg-success-subtle border border-success-subtle mb-3">
+                <div class="small fw-semibold text-success"><i class="bi bi-cash-stack me-1"></i>SỐ TIỀN MẶT BÀN GIAO TẠI KÉT:</div>
+                <div class="fs-4 fw-bold text-success">${cash} đ</div>
+            </div>`;
+        }
+        if (patient && patient.length > 0) {
+            extraHtml += `<div class="p-3 rounded-3 bg-warning-subtle border border-warning-subtle mb-3">
+                <div class="small fw-semibold text-dark"><i class="bi bi-telephone-outbound me-1"></i>KHÁCH ĐẶT BÁNH THEO MẪU CẦN XÁC NHẬN GIỜ GIAO:</div>
+                <div class="fw-bold text-dark fs-5">${patient} — SĐT: ${phone}</div>
+            </div>`;
+        }
+        document.getElementById('vExtraBox').innerHTML = extraHtml;
+    }
+</script>

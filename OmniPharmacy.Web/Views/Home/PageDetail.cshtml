@@ -1,0 +1,43 @@
+@model OmniPharmacy.Domain.Entities.Page
+@{
+    Layout = "_LayoutClient";
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="py-4 py-lg-5 cake-flow-section">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-4 cake-breadcrumb">
+            <ol class="breadcrumb fs-sm mb-0">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+            </ol>
+        </nav>
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="cake-flow-card p-4 p-md-5 reveal-on-scroll">
+                    <div class="border-bottom border-cake pb-3 mb-4">
+                        <span class="badge badge-cake px-3 py-1-5 fs-xs mb-2">
+                            <i class="bi bi-file-earmark-check me-1"></i>THÔNG TIN CHÍNH THỨC
+                        </span>
+                        <h2 class="cake-editorial-title mb-2">@Model.Title</h2>
+                        <div class="text-muted fs-xs">
+                            <span>Cập nhật ngày: @(Model.PublishedAt?.ToString("dd/MM/yyyy HH:mm") ?? DateTime.Now.ToString("dd/MM/yyyy"))</span>
+                            <span class="mx-2">•</span>
+                            <span class="text-cake-primary fw-semibold">Tiệm Bánh Hương Cake - Tiêu Chuẩn ATVSTP</span>
+                        </div>
+                    </div>
+
+                    <div class="cake-article-prose fs-6">
+                        @Html.Raw(Model.Content)
+                    </div>
+
+                    <div class="mt-5 pt-4 border-top border-cake d-flex justify-content-between align-items-center flex-wrap gap-3 text-muted fs-xs">
+                        <span>Mọi thắc mắc về chính sách tiệm bánh, vui lòng liên hệ hotline: <strong class="text-cake-primary">0902 345 678</strong></span>
+                        <a href="/" class="btn btn-outline-cake btn-sm rounded-pill px-3 py-2 fw-semibold">Quay lại trang chủ</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

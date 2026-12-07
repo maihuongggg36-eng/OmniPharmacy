@@ -1,0 +1,241 @@
+@model OmniPharmacy.Application.DTOs.CrmDashboardSummaryDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Khách Hàng (CRM Tiệm Bánh Hương Cake)";
+    var currentSearch = ViewBag.CurrentSearch as string ?? "";
+    var currentFilter = ViewBag.CurrentAllergyFilter as string ?? "ALL";
+}
+
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-person-lines-fill text-danger me-2"></i>Quản Lý Hồ Sơ Khách Hàng (CRM Hương Cake)
+            </h4>
+            <div class="text-muted small">Quản lý hồ sơ khách hàng thân thiết, sở thích khẩu vị (ít ngọt/ăn kiêng), lưu ý dị ứng thực phẩm và chỉ số LTV.</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-warning-subtle text-dark border border-warning-subtle px-3 py-2 rounded-pill">
+                <i class="bi bi-shield-check me-1"></i>Chế độ ghi nhớ khẩu vị & dị ứng bánh kích hoạt
+            </span>
+        </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">TỔNG KHÁCH HÀNG THÂN THIẾT</div>
+                <div class="fs-3 fw-bold text-dark mt-1">@Model.TotalPatients</div>
+                <div class="text-muted small mt-1">Hồ sơ định danh SĐT</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-danger border-4">
+                <div class="text-muted small fw-semibold">LƯU Ý DỊ ỨNG THỰC PHẨM</div>
+                <div class="fs-3 fw-bold text-danger mt-1">@Model.PatientsWithAllergies</div>
+                <div class="text-danger small mt-1"><i class="bi bi-exclamation-triangle"></i> Trứng, Sữa, Đậu phộng, Gluten</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">KHÁCH ĂN KIÊNG / ÍT NGỌT</div>
+                <div class="fs-3 fw-bold text-warning mt-1">@Model.PatientsWithChronicDiseases</div>
+                <div class="text-muted small mt-1">Bánh Keto, Ít đường, Bánh hạt</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                <div class="text-muted small fw-semibold">GIÁ TRỊ VÒNG ĐỜI (LTV TB)</div>
+                <div class="fs-3 fw-bold text-success mt-1">@Model.AverageLtv.ToString("N0") đ</div>
+                <div class="text-success small mt-1"><i class="bi bi-graph-up-arrow"></i> Khách hàng trung thành</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter toolbar -->
+    <div class="card border-0 shadow-sm rounded-3 p-3 mb-4 bg-white">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" value="@currentSearch" class="form-control border-start-0" placeholder="Tìm theo tên khách hàng, số điện thoại, mã KH..." />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="allergyFilter" class="form-select" onchange="this.form.submit()">
+                    <option value="ALL" selected="@(currentFilter == "ALL")">Tất cả khách hàng</option>
+                    <option value="HAS_ALLERGY" selected="@(currentFilter == "HAS_ALLERGY")">⚠️ Chỉ xem khách có lưu ý dị ứng thực phẩm</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-filter me-1"></i>Lọc Dữ Liệu</button>
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Patient table -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-person-badge me-2"></i>Danh Sách Khách Hàng Tiệm Bánh</h6>
+            <span class="badge bg-light text-muted border">Tổng số: @Model.Patients.Count khách</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th>Mã KH</th>
+                        <th>Họ Tên & Giới Tính</th>
+                        <th>Số Điện Thoại</th>
+                        <th>Lưu Ý Dị Ứng Bánh</th>
+                        <th>Khẩu Vị & Sở Thích</th>
+                        <th class="text-end">LTV (Tổng Chi)</th>
+                        <th class="text-center">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Patients.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">Không tìm thấy khách hàng phù hợp.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var p in Model.Patients)
+                        {
+                            <tr>
+                                <td class="font-monospace fw-semibold text-primary">@p.PatientCode</td>
+                                <td>
+                                    <div class="fw-bold text-dark">@p.FullName</div>
+                                    <div class="text-muted small">@p.Gender, @p.Age tuổi</div>
+                                </td>
+                                <td class="font-monospace">@p.PhoneNumber</td>
+                                <td>
+                                    @if (p.Allergies.Any())
+                                    {
+                                        @foreach (var al in p.Allergies)
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle me-1 mb-1">
+                                                <i class="bi bi-exclamation-octagon-fill me-1"></i>@al
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-muted border">Không có dị ứng</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (p.ChronicIllnesses.Any())
+                                    {
+                                        @foreach (var ci in p.ChronicIllnesses)
+                                        {
+                                            <span class="badge bg-warning-subtle text-dark border border-warning-subtle me-1 mb-1">
+                                                <i class="bi bi-heart-pulse me-1"></i>@ci
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Khẩu vị bình thường</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="fw-bold text-success">@p.TotalSpent.ToString("N0") đ</div>
+                                    <div class="text-muted small">@p.TotalOrdersCount đơn hàng</div>
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="showPatientModal('@p.PatientCode', '@p.FullName', '@p.PhoneNumber', '@p.Gender, @p.Age tuổi', '@p.Address', '@string.Join(", ", p.Allergies)', '@string.Join(", ", p.ChronicIllnesses)', '@p.TotalSpent.ToString("N0") đ', '@p.TotalOrdersCount', '@p.PharmacistNote')">
+                                        <i class="bi bi-eye me-1"></i>Hồ sơ
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Chi Tiết Khách Hàng -->
+<div class="modal fade" id="patientDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white py-3">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-person-vcard me-2"></i>Hồ Sơ Khách Hàng Hương Cake: <span id="mFullName"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="text-muted small">Mã Khách Hàng</div>
+                        <div class="fw-bold fs-6 font-monospace text-primary" id="mCode"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">Số Điện Thoại</div>
+                        <div class="fw-bold fs-6 font-monospace" id="mPhone"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">Giới Tính / Độ Tuổi</div>
+                        <div class="fw-bold fs-6" id="mGenderAge"></div>
+                    </div>
+                </div>
+
+                <div class="p-3 mb-3 rounded-3 bg-danger-subtle border border-danger-subtle">
+                    <div class="fw-bold text-danger mb-1">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>CẢNH BÁO LƯU Ý DỊ ỨNG THỰC PHẨM
+                    </div>
+                    <div class="fs-6 fw-bold text-dark" id="mAllergies"></div>
+                    <div class="text-danger small mt-1">Bếp làm bánh lưu ý tuyệt đối không sử dụng các thành phần gây dị ứng trên khi làm bánh cho khách.</div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="card h-100 p-3 bg-light border-0">
+                            <div class="text-muted small fw-semibold">KHẨU VỊ & SỞ THÍCH</div>
+                            <div class="fw-bold text-dark mt-1" id="mChronic"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 p-3 bg-light border-0">
+                            <div class="text-muted small fw-semibold">TỔNG CHI TIÊU & TẦN SUẤT MUA</div>
+                            <div class="fw-bold text-success fs-5 mt-1" id="mLtv"></div>
+                            <div class="text-muted small" id="mOrdersCount"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-white border rounded-3">
+                    <div class="text-muted small fw-semibold mb-1"><i class="bi bi-chat-left-dots text-primary me-1"></i>GHI CHÚ CỦA BẾP TRƯỞNG / THỢ LÀM BÁNH:</div>
+                    <div class="text-dark" id="mNote"></div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-2">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <a href="/POS" class="btn btn-danger"><i class="bi bi-cart-plus me-1"></i>Bán Bánh POS Cho Khách</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showPatientModal(code, name, phone, genderAge, address, allergies, chronic, ltv, orders, note) {
+        document.getElementById('mCode').innerText = code;
+        document.getElementById('mFullName').innerText = name;
+        document.getElementById('mPhone').innerText = phone;
+        document.getElementById('mGenderAge').innerText = genderAge;
+        document.getElementById('mAllergies').innerText = allergies || 'Không ghi nhận tiền sử dị ứng thực phẩm';
+        document.getElementById('mChronic').innerText = chronic || 'Khẩu vị chuẩn tiệm bánh';
+        document.getElementById('mLtv').innerText = ltv;
+        document.getElementById('mOrdersCount').innerText = orders + ' đơn bánh đã hoàn thành';
+        document.getElementById('mNote').innerText = note || 'Chưa có ghi chú làm bánh riêng';
+
+        new bootstrap.Modal(document.getElementById('patientDetailModal')).show();
+    }
+</script>

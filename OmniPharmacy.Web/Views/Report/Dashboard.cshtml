@@ -1,0 +1,260 @@
+@model OmniPharmacy.Application.DTOs.DashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Tổng Quan Kinh Doanh Tiệm Bánh Hương Cake";
+}
+
+<!-- STATS CARDS -->
+<div class="row g-3 mb-4">
+    <!-- Card 1: Tổng số bánh -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-stat border-0 shadow-sm bg-white p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Tổng Sản Phẩm Bánh</span>
+                    <h2 class="fw-bold text-dark mt-2 mb-0">@Model.TotalMedicines</h2>
+                    <span class="text-success small"><i class="bi bi-check-circle-fill me-1"></i>Đang kinh doanh</span>
+                </div>
+                <div class="rounded-4 bg-primary-subtle text-primary p-3 fs-2 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px;">
+                    <i class="bi bi-cake2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Đơn hàng hôm nay -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-stat border-0 shadow-sm bg-white p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Đơn Đặt Bánh Hôm Nay</span>
+                    <h2 class="fw-bold text-dark mt-2 mb-0">@Model.TodayOrdersCount</h2>
+                    <span class="text-primary small"><i class="bi bi-cart3 me-1"></i>Kênh POS & Web</span>
+                </div>
+                <div class="rounded-4 bg-success-subtle text-success p-3 fs-2 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px;">
+                    <i class="bi bi-receipt"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Doanh thu hôm nay -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-stat border-0 shadow-sm bg-white p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Doanh Thu Hôm Nay</span>
+                    <h3 class="fw-bold text-dark mt-2 mb-0 text-truncate">@Model.TodayRevenue.ToString("N0") <span class="fs-6">đ</span></h3>
+                    <span class="text-muted small">Cập nhật thời gian thực</span>
+                </div>
+                <div class="rounded-4 bg-info-subtle text-info p-3 fs-2 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px;">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: Bánh sắp hết hạn -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-stat border-0 shadow-sm bg-white p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Cảnh Báo Hết Hạn</span>
+                    <h2 class="fw-bold @(Model.ExpiringSoonBatchesCount > 0 ? "text-danger" : "text-dark") mt-2 mb-0">@Model.ExpiringSoonBatchesCount</h2>
+                    <span class="text-muted small">Trong vòng 30 ngày tới</span>
+                </div>
+                <div class="rounded-4 @(Model.ExpiringSoonBatchesCount > 0 ? "bg-danger-subtle text-danger" : "bg-secondary-subtle text-secondary") p-3 fs-2 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px;">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS & QUICK ACTIONS -->
+<div class="row g-4 mb-4">
+    <!-- Chart: Doanh thu 7 ngày gần nhất -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold text-dark mb-0">Doanh Thu 7 Ngày Gần Nhất</h5>
+                    <span class="text-muted small">Biểu đồ đối soát doanh số bán hàng</span>
+                </div>
+                <span class="badge bg-light text-muted border px-2 py-1">Đơn vị: VNĐ</span>
+            </div>
+            <div class="card-body px-4 pb-4 pt-3">
+                <canvas id="revenueChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Panel -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                <h5 class="fw-bold text-dark mb-0">Thao Tác Nhanh</h5>
+                <span class="text-muted small">Các nghiệp vụ chính của tiệm bánh</span>
+            </div>
+            <div class="card-body p-4 d-flex flex-column gap-3 justify-content-center">
+                <a asp-controller="Medicine" asp-action="Create" class="btn btn-outline-primary d-flex align-items-center p-3 rounded-3 text-start">
+                    <div class="rounded-circle bg-primary-subtle text-primary p-2 me-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                        <i class="bi bi-plus-lg fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold">Thêm Bánh Mới</div>
+                        <div class="text-muted small">Khai báo bánh kem, quy cách và số lô</div>
+                    </div>
+                </a>
+
+                <a asp-controller="Medicine" asp-action="Index" class="btn btn-outline-success d-flex align-items-center p-3 rounded-3 text-start">
+                    <div class="rounded-circle bg-success-subtle text-success p-2 me-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                        <i class="bi bi-cake2 fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold">Danh Mục Bánh</div>
+                        <div class="text-muted small">Tra cứu, điều chỉnh giá và mẫu bánh</div>
+                    </div>
+                </a>
+
+                <a href="/POS" class="btn btn-outline-warning d-flex align-items-center p-3 rounded-3 text-start">
+                    <div class="rounded-circle bg-warning-subtle text-warning p-2 me-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                        <i class="bi bi-cart-check fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark">Bán Bánh POS</div>
+                        <div class="text-muted small">Màn hình thu ngân & xuất hóa đơn bánh</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RECENT ORDERS TABLE -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-white border-0 pt-4 px-4 pb-3 d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="fw-bold text-dark mb-0">Đơn Hàng Gần Đây</h5>
+            <span class="text-muted small">5 giao dịch phát sinh gần nhất trong hệ thống</span>
+        </div>
+        <a href="/POS" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+            Tạo đơn mới <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-muted small text-uppercase">
+                    <tr>
+                        <th class="ps-4">Mã Đơn</th>
+                        <th>Khách Hàng</th>
+                        <th>Kênh Bán</th>
+                        <th>Thời Gian</th>
+                        <th>Tổng Tiền</th>
+                        <th>Thanh Toán</th>
+                        <th class="pe-4 text-end">Trạng Thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentOrders.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-1"></i>
+                                Chưa có đơn hàng nào được ghi nhận.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-semibold text-primary">@order.OrderCode</td>
+                                <td>@order.CustomerName</td>
+                                <td><span class="badge bg-light text-dark border">@order.Channel</span></td>
+                                <td class="text-muted small">@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="fw-bold">@order.FinalAmount.ToString("N0") đ</td>
+                                <td>
+                                    @if (order.PaymentStatus == "PAID")
+                                    {
+                                        <span class="badge bg-success-subtle text-success">Đã thanh toán</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning">Chưa thanh toán</span>
+                                    }
+                                </td>
+                                <td class="pe-4 text-end">
+                                    <span class="badge bg-primary-subtle text-primary">@order.OrderStatus</span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Render Chart.js
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueChart.Select(x => x.DateLabel)));
+        const data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueChart.Select(x => x.Revenue)));
+
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: data,
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.35,
+                    pointBackgroundColor: '#2563eb',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString('vi-VN') + ' đ';
+                            }
+                        },
+                        grid: {
+                            borderDash: [4, 4]
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ' Doanh thu: ' + context.parsed.y.toLocaleString('vi-VN') + ' đ';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <rect width="320" height="240" rx="16" fill="#F0F9FF"/>
+  <rect x="45" y="32" width="230" height="155" rx="12" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2"/>
+  <rect x="45" y="32" width="230" height="38" rx="12" fill="#0284C7"/>
+  <rect x="45" y="55" width="230" height="15" fill="#0284C7"/>
+  <text x="62" y="58" fill="#FFFFFF" font-family="'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="bold">Kháº©u Trang Y Táº¿</text>
+  <rect x="200" y="40" width="55" height="22" rx="6" fill="#E0F2FE"/>
+  <text x="210" y="56" fill="#0369A1" font-family="Arial, sans-serif" font-size="12" font-weight="bold">4 Lá»P</text>
+  <text x="62" y="95" fill="#0369A1" font-family="Arial, sans-serif" font-size="12" font-weight="bold">KhĂ¡ng khuáº©n &bull; Chá»‘ng bá»¥i má»‹n PM2.5</text>
+  <text x="62" y="118" fill="#1F2937" font-family="Arial, sans-serif" font-size="11">TiĂªu chuáº©n ISO 13485:2016</text>
+  <text x="62" y="138" fill="#6B7280" font-family="Arial, sans-serif" font-size="11">Há»™p 50 chiáº¿c tiá»‡t trĂ¹ng</text>
+  <rect x="45" y="180" width="230" height="7" rx="3" fill="#0284C7"/>
+</svg>

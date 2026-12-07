@@ -1,0 +1,998 @@
+@model OmniPharmacy.Web.Models.UserAdminIndexViewModel
+<script>
+    const antiForgeryToken = () => document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('openRoles') === '1' && document.getElementById('roleManagerModal')) {
+            openRoleManagerModal();
+        }
+        if (params.get('openCreate') === '1' && document.getElementById('createUserModal')) {
+            openCreateUserModal();
+        }
+        if (params.get('viewUserId')) {
+            openUserDetailModal(params.get('viewUserId'));
+        }
+    });
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function getMenuChecklistSelectors(mode) {
+        const isCreate = mode === 'create';
+        return {
+            itemCls: isCreate ? '.create-menu-check' : '.quick-perm-menu-checkbox',
+            groupCls: isCreate ? '.create-menu-group-check' : '.quick-menu-group-check',
+            badgeId: isCreate ? 'createMenuSelectedBadge' : 'quickMenuSelectedBadge'
+        };
+    }
+
+    function updateMenuChecklistCounters(mode) {
+        const sel = getMenuChecklistSelectors(mode);
+        const allItems = document.querySelectorAll(sel.itemCls);
+        const checkedItems = document.querySelectorAll(`${sel.itemCls}:checked`);
+        const badge = document.getElementById(sel.badgeId);
+        if (badge) {
+            badge.textContent = `Đã chọn: ${checkedItems.length} / ${allItems.length} đầu mục`;
+        }
+    }
+
+    function syncAllGroupMasterCheckboxes(mode) {
+        const sel = getMenuChecklistSelectors(mode);
+        document.querySelectorAll(sel.groupCls).forEach(groupCb => {
+            const gid = groupCb.dataset.groupId;
+            const children = Array.from(document.querySelectorAll(`${sel.itemCls}[data-group-id="${gid}"]`));
+            if (children.length === 0) {
+                groupCb.checked = false;
+                groupCb.indeterminate = false;
+                return;
+            }
+            const checkedCount = children.filter(c => c.checked).length;
+            groupCb.checked = checkedCount === children.length;
+            groupCb.indeterminate = checkedCount > 0 && checkedCount < children.length;
+        });
+        updateMenuChecklistCounters(mode);
+    }
+
+    function toggleMenuGroupCheck(mode, groupId, isChecked) {
+        const sel = getMenuChecklistSelectors(mode);
+        document.querySelectorAll(`${sel.itemCls}[data-group-id="${groupId}"]`).forEach(cb => {
+            cb.checked = isChecked;
+        });
+        syncAllGroupMasterCheckboxes(mode);
+    }
+
+    function onMenuChildCheckChanged(mode, groupId) {
+        syncAllGroupMasterCheckboxes(mode);
+    }
+
+    function filterMenuChecklist(containerId, query) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const kw = (query || '').trim().toLowerCase();
+
+        container.querySelectorAll('.menu-group-card').forEach(card => {
+            const cols = card.querySelectorAll('.menu-check-col');
+            let visibleCount = 0;
+            cols.forEach(col => {
+                const title = (col.getAttribute('data-search-title') || '').toLowerCase();
+                const show = !kw || title.includes(kw);
+                col.style.display = show ? '' : 'none';
+                if (show) visibleCount++;
+            });
+            card.style.display = (!kw || visibleCount > 0) ? '' : 'none';
+        });
+    }
+
+    function setPresetMenuChecklist(mode, preset) {
+        const sel = getMenuChecklistSelectors(mode);
+        const checkboxes = Array.from(document.querySelectorAll(sel.itemCls));
+
+        const admin1Urls = ['/order', '/pos', '/prescriptionadmin', '/medicine', '/crmadmin', '/loyaltyadmin', '/promotionadmin', '/useradmin/customers'];
+        const admin1Perms = ['ORDER:', 'POS:', 'PRESCRIPTION:', 'MEDICINE:', 'CRM:', 'LOYALTY:', 'PROMOTION:'];
+
+        const admin2Urls = ['/batchadmin', '/warehouse', '/supplier', '/medicine'];
+        const admin2Perms = ['BATCH:', 'WAREHOUSE:', 'SUPPLIER:', 'MEDICINE:'];
+
+        checkboxes.forEach(cb => {
+            const url = (cb.dataset.url || '').toLowerCase();
+            const perm = (cb.dataset.perm || '').toUpperCase();
+
+            if (preset === 'ALL') {
+                cb.checked = true;
+            } else if (preset === 'NONE') {
+                cb.checked = false;
+            } else if (preset === 'ADMIN1') {
+                cb.checked = admin1Urls.some(u => url.startsWith(u)) || admin1Perms.some(p => perm.includes(p));
+            } else if (preset === 'ADMIN2') {
+                cb.checked = admin2Urls.some(u => url.startsWith(u)) || admin2Perms.some(p => perm.includes(p));
+            }
+        });
+
+        syncAllGroupMasterCheckboxes(mode);
+    }
+
+    function renderDynamicMenuChecklistHtml(menuTree, allowedIdSet) {
+        const groupedRoots = (menuTree || []).filter(n => n.url === '#' || (n.children && n.children.length > 0));
+        const standaloneRoots = (menuTree || []).filter(n => n.url !== '#' && (!n.children || n.children.length === 0));
+
+        if (groupedRoots.length === 0 && standaloneRoots.length === 0) {
+            return `<div class="text-center py-4 text-muted small">Chưa có đầu mục menu nào trong cây menu của Super Admin.</div>`;
+        }
+
+        let html = groupedRoots.map(group => {
+            const childItems = group.children || [];
+            let colsHtml = '';
+            childItems.forEach(item => {
+                const iconCls = item.icon && item.icon.trim() ? item.icon.trim() : 'bi-dot';
+                const checkedAttr = allowedIdSet.has(String(item.id).toLowerCase()) ? 'checked' : '';
+                const badgeHtml = item.badgeText
+                    ? `<span class="badge bg-secondary-subtle text-secondary ms-1" style="font-size: 0.65rem;">${escapeHtml(item.badgeText)}</span>`
+                    : '';
+
+                colsHtml += `
+                    <div class="col-md-4 col-sm-6 menu-check-col" data-search-title="${escapeHtml((item.title || '').toLowerCase())}">
+                        <div class="form-check p-2 bg-light-subtle rounded-3 border h-100 d-flex align-items-start gap-2 mb-0">
+                            <input class="form-check-input ms-0 mt-1 flex-shrink-0 quick-perm-menu-checkbox"
+                                   type="checkbox"
+                                   value="${item.id}"
+                                   id="q_menu_${item.id}"
+                                   data-group-id="${group.id}"
+                                   data-url="${escapeHtml(item.url || '')}"
+                                   data-perm="${escapeHtml(item.requiredPermission || '')}"
+                                   onchange="onMenuChildCheckChanged('quick', '${group.id}')"
+                                   ${checkedAttr} />
+                            <label class="form-check-label small fw-semibold text-dark flex-grow-1 mb-0" for="q_menu_${item.id}" style="cursor: pointer;">
+                                <i class="bi ${escapeHtml(iconCls)} me-1 text-primary"></i>${escapeHtml(item.title)}${badgeHtml}
+                            </label>
+                        </div>
+                    </div>`;
+
+                if (item.children && item.children.length > 0) {
+                    item.children.forEach(sub => {
+                        const subIcon = sub.icon && sub.icon.trim() ? sub.icon.trim() : 'bi-dash';
+                        const subChecked = allowedIdSet.has(String(sub.id).toLowerCase()) ? 'checked' : '';
+                        colsHtml += `
+                            <div class="col-md-4 col-sm-6 menu-check-col" data-search-title="${escapeHtml((sub.title || '').toLowerCase())}">
+                                <div class="form-check p-2 bg-white rounded-3 border border-dashed h-100 d-flex align-items-start gap-2 mb-0">
+                                    <input class="form-check-input ms-0 mt-1 flex-shrink-0 quick-perm-menu-checkbox"
+                                           type="checkbox"
+                                           value="${sub.id}"
+                                           id="q_menu_${sub.id}"
+                                           data-group-id="${group.id}"
+                                           data-url="${escapeHtml(sub.url || '')}"
+                                           data-perm="${escapeHtml(sub.requiredPermission || '')}"
+                                           onchange="onMenuChildCheckChanged('quick', '${group.id}')"
+                                           ${subChecked} />
+                                    <label class="form-check-label small text-dark flex-grow-1 mb-0" for="q_menu_${sub.id}" style="cursor: pointer;">
+                                        <i class="bi ${escapeHtml(subIcon)} me-1 text-muted"></i>${escapeHtml(item.title)} &rarr; ${escapeHtml(sub.title)}
+                                    </label>
+                                </div>
+                            </div>`;
+                    });
+                }
+            });
+
+            return `
+                <div class="card border shadow-xs rounded-3 menu-group-card" data-group-id="${group.id}">
+                    <div class="card-header bg-white py-2 px-3 d-flex align-items-center justify-content-between border-bottom">
+                        <div class="form-check mb-0 d-flex align-items-center gap-2">
+                            <input class="form-check-input mt-0 quick-menu-group-check" type="checkbox" id="q_grp_${group.id}" data-group-id="${group.id}" onchange="toggleMenuGroupCheck('quick', '${group.id}', this.checked)" />
+                            <label class="form-check-label fw-bold small text-uppercase text-dark mb-0" for="q_grp_${group.id}" style="cursor: pointer;">
+                                <i class="bi bi-folder2-open text-primary me-1"></i>${escapeHtml(group.title)}
+                            </label>
+                        </div>
+                        <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">${childItems.length} đầu mục</span>
+                    </div>
+                    <div class="card-body p-2 bg-white">
+                        <div class="row g-2">${colsHtml}</div>
+                    </div>
+                </div>`;
+        }).join('');
+
+        if (standaloneRoots.length > 0) {
+            const sgid = 'standalone-roots';
+            const sCols = standaloneRoots.map(item => {
+                const iconCls = item.icon && item.icon.trim() ? item.icon.trim() : 'bi-dot';
+                const checkedAttr = allowedIdSet.has(String(item.id).toLowerCase()) ? 'checked' : '';
+                return `
+                    <div class="col-md-4 col-sm-6 menu-check-col" data-search-title="${escapeHtml((item.title || '').toLowerCase())}">
+                        <div class="form-check p-2 bg-light-subtle rounded-3 border h-100 d-flex align-items-start gap-2 mb-0">
+                            <input class="form-check-input ms-0 mt-1 flex-shrink-0 quick-perm-menu-checkbox"
+                                   type="checkbox"
+                                   value="${item.id}"
+                                   id="q_menu_${item.id}"
+                                   data-group-id="${sgid}"
+                                   data-url="${escapeHtml(item.url || '')}"
+                                   data-perm="${escapeHtml(item.requiredPermission || '')}"
+                                   onchange="onMenuChildCheckChanged('quick', '${sgid}')"
+                                   ${checkedAttr} />
+                            <label class="form-check-label small fw-semibold text-dark flex-grow-1 mb-0" for="q_menu_${item.id}" style="cursor: pointer;">
+                                <i class="bi ${escapeHtml(iconCls)} me-1 text-primary"></i>${escapeHtml(item.title)}
+                            </label>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            html += `
+                <div class="card border shadow-xs rounded-3 menu-group-card" data-group-id="${sgid}">
+                    <div class="card-header bg-white py-2 px-3 d-flex align-items-center justify-content-between border-bottom">
+                        <div class="form-check mb-0 d-flex align-items-center gap-2">
+                            <input class="form-check-input mt-0 quick-menu-group-check" type="checkbox" id="q_grp_${sgid}" data-group-id="${sgid}" onchange="toggleMenuGroupCheck('quick', '${sgid}', this.checked)" />
+                            <label class="form-check-label fw-bold small text-uppercase text-dark mb-0" for="q_grp_${sgid}" style="cursor: pointer;">
+                                <i class="bi bi-stars text-primary me-1"></i>CÁC ĐẦU MỤC ĐỘC LẬP
+                            </label>
+                        </div>
+                        <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">${standaloneRoots.length} đầu mục</span>
+                    </div>
+                    <div class="card-body p-2 bg-white"><div class="row g-2">${sCols}</div></div>
+                </div>`;
+        }
+
+        return html;
+    }
+
+    async function openQuickPermissionsModal(userId, fullName, username) {
+        document.getElementById('permTargetUserId').value = userId;
+        document.getElementById('permTargetFullName').textContent = fullName;
+        document.getElementById('permTargetUsername').textContent = String.fromCharCode(64) + username;
+        document.getElementById('permDeepRbacLink').href = `/RbacAdmin?userId=${userId}`;
+        const quickSearch = document.getElementById('quickMenuSearchInput');
+        if (quickSearch) quickSearch.value = '';
+
+        try {
+            const res = await fetch(`/UserAdmin/GetUserPermissions/${userId}`);
+            const result = await res.json();
+            if (!result.success || !result.data) {
+                showToast('Không tải được thông tin quyền hạn của người dùng.', 'danger');
+                return;
+            }
+
+            const data = result.data;
+            const roleBadge = document.getElementById('permTargetRoleBadge');
+            if (roleBadge) {
+                roleBadge.innerHTML = data.isSuperAdmin
+                    ? '<span class="badge bg-danger text-white rounded-pill px-3 py-1"><i class="bi bi-star-fill me-1"></i>Admin Tổng (100% Menu)</span>'
+                    : '<span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1">Phân Quyền Theo Đầu Mục Menu</span>';
+            }
+
+            // Render Roles
+            const rolesCont = document.getElementById('permRolesContainer');
+            rolesCont.innerHTML = (data.allRoles || []).map(r => `
+                <div class="col-md-4">
+                    <div class="p-2 border rounded-3 bg-white">
+                        <div class="form-check">
+                            <input class="form-check-input quick-perm-role-checkbox" type="checkbox" value="${r.id}" id="qrole_${r.id}"
+                                   ${(data.roleIds || []).includes(r.id) ? 'checked' : ''} />
+                            <label class="form-check-label small fw-semibold" for="qrole_${r.id}">
+                                ${escapeHtml(r.name)}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Render EXACT Admin Sidebar Menu Tree from Super Admin
+            const allowedIdSet = new Set((data.allowedMenuItemIds || []).map(id => String(id).toLowerCase()));
+            const menuTreeCont = document.getElementById('permMenuTreeContainer');
+            menuTreeCont.innerHTML = renderDynamicMenuChecklistHtml(data.adminMenuTree || [], allowedIdSet);
+            syncAllGroupMasterCheckboxes('quick');
+
+            new bootstrap.Modal(document.getElementById('quickPermissionsModal')).show();
+        } catch (err) {
+            showToast('Lỗi kết nối khi tải phân quyền.', 'danger');
+        }
+    }
+
+    async function submitSaveUserPermissions() {
+        const userId = document.getElementById('permTargetUserId').value;
+        const roleIds = Array.from(document.querySelectorAll('.quick-perm-role-checkbox:checked')).map(cb => cb.value);
+        const assignedMenuItemIds = Array.from(document.querySelectorAll('.quick-perm-menu-checkbox:checked')).map(cb => cb.value);
+
+        try {
+            const res = await postJson('/UserAdmin/SaveUserPermissions', {
+                userId,
+                roleIds,
+                assignedMenuItemIds
+            });
+
+            if (!res.success) {
+                showToast(res.message, 'danger');
+                return;
+            }
+
+            bootstrap.Modal.getInstance(document.getElementById('quickPermissionsModal'))?.hide();
+            showToast(res.message, 'success');
+            setTimeout(() => window.location.reload(), 600);
+        } catch (err) {
+            showToast('Lỗi kết nối khi lưu phân quyền.', 'danger');
+        }
+    }
+
+    function switchEditToQuickPermissions() {
+        const userId = document.getElementById('editUserId').value;
+        const fullName = document.getElementById('editFullName').value || '';
+        const username = document.getElementById('editUsername').value || '';
+        bootstrap.Modal.getInstance(document.getElementById('editUserModal'))?.hide();
+        setTimeout(() => openQuickPermissionsModal(userId, fullName, username), 200);
+    }
+
+    async function openUserDetailModal(userId) {
+        const body = document.getElementById('userDetailBody');
+        const fullLink = document.getElementById('userDetailFullPageLink');
+        fullLink.href = `/UserAdmin/Profile/${encodeURIComponent(userId)}`;
+
+        body.innerHTML = `
+            <div class="text-center py-5 text-muted">
+                <div class="spinner-border text-primary mb-2" role="status"></div>
+                <div>Đang tải thông tin cá nhân người dùng...</div>
+            </div>`;
+        new bootstrap.Modal(document.getElementById('userDetailModal')).show();
+
+        try {
+            const res = await fetch(`/UserAdmin/Detail/${encodeURIComponent(userId)}`);
+            if (!res.ok) throw new Error('Not found');
+            const json = await res.json();
+            const d = json.data;
+
+            const statusBadge = d.isActive
+                ? '<span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill"><i class="bi bi-check-circle-fill me-1"></i>Đang hoạt động</span>'
+                : '<span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill"><i class="bi bi-lock-fill me-1"></i>Đang bị khóa</span>';
+
+            const rolesHtml = (d.roles && d.roles.length)
+                ? d.roles.map(r => `
+                    <div class="border rounded-3 p-2 bg-light-subtle">
+                        <div class="fw-semibold text-dark">${escapeHtml(r.name)} <span class="badge bg-secondary-subtle text-secondary font-monospace ms-1">${escapeHtml(r.code)}</span></div>
+                        <div class="small text-muted">${escapeHtml(r.description || 'Vai trò hệ thống')}</div>
+                    </div>`).join('')
+                : '<div class="text-muted small">Chưa được gán vai trò.</div>';
+
+            const overridesHtml = (d.overrides && d.overrides.length)
+                ? d.overrides.map(o => o.isGranted
+                    ? `<span class="badge bg-success-subtle text-success border border-success-subtle me-1 mb-1">+ ${escapeHtml(o.code)}</span>`
+                    : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle me-1 mb-1">- ${escapeHtml(o.code)} (Chặn)</span>`).join('')
+                : '<span class="text-muted small">Mặc định kế thừa hoàn toàn theo Vai trò (không có ghi đè riêng).</span>';
+
+            const createdStr = d.createdAt ? new Date(d.createdAt).toLocaleString('vi-VN') : '—';
+            const updatedStr = d.updatedAt ? new Date(d.updatedAt).toLocaleString('vi-VN') : 'Chưa cập nhật';
+
+            body.innerHTML = `
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center fs-4" style="width: 56px; height: 56px;">
+                            ${escapeHtml((d.fullName || d.username || 'U').substring(0, 1).toUpperCase())}
+                        </div>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-1">${escapeHtml(d.fullName)}</h5>
+                            <div class="text-muted small font-monospace">@@${escapeHtml(d.username)} &bull; ID: ${escapeHtml(String(d.id).substring(0, 8))}...</div>
+                        </div>
+                    </div>
+                    <div>${statusBadge}</div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 border bg-light-subtle h-100">
+                            <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.72rem;">Thông Tin Liên Hệ & Hành Nghề</div>
+                            <div class="mb-2"><i class="bi bi-telephone text-primary me-2"></i><strong>Số điện thoại:</strong> ${escapeHtml(d.phoneNumber || '—')}</div>
+                            <div class="mb-2"><i class="bi bi-envelope text-primary me-2"></i><strong>Email:</strong> ${escapeHtml(d.email || 'Chưa cập nhật')}</div>
+                            <div><i class="bi bi-award text-success me-2"></i><strong>Chứng chỉ tay nghề / Bếp trưởng:</strong> ${escapeHtml(d.pharmacistLicenseNo || 'Không áp dụng')}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 border bg-light-subtle h-100">
+                            <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.72rem;">Thời Gian & Thống Kê Cá Nhân</div>
+                            <div class="mb-2"><i class="bi bi-calendar-plus text-secondary me-2"></i><strong>Ngày tạo:</strong> ${escapeHtml(createdStr)}</div>
+                            <div class="mb-2"><i class="bi bi-clock-history text-secondary me-2"></i><strong>Cập nhật cuối:</strong> ${escapeHtml(updatedStr)}</div>
+                            <div class="small text-muted mt-2 pt-2 border-top d-flex flex-wrap gap-3">
+                                <span><strong class="text-dark">${d.effectivePermissionCount}</strong> quyền hiệu lực</span>
+                                <span><strong class="text-dark">${d.customerOrderCount}</strong> đơn mua</span>
+                                <span><strong class="text-dark">${d.createdOrderCount}</strong> đơn bán POS</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="fw-bold text-dark small mb-2"><i class="bi bi-person-badge me-1 text-primary"></i>Vai Trò Được Gán</div>
+                    <div class="d-grid gap-2" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+                        ${rolesHtml}
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold text-dark small"><i class="bi bi-shield-check me-1 text-success"></i>Ghi Đè Quyền Cá Nhân</span>
+                        <a href="/RbacAdmin?userId=${encodeURIComponent(d.id)}" class="small text-decoration-none fw-semibold">Cấu hình quyền riêng &rarr;</a>
+                    </div>
+                    <div class="p-2-5 border rounded-3 bg-white p-2">${overridesHtml}</div>
+                </div>
+            `;
+        } catch (err) {
+            body.innerHTML = '<div class="alert alert-danger mb-0">Không thể tải thông tin chi tiết của người dùng này.</div>';
+        }
+    }
+
+    function generateRandomPassword(inputId) {
+        const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        const lower = 'abcdefghijkmnpqrstuvwxyz';
+        const digits = '23456789';
+        const specials = '@@#$!';
+        const all = upper + lower + digits;
+        let pwd = upper[Math.floor(Math.random() * upper.length)]
+                + lower[Math.floor(Math.random() * lower.length)]
+                + specials[Math.floor(Math.random() * specials.length)]
+                + digits[Math.floor(Math.random() * digits.length)];
+        for (let i = 0; i < 6; i++) {
+            pwd += all[Math.floor(Math.random() * all.length)];
+        }
+        document.getElementById(inputId).value = pwd;
+    }
+
+    async function copyInputValue(inputId) {
+        const val = document.getElementById(inputId).value;
+        if (!val) {
+            showToast('Chưa có mật khẩu để sao chép.', 'warning');
+            return;
+        }
+        await navigator.clipboard.writeText(val);
+        showToast('Đã sao chép mật khẩu vào bộ nhớ tạm!');
+    }
+
+    function openCreateUserModal() {
+        document.getElementById('createUsername').value = '';
+        document.getElementById('createFullName').value = '';
+        document.getElementById('createPhone').value = '';
+        document.getElementById('createEmail').value = '';
+        document.getElementById('createLicense').value = '';
+        const searchBox = document.getElementById('createMenuSearchInput');
+        if (searchBox) {
+            searchBox.value = '';
+            filterMenuChecklist('createMenuTreeContainer', '');
+        }
+        generateRandomPassword('createPassword');
+        const isCustomerTab = '@(Model?.AccountGroup ?? "ADMIN")' === 'CUSTOMER';
+        document.querySelectorAll('.create-role-check').forEach(cb => {
+            cb.checked = isCustomerTab ? (cb.dataset.code === 'CUSTOMER') : (cb.dataset.code === 'ADMIN');
+        });
+        setPresetMenuChecklist('create', isCustomerTab ? 'NONE' : 'ADMIN1');
+        new bootstrap.Modal(document.getElementById('createUserModal')).show();
+    }
+
+    // Bộ nhớ cache dữ liệu tài khoản từ Razor ViewModel dạng Dictionary Object
+    const userClientCache = @Html.Raw(System.Text.Json.JsonSerializer.Serialize((Model?.Users?.Items ?? new List<OmniPharmacy.Application.DTOs.UserListItemDto>()).GroupBy(u => u.Id.ToString()).ToDictionary(
+        g => g.Key,
+        g => {
+            var u = g.First();
+            return new {
+                id = u.Id.ToString(),
+                username = u.Username,
+                fullName = u.FullName,
+                phoneNumber = u.PhoneNumber ?? "",
+                email = u.Email ?? "",
+                pharmacistLicenseNo = u.PharmacistLicenseNo ?? "",
+                roleIds = (u.RoleIds ?? new List<Guid>()).Select(r => r.ToString()).ToList(),
+                isActive = u.IsActive
+            };
+        }
+    )));
+
+    function openEditUserModalById(userId) {
+        const u = userClientCache[userId];
+        if (!u) {
+            showToast('Không tìm thấy thông tin tài khoản trong bộ nhớ cache.', 'danger');
+            return;
+        }
+        document.getElementById('editUserId').value = u.id;
+        document.getElementById('editUsername').value = u.username;
+        document.getElementById('editFullName').value = u.fullName;
+        document.getElementById('editPhone').value = u.phoneNumber;
+        document.getElementById('editEmail').value = u.email;
+        document.getElementById('editLicense').value = u.pharmacistLicenseNo;
+
+        const roleSet = new Set((u.roleIds || []).map(x => String(x).toLowerCase()));
+        document.querySelectorAll('.edit-role-check').forEach(cb => {
+            cb.checked = roleSet.has(cb.value.toLowerCase());
+        });
+
+        new bootstrap.Modal(document.getElementById('editUserModal')).show();
+    }
+
+    function openEditUserModal(btn) {
+        try {
+            const raw = btn.getAttribute('data-user');
+            if (raw) {
+                const u = JSON.parse(raw);
+                if (u && u.id) return openEditUserModalById(u.id);
+            }
+        } catch (e) {
+            console.warn('Fallback error parsing data-user', e);
+        }
+    }
+
+    function openResetPasswordModalById(userId) {
+        const u = userClientCache[userId];
+        if (!u) {
+            showToast('Không tìm thấy thông tin tài khoản.', 'danger');
+            return;
+        }
+        document.getElementById('resetPwdUserId').value = u.id;
+        document.getElementById('resetPwdUserLabel').textContent = u.fullName + ' (' + String.fromCharCode(64) + u.username + ')';
+        generateRandomPassword('resetNewPassword');
+        new bootstrap.Modal(document.getElementById('resetPwdModal')).show();
+    }
+
+    function openResetPasswordModal(btn) {
+        try {
+            const raw = btn.getAttribute('data-user');
+            if (raw) {
+                const u = JSON.parse(raw);
+                if (u && u.id) return openResetPasswordModalById(u.id);
+            }
+        } catch (e) {
+            console.warn('Fallback error parsing data-user', e);
+        }
+    }
+
+    async function postJson(url, payload) {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': antiForgeryToken()
+            },
+            body: JSON.stringify(payload)
+        });
+        return await res.json();
+    }
+
+    async function submitCreateUser() {
+        const roleIds = Array.from(document.querySelectorAll('.create-role-check:checked')).map(cb => cb.value);
+        const assignedMenuItemIds = Array.from(document.querySelectorAll('.create-menu-check:checked')).map(cb => cb.value);
+        const payload = {
+            username: document.getElementById('createUsername').value,
+            password: document.getElementById('createPassword').value,
+            fullName: document.getElementById('createFullName').value,
+            phoneNumber: document.getElementById('createPhone').value,
+            email: document.getElementById('createEmail').value,
+            pharmacistLicenseNo: document.getElementById('createLicense').value,
+            roleIds: roleIds,
+            assignedMenuItemIds: assignedMenuItemIds
+        };
+
+        try {
+            const result = await postJson('/UserAdmin/Create', payload);
+            if (!result.success) {
+                showToast(result.message, 'danger');
+                return;
+            }
+            showToast(result.message, 'success');
+            setTimeout(() => window.location.reload(), 650);
+        } catch (err) {
+            showToast('Lỗi kết nối khi tạo tài khoản.', 'danger');
+        }
+    }
+
+    async function submitUpdateUser() {
+        const roleIds = Array.from(document.querySelectorAll('.edit-role-check:checked')).map(cb => cb.value);
+        const payload = {
+            id: document.getElementById('editUserId').value,
+            username: document.getElementById('editUsername').value.trim(),
+            fullName: document.getElementById('editFullName').value.trim(),
+            phoneNumber: document.getElementById('editPhone').value.trim(),
+            email: document.getElementById('editEmail').value.trim(),
+            pharmacistLicenseNo: document.getElementById('editLicense').value.trim(),
+            roleIds: roleIds
+        };
+
+        try {
+            const result = await postJson('/UserAdmin/Update', payload);
+            if (!result.success) {
+                showToast(result.message, 'danger');
+                return;
+            }
+            showToast(result.message, 'success');
+            setTimeout(() => window.location.reload(), 650);
+        } catch (err) {
+            showToast('Lỗi kết nối khi cập nhật tài khoản.', 'danger');
+        }
+    }
+
+    async function submitResetPassword() {
+        const payload = {
+            userId: document.getElementById('resetPwdUserId').value,
+            newPassword: document.getElementById('resetNewPassword').value
+        };
+
+        try {
+            const result = await postJson('/UserAdmin/ResetPassword', payload);
+            if (!result.success) {
+                showToast(result.message, 'danger');
+                return;
+            }
+            bootstrap.Modal.getInstance(document.getElementById('resetPwdModal'))?.hide();
+            showToast(result.message, 'success');
+        } catch (err) {
+            showToast('Lỗi kết nối khi cấp lại mật khẩu.', 'danger');
+        }
+    }
+
+    async function toggleUserActiveById(userId, nextState) {
+        const u = userClientCache[userId];
+        const uname = u ? u.username : 'này';
+        const actionLabel = nextState ? 'mở khóa' : 'khóa';
+        if (!confirm(`Bạn có chắc chắn muốn ${actionLabel} tài khoản "${uname}"?`)) return;
+
+        try {
+            const result = await postJson('/UserAdmin/SetActive', { userId, isActive: nextState });
+            if (!result.success) {
+                showToast(result.message, 'danger');
+                return;
+            }
+            showToast(result.message, 'success');
+            setTimeout(() => window.location.reload(), 500);
+        } catch (err) {
+            showToast('Lỗi kết nối máy chủ.', 'danger');
+        }
+    }
+
+    async function toggleUserActive(userId, nextState, username) {
+        return toggleUserActiveById(userId, nextState);
+    }
+
+    async function deleteUserById(userId) {
+        const u = userClientCache[userId];
+        const uname = u ? u.username : 'này';
+        if (!confirm(`Xác nhận xóa vĩnh viễn tài khoản "${uname}" khỏi hệ thống?`)) return;
+
+        try {
+            const result = await postJson('/UserAdmin/Delete', { userId });
+            if (!result.success) {
+                showToast(result.message, 'danger');
+                return;
+            }
+
+            // Hiệu ứng xóa ngay lập tức hàng người dùng đó khỏi bảng
+            const row = document.querySelector(`button[onclick*="'${userId}'"]`)?.closest('tr');
+            if (row) {
+                row.style.transition = 'all 0.3s ease';
+                row.style.opacity = '0';
+                row.style.transform = 'scale(0.95)';
+                setTimeout(() => row.remove(), 300);
+            }
+
+            showToast(result.message, 'success');
+            setTimeout(() => window.location.reload(), 500);
+        } catch (err) {
+            showToast('Lỗi kết nối máy chủ khi xóa tài khoản.', 'danger');
+        }
+    }
+
+    async function deleteUser(userId, username) {
+        return deleteUserById(userId);
+    }
+
+    // =========================================================================
+    // QUẢN LÝ, CHỈNH SỬA, THÊM QUYỀN & XÓA VAI TRÒ DÀNH CHO ADMIN
+    // =========================================================================
+    let currentRoleCache = [];
+
+    async function openEditSingleRoleModal(roleId, roleCode, roleName, roleDesc, assignedModules) {
+        if (!roleCode) {
+            let roleObj = currentRoleCache.find(x => x.id === roleId);
+            if (!roleObj) {
+                try {
+                    const res = await fetch('/UserAdmin/GetRoles');
+                    if (res.ok) {
+                        const json = await res.json();
+                        currentRoleCache = json.data || [];
+                        roleObj = currentRoleCache.find(x => x.id === roleId);
+                    }
+                } catch {}
+            }
+            if (roleObj) {
+                roleCode = roleObj.code;
+                roleName = roleObj.name;
+                roleDesc = roleObj.description;
+                assignedModules = roleObj.assignedModules;
+            }
+        }
+
+        document.getElementById('roleEditId').value = roleId;
+        const codeInput = document.getElementById('roleEditCode');
+        codeInput.value = roleCode || '';
+        document.getElementById('roleEditName').value = roleName || '';
+        document.getElementById('roleEditDesc').value = roleDesc || '';
+
+        // Cập nhật link sang ma trận RBAC
+        const rbacLink = document.getElementById('editRoleRbacLink');
+        if (rbacLink) {
+            rbacLink.href = `/RbacAdmin?roleId=${encodeURIComponent(roleId)}`;
+        }
+
+        // Mã của 4 vai trò nền tảng được giữ nguyên (code gắn với logic hệ thống); ADMIN & CUSTOMER không thể xóa
+        const codeLockedRoles = ['ADMIN', 'PHARMACIST', 'CASHIER', 'CUSTOMER'];
+        const undeletableRoles = ['ADMIN', 'CUSTOMER'];
+        const isCore = codeLockedRoles.includes(roleCode);
+        codeInput.readOnly = isCore;
+        const codeHelp = document.getElementById('roleEditCodeHelp');
+        if (codeHelp) {
+            codeHelp.textContent = isCore
+                ? 'Mã của vai trò nền tảng được giữ nguyên để hệ thống hoạt động ổn định; bạn vẫn sửa được tên, mô tả và quyền.'
+                : 'Mã vai trò gồm chữ in hoa, số và gạch dưới (VD: BRANCH_MANAGER).';
+        }
+
+        const delBtn = document.getElementById('btnDeleteRoleInModal');
+        if (delBtn) {
+            delBtn.style.display = undeletableRoles.includes(roleCode) ? 'none' : 'inline-block';
+        }
+
+        // Nạp và tích chọn các module đã được gán cho vai trò này
+        let modules = assignedModules;
+        if (!modules || !Array.isArray(modules)) {
+            const cached = currentRoleCache.find(x => x.id === roleId);
+            if (cached && cached.assignedModules) {
+                modules = cached.assignedModules;
+            } else {
+                try {
+                    const res = await fetch('/UserAdmin/GetRoles');
+                    if (res.ok) {
+                        const json = await res.json();
+                        currentRoleCache = json.data || [];
+                        const r = currentRoleCache.find(x => x.id === roleId);
+                        modules = r ? r.assignedModules : [];
+                    }
+                } catch {
+                    modules = [];
+                }
+            }
+        }
+
+        const modSet = new Set((modules || []).map(m => m.toUpperCase()));
+        document.querySelectorAll('.role-module-checkbox').forEach(cb => {
+            cb.checked = modSet.has(cb.value.toUpperCase());
+        });
+
+        new bootstrap.Modal(document.getElementById('editSingleRoleModal')).show();
+    }
+
+    async function submitUpdateRoleInfo() {
+        const id = document.getElementById('roleEditId').value;
+        const code = document.getElementById('roleEditCode').value.trim().toUpperCase();
+        const name = document.getElementById('roleEditName').value.trim();
+        const description = document.getElementById('roleEditDesc').value.trim();
+
+        if (!code || !name) {
+            showToast('Mã vai trò và Tên vai trò không được để trống.', 'warning');
+            return;
+        }
+
+        // Gom danh sách các module được tích chọn để gán quyền (Banner, Bánh ngọt, Đơn hàng...)
+        const assignedModules = Array.from(document.querySelectorAll('.role-module-checkbox:checked')).map(cb => cb.value);
+
+        try {
+            const result = await postJson('/UserAdmin/UpdateRole', { id, code, name, description, assignedModules });
+            if (!result.success) {
+                showToast(result.message, 'danger');
+                return;
+            }
+
+            // Đồng bộ ngay trên giao diện các role cards trong modal tạo và sửa
+            syncRoleCardDom(id, code, name, description);
+
+            // Nạp lại danh mục nếu modal quản lý vai trò đang mở
+            const roleMgrModalEl = document.getElementById('roleManagerModal');
+            if (roleMgrModalEl && roleMgrModalEl.classList.contains('show')) {
+                await loadRoleManagerList();
+            }
+
+            bootstrap.Modal.getInstance(document.getElementById('editSingleRoleModal'))?.hide();
+            showToast(result.message, 'success');
+        } catch (err) {
+            showToast('Lỗi kết nối khi cập nhật thông tin vai trò.', 'danger');
+        }
+    }
+
+    async function deleteRoleFromModal() {
+        const roleId = document.getElementById('roleEditId').value;
+        const roleCode = document.getElementById('roleEditCode').value;
+        const roleName = document.getElementById('roleEditName').value || 'vai trò này';
+
+        if (['ADMIN', 'CUSTOMER'].includes(roleCode)) {
+            showToast(`Vai trò "${roleName}" (${roleCode}) là vai trò nền tảng, không thể xóa.`, 'warning');
+            return;
+        }
+
+        if (!confirm(`Bạn có chắc chắn muốn xóa vai trò "${roleName}" (${roleCode}) khỏi hệ thống?`)) return;
+
+        try {
+            let result = await postJson('/UserAdmin/DeleteRole', { roleId, force: false });
+            if (!result.success && (result.message || '').includes('xác nhận xóa')) {
+                if (!confirm(result.message)) return;
+                result = await postJson('/UserAdmin/DeleteRole', { roleId, force: true });
+            }
+            if (!result.success) {
+                showToast(result.message, 'danger');
+                return;
+            }
+
+            bootstrap.Modal.getInstance(document.getElementById('editSingleRoleModal'))?.hide();
+            showToast(result.message, 'success');
+
+            const roleMgrModalEl = document.getElementById('roleManagerModal');
+            if (roleMgrModalEl && roleMgrModalEl.classList.contains('show')) {
+                await loadRoleManagerList();
+            }
+            setTimeout(() => window.location.reload(), 700);
+        } catch (err) {
+            showToast('Lỗi kết nối khi xóa vai trò.', 'danger');
+        }
+    }
+
+    function syncRoleCardDom(roleId, newCode, newName, newDesc) {
+        document.querySelectorAll(`.role-card-wrapper[data-role-id="${roleId}"]`).forEach(wrapper => {
+            const nameEl = wrapper.querySelector('.role-name-text');
+            const descEl = wrapper.querySelector('.role-desc-text');
+            const editBtn = wrapper.querySelector('button[onclick*="openEditSingleRoleModal"]');
+            const checkbox = wrapper.querySelector('input[type="checkbox"]');
+
+            if (nameEl) {
+                nameEl.innerHTML = `${escapeHtml(newName)} <span class="badge bg-light text-secondary border font-monospace">${escapeHtml(newCode)}</span>`;
+            }
+            if (descEl) {
+                descEl.textContent = newDesc || 'Vai trò hệ thống';
+            }
+            if (checkbox) {
+                checkbox.setAttribute('data-code', newCode);
+            }
+            if (editBtn) {
+                editBtn.setAttribute('onclick', `openEditSingleRoleModal('${roleId}', ${JSON.stringify(newCode)}, ${JSON.stringify(newName)}, ${JSON.stringify(newDesc || '')})`);
+            }
+        });
+    }
+
+    async function openRoleManagerModal() {
+        new bootstrap.Modal(document.getElementById('roleManagerModal')).show();
+        await loadRoleManagerList();
+    }
+
+    async function loadRoleManagerList() {
+        const tbody = document.getElementById('roleManagerTableBody');
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Đang tải danh mục vai trò...</td></tr>`;
+
+        try {
+            const res = await fetch('/UserAdmin/GetRoles');
+            if (!res.ok) throw new Error('Network error');
+            const json = await res.json();
+            currentRoleCache = json.data || [];
+            renderRoleManagerTable(currentRoleCache);
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-danger">Không thể tải danh sách vai trò.</td></tr>`;
+        }
+    }
+
+    function renderRoleManagerTable(roles) {
+        const tbody = document.getElementById('roleManagerTableBody');
+        if (!roles || roles.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">Chưa có vai trò nào trong hệ thống.</td></tr>`;
+            return;
+        }
+
+        const coreRoles = new Set(['ADMIN', 'PHARMACIST', 'CASHIER', 'CUSTOMER']);
+
+        tbody.innerHTML = roles.map(r => {
+            const isCore = coreRoles.has(r.code);
+            const hasBanner = (r.assignedModules || []).some(m => m.toUpperCase() === 'BANNER');
+            const bannerBadge = hasBanner ? '<span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size: 0.65rem;"><i class="bi bi-image me-1"></i>Sửa Banner</span>' : '';
+            const deleteBtn = (!['ADMIN', 'CUSTOMER'].includes(r.code))
+                ? `<button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteRole('${r.id}', ${JSON.stringify(r.name)})" title="Xóa vai trò">
+                       <i class="bi bi-trash"></i>
+                   </button>`
+                : '';
+
+            return `
+                <tr>
+                    <td class="ps-3">
+                        <div class="fw-bold text-dark">${escapeHtml(r.name)} ${bannerBadge}</div>
+                        <div class="font-monospace small text-muted">${escapeHtml(r.code)} ${isCore ? '<span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.65rem;">Cốt lõi</span>' : ''}</div>
+                    </td>
+                    <td>
+                        <div class="small text-secondary">${escapeHtml(r.description || 'Chưa cập nhật mô tả')}</div>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-light text-dark border px-2 py-1">${r.userCount || 0} tài khoản</span>
+                    </td>
+                    <td class="pe-3 text-end">
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-primary"
+                                    onclick="openEditSingleRoleModal('${r.id}', ${JSON.stringify(r.code)}, ${JSON.stringify(r.name)}, ${JSON.stringify(r.description || '')}, ${JSON.stringify(r.assignedModules || [])})"
+                                    title="Sửa thông tin, phân quyền và xóa vai trò">
+                                <i class="bi bi-pencil-square me-1"></i>Sửa
+                            </button>
+                            <a href="/RbacAdmin?roleId=${encodeURIComponent(r.id)}" class="btn btn-outline-success" title="Cấu hình ma trận phân quyền chi tiết cho vai trò này">
+                                <i class="bi bi-shield-lock"></i>
+                            </a>
+                            ${deleteBtn}
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function openCreateRoleModal() {
+        document.getElementById('roleCreateCode').value = '';
+        document.getElementById('roleCreateName').value = '';
+        document.getElementById('roleCreateDesc').value = '';
+        new bootstrap.Modal(document.getElementById('createRoleModal')).show();
+    }
+
+    async function submitCreateRole() {
+        const code = document.getElementById('roleCreateCode').value.trim().toUpperCase();
+        const name = document.getElementById('roleCreateName').value.trim();
+        const description = document.getElementById('roleCreateDesc').value.trim();
+
+        if (!code || !name) {
+            showToast('Vui lòng nhập đầy đủ Mã vai trò và Tên vai trò.', 'warning');
+            return;
+        }
+
+        try {
+            const result = await postJson('/UserAdmin/CreateRole', { code, name, description });
+            if (!result.success) {
+                showToast(result.message, 'danger');
+                return;
+            }
+
+            bootstrap.Modal.getInstance(document.getElementById('createRoleModal'))?.hide();
+            showToast(result.message, 'success');
+
+            setTimeout(() => window.location.reload(), 600);
+        } catch (err) {
+            showToast('Lỗi kết nối khi tạo vai trò mới.', 'danger');
+        }
+    }
+
+    async function deleteRole(roleId, roleName) {
+        if (!confirm(`Bạn có chắc chắn muốn xóa vai trò "${roleName}"?`)) return;
+
+        try {
+            let result = await postJson('/UserAdmin/DeleteRole', { roleId, force: false });
+            if (!result.success && (result.message || '').includes('xác nhận xóa')) {
+                if (!confirm(result.message)) return;
+                result = await postJson('/UserAdmin/DeleteRole', { roleId, force: true });
+            }
+            if (!result.success) {
+                showToast(result.message, 'danger');
+                return;
+            }
+
+            showToast(result.message, 'success');
+            await loadRoleManagerList();
+            setTimeout(() => window.location.reload(), 600);
+        } catch (err) {
+            showToast('Lỗi kết nối khi xóa vai trò.', 'danger');
+        }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        const editModalEl = document.getElementById('editSingleRoleModal');
+        if (editModalEl) {
+            editModalEl.addEventListener('hidden.bs.modal', function () {
+                const roleMgrModalEl = document.getElementById('roleManagerModal');
+                if (roleMgrModalEl && roleMgrModalEl.getAttribute('data-was-open') === 'true') {
+                    roleMgrModalEl.setAttribute('data-was-open', 'false');
+                    setTimeout(() => {
+                        const mgrModal = bootstrap.Modal.getOrCreateInstance(roleMgrModalEl);
+                        mgrModal.show();
+                        loadRoleManagerList();
+                    }, 150);
+                }
+            });
+        }
+    });
+</script>

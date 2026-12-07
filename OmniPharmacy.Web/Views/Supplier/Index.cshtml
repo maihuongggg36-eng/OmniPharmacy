@@ -1,0 +1,220 @@
+@model OmniPharmacy.Application.DTOs.SupplierListViewModel
+@{
+    ViewData["Title"] = "Quản lý nhà cung cấp";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1 text-dark fw-bold"><i class="bi bi-truck me-2 text-primary"></i>Danh bạ nhà cung cấp nguyên liệu làm bánh</h4>
+        <p class="text-muted small mb-0">Quản lý đối tác phân phối, thông tin liên hệ và số lượng phiếu nhập hàng</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Create" class="btn btn-primary shadow-sm">
+            <i class="bi bi-plus-circle me-1"></i>Thêm nhà cung cấp
+        </a>
+    </div>
+</div>
+
+<!-- Bộ lọc tìm kiếm -->
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Index">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                        <input type="text" name="searchTerm" class="form-control border-start-0" 
+                               placeholder="Tìm mã nhà cung cấp, tên công ty, số điện thoại, mã số thuế..." 
+                               value="@Model.SearchTerm" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select name="statusFilter" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="ACTIVE" selected="@(Model.StatusFilter == "ACTIVE")">Đang hợp tác</option>
+                        <option value="INACTIVE" selected="@(Model.StatusFilter == "INACTIVE")">Ngừng hợp tác</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">
+                        <i class="bi bi-funnel me-1"></i>Lọc
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary" title="Đặt lại">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bảng danh sách nhà cung cấp -->
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3" style="width: 130px;">Mã NCC</th>
+                        <th style="min-width: 220px;">Tên nhà cung cấp</th>
+                        <th style="width: 130px;">Số điện thoại</th>
+                        <th style="width: 140px;">Mã số thuế</th>
+                        <th style="min-width: 200px;">Địa chỉ</th>
+                        <th class="text-center" style="width: 110px;">Phiếu nhập</th>
+                        <th class="text-center" style="width: 130px;">Trạng thái</th>
+                        <th class="text-center pe-3" style="width: 110px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                                Không tìm thấy nhà cung cấp nào
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr id="supplier-row-@item.Id">
+                                <td class="ps-3">
+                                    <span class="badge bg-light text-dark border font-monospace">@item.SupplierCode</span>
+                                </td>
+                                <td>
+                                    <strong class="text-dark d-block">@item.Name</strong>
+                                    @if (!string.IsNullOrEmpty(item.Email))
+                                    {
+                                        <small class="text-muted"><i class="bi bi-envelope me-1"></i>@item.Email</small>
+                                    }
+                                </td>
+                                <td class="font-monospace">
+                                    <i class="bi bi-telephone me-1 text-muted"></i>@item.Phone
+                                </td>
+                                <td class="font-monospace">
+                                    @(string.IsNullOrEmpty(item.TaxCode) ? "—" : item.TaxCode)
+                                </td>
+                                <td>
+                                    <small class="text-secondary text-truncate d-inline-block" style="max-width: 220px;" title="@item.Address">
+                                        @(string.IsNullOrEmpty(item.Address) ? "—" : item.Address)
+                                    </small>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                        @item.ReceiptsCount đơn
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @(item.IsActive ? "bg-success" : "bg-secondary")" id="badge-@item.Id">
+                                        @(item.IsActive ? "Đang hợp tác" : "Ngừng hợp tác")
+                                    </span>
+                                </td>
+                                <td class="text-center pe-3">
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary" title="Sửa thông tin">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        @if (item.IsActive)
+                                        {
+                                            <button type="button" class="btn btn-outline-danger" title="Ngừng hợp tác" 
+                                                    onclick="deleteSupplier('@item.Id', '@item.Name')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Phân trang -->
+    @if (Model.TotalPages > 1)
+    {
+        <div class="card-footer bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <span class="text-muted small">
+                Trang @Model.PageNumber / @Model.TotalPages (Tổng số @Model.TotalCount đối tác)
+            </span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" 
+                           asp-route-page="@(Model.PageNumber - 1)" 
+                           asp-route-searchTerm="@Model.SearchTerm" 
+                           asp-route-statusFilter="@Model.StatusFilter">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    @for (int p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.PageNumber ? "active" : "")">
+                            <a class="page-link" asp-action="Index" 
+                               asp-route-page="@p" 
+                               asp-route-searchTerm="@Model.SearchTerm" 
+                               asp-route-statusFilter="@Model.StatusFilter">
+                                @p
+                            </a>
+                        </li>
+                    }
+                    <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" 
+                           asp-route-page="@(Model.PageNumber + 1)" 
+                           asp-route-searchTerm="@Model.SearchTerm" 
+                           asp-route-statusFilter="@Model.StatusFilter">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
+
+<form id="antiForgeryForm">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+<script>
+    async function deleteSupplier(id, name) {
+        if (!confirm(`Bạn có chắc muốn ngừng hợp tác với nhà cung cấp '${name}' không?`)) {
+            return;
+        }
+
+        const token = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value;
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('__RequestVerificationToken', token);
+
+        try {
+            const res = await fetch(`/Supplier/Delete/${id}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                },
+                body: formData
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success');
+                const badge = document.getElementById(`badge-${id}`);
+                if (badge) {
+                    badge.className = 'badge bg-secondary';
+                    badge.innerText = 'Ngừng hợp tác';
+                }
+            } else {
+                showToast(data.message || 'Lỗi khi ngừng hợp tác', 'danger');
+            }
+        } catch (err) {
+            showToast('Lỗi kết nối máy chủ: ' + err.message, 'danger');
+        }
+    }
+</script>
+}
